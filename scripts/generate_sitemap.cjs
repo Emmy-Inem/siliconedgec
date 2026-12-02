@@ -29,6 +29,7 @@ async function generate() {
     { path: '/blog', priority: '0.8', changefreq: 'daily' },
     { path: '/pricing', priority: '0.8', changefreq: 'weekly' },
     { path: '/paths', priority: '0.8', changefreq: 'weekly' },
+    { path: '/career-roadmap', priority: '0.7', changefreq: 'weekly' },
     { path: '/for-businesses', priority: '0.8', changefreq: 'weekly' },
     { path: '/certificates', priority: '0.7', changefreq: 'weekly' },
     { path: '/jobs', priority: '0.7', changefreq: 'daily' },

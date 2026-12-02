@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
     );
 
     if (alreadyCompleted) {
-      return new Response(JSON.stringify({ verified: true, course_id: order.course_id }), {
+      return new Response(JSON.stringify({ verified: true, course_id: order.course_id, amount: Number(order.amount), currency: order.currency ?? "NGN", first_confirmation: false }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -219,7 +219,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    return new Response(JSON.stringify({ verified: true, course_id: order.course_id }), {
+    return new Response(JSON.stringify({ verified: true, course_id: order.course_id, amount: Number(order.amount), currency: order.currency ?? "NGN", first_confirmation: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

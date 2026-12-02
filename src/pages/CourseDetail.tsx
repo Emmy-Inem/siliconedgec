@@ -43,6 +43,8 @@ import { CourseDetailHero } from "@/components/courses/CourseDetailHero";
 import { CourseReviewsSection } from "@/components/courses/CourseReviewsSection";
 import { COURSE_DETAIL_FAQS } from "@/components/courses/courseFaqs";
 import { CourseEnquiryDialog, COHORT_START_ISO } from "@/components/course-enquiry/CourseEnquiryDialog";
+import { RoadmapWelcomeBanner } from "@/components/career-roadmap/RoadmapWelcomeBanner";
+import { hasRoadmapArrival } from "@/lib/career-roadmap";
 
 const CLOUD_COHORT_SLUG = "cloud-engineering-accelerator-4-week-hands-on-bootcamp";
 
@@ -57,6 +59,7 @@ export default function CourseDetail() {
   const [syllabusOpen, setSyllabusOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [interestOpen, setInterestOpen] = useState(false);
+  const [detailTab, setDetailTab] = useState("curriculum");
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: course, isLoading, error } = useCourse(id);
   const { addToCart, isInCart } = useCart();
@@ -375,6 +378,24 @@ export default function CourseDetail() {
         if (data?.verified) {
           toast({ title: "Payment confirmed", description: "You're now enrolled. Welcome aboard!" });
           qc.invalidateQueries({ queryKey: ["enrollment", courseId] });
+          // Purchase only for the server's first confirmation of this order, never on re-verification.
+          const txn = String(reference || sessionId);
+          let alreadySent = false;
+          try {
+            const sent: string[] = JSON.parse(sessionStorage.getItem("sec_purchase_tracked") || "[]");
+            alreadySent = sent.includes(txn);
+            if (!alreadySent) sessionStorage.setItem("sec_purchase_tracked", JSON.stringify([...sent, txn].slice(-20)));
+          } catch { /* storage blocked: the server's first_confirmation flag still prevents repeats */ }
+          if (data.first_confirmation === true && typeof data.amount === "number" && !alreadySent) {
+            try {
+              googleAdsConversion("Purchase", {
+                value: data.amount,
+                currency: data.currency || "NGN",
+                transaction_id: txn,
+                items: [{ id: data.course_id ?? courseId }],
+              });
+            } catch { /* tracking never affects a confirmed payment */ }
+          }
           // Internal attribution event so Marketing Analytics can credit the
           // originating UTM source for this paid conversion.
           void trackLead({
@@ -523,6 +544,10 @@ export default function CourseDetail() {
     if (!user) { requestSignup("cart"); return; }
     if (courseId) {
       addToCart(courseId);
+      // Enrolment attempt from a Career Roadmap lead; organic visitors keep their existing events only.
+      if (hasRoadmapArrival((course as any)?.slug)) {
+        try { gaEvent("enrollment_started", { funnel: "career_roadmap", course_id: courseId }); } catch { /* never block checkout */ }
+      }
       // TikTok intent signal - fires on the "Enroll Now / Add to cart" CTA.
       tikTokEvent("AddToCart", {
         content_id: courseId,
@@ -704,6 +729,8 @@ export default function CourseDetail() {
         reviewCount={reviewCount}
       />
 
+      <RoadmapWelcomeBanner key={(course as any).slug ?? course.id} slug={(course as any).slug} targetId="curriculum" onShowRoadmap={() => setDetailTab("curriculum")} />
+
       <div className="container mx-auto px-4 pt-6">
         <dl className="flex flex-wrap gap-6 rounded-xl border border-border bg-card p-4 text-sm">
           <div><dt className="text-muted-foreground">Start date</dt><dd>{course.start_date ? new Date(course.start_date + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "To be announced"}</dd></div>
@@ -726,7 +753,7 @@ export default function CourseDetail() {
 
             {/* Left Column: Curriculum, Description & Reviews */}
             <div className="flex-1 min-w-0 order-2 lg:order-1 space-y-8">
-              <Tabs defaultValue="curriculum" className="w-full">
+              <Tabs id="curriculum" tabIndex={-1} value={detailTab} onValueChange={setDetailTab} className="w-full scroll-mt-24 focus:outline-none">
                 <TabsList className="w-full justify-start bg-muted/50 rounded-t-lg rounded-b-none border border-border border-b-0 px-1">
                   <TabsTrigger value="curriculum" className="data-[state=active]:text-primary data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none font-heading font-semibold">
                     Curriculum

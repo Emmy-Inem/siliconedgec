@@ -147,6 +147,7 @@ export const Footer = forwardRef<HTMLElement>(function Footer(_, ref) {
             <ul className="space-y-2.5 text-sm">
               <li><Link to="/courses" className="text-hero-muted/85 hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">Courses</Link></li>
               <li><Link to="/paths" className="text-hero-muted/85 hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">Learning Paths</Link></li>
+              <li><Link to="/career-roadmap" className="text-hero-muted/85 hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">Career Roadmaps</Link></li>
               <li><Link to="/pricing" className="text-hero-muted/85 hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">Pricing</Link></li>
               <li><Link to="/certificates" className="text-hero-muted/85 hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">Certificates</Link></li>
               <li><Link to="/for-businesses" className="text-hero-muted/85 hover:text-white hover:translate-x-1 transition-all duration-200 inline-block">For Businesses</Link></li>

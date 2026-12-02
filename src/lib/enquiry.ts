@@ -1,8 +1,20 @@
 import { supabase } from "@/integrations/supabase/client";
 import { gaEvent, googleAdsConversion } from "@/lib/analytics";
 
-export type EnquiryType = "contact" | "business" | "course";
+export type EnquiryType = "contact" | "business" | "course" | "roadmap";
 const ATTR_KEYS = ["gclid", "gbraid", "wbraid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+
+/** Referring page without its query string or fragment, which can carry tokens or personal data. */
+export function safeReferrer(referrer: string | null | undefined): string | undefined {
+  if (!referrer) return undefined;
+  try {
+    const u = new URL(referrer);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return undefined;
+    return `${u.origin}${u.pathname}`.slice(0, 200);
+  } catch {
+    return undefined;
+  }
+}
 
 /** Campaign attribution only - never personal data. */
 export function collectAttribution(): Record<string, string> {
@@ -18,6 +30,8 @@ export function collectAttribution(): Record<string, string> {
     if (out.gclid) sessionStorage.setItem("sec_gclid", out.gclid);
     else { const g = sessionStorage.getItem("sec_gclid"); if (g) out.gclid = g; }
     out.landing_path = window.location.pathname.slice(0, 200);
+    const ref = safeReferrer(document.referrer);
+    if (ref) out.referrer = ref;
   } catch { /* ignore */ }
   return out;
 }
@@ -37,6 +51,7 @@ const MESSAGES: Record<string, string> = {
   rate_limited: "You've sent several enquiries in a short time. Please wait a few minutes and try again.",
   invalid_phone: "Please choose your country and enter a valid phone number.",
   invalid_email: "Please enter a valid email address.",
+  invalid_course: "This programme isn't available right now. Please choose another programme or try again shortly.",
 };
 
 export async function submitEnquiry(

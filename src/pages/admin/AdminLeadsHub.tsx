@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   Inbox, Search, Download, Mail, MessageCircle, GraduationCap,
-  ClipboardCheck, Briefcase, Loader2, Filter, Users, AtSign, Copy
+  ClipboardCheck, Briefcase, Loader2, Filter, Users, AtSign, Copy, Route
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +27,7 @@ import { isPaidEnrollment, isFreeEnrollment, dedupeFreeShadowEnrollments } from 
 
 type UnifiedLead = {
   id: string;
-  source: "registration" | "enrollment" | "business" | "course_enquiry" | "contact";
+  source: "registration" | "enrollment" | "business" | "course_enquiry" | "contact" | "roadmap";
   name: string;
   email: string;
   phone?: string | null;
@@ -46,6 +46,7 @@ const SOURCE_META = {
   registration: { label: "Webinar / Event", color: "bg-blue-500/15 text-blue-700 border-blue-500/30", Icon: ClipboardCheck, link: "/admin/registrations" },
   enrollment: { label: "Course Enrollment", color: "bg-green-500/15 text-green-700 border-green-500/30", Icon: GraduationCap, link: "/admin/enrollments" },
   course_enquiry: { label: "Course Enquiry", color: "bg-amber-500/15 text-amber-800 border-amber-500/30", Icon: GraduationCap, link: "/admin/business-leads" },
+  roadmap: { label: "Career Roadmap", color: "bg-violet-500/15 text-violet-700 border-violet-500/30", Icon: Route, link: "/admin/people?tab=roadmap-leads" },
   contact: { label: "Contact Message", color: "bg-muted text-foreground border-border", Icon: Inbox, link: "/admin/business-leads" },
   business: { label: "Business Lead", color: "bg-primary/15 text-primary border-primary/30", Icon: Briefcase, link: "/admin/business-leads" },
 } as const;
@@ -263,14 +264,15 @@ export default function AdminLeadsHub() {
       id: `biz-${x.id}`,
       leadId: x.id,
       notify: { status: x.notify_status ?? null, messageId: x.notify_message_id ?? null, attempts: x.notify_attempts ?? 0, error: x.notify_error ?? null },
-      source: t === "course" ? "course_enquiry" : t === "contact" ? "contact" : "business",
+      source: t === "course" ? "course_enquiry" : t === "roadmap" ? "roadmap" : t === "contact" ? "contact" : "business",
       name: x.is_test ? `${x.contact_name} (test - not counted)` : x.contact_name,
       email: x.email,
       phone: x.phone,
-      course_title: t === "course" ? courseTitle(x.course_id) : t === "contact" ? "Contact form" : x.company_name,
+      course_title: t === "course" || t === "roadmap" ? courseTitle(x.course_id) : t === "contact" ? "Contact form" : x.company_name,
       status: x.status,
       meta: t === "course"
         ? [x.country, EXP[x.experience_level] ?? x.experience_level, START[x.intended_start] ?? x.intended_start, campaign].filter(Boolean).join(" · ")
+        : t === "roadmap" ? (campaign || "-")
         : x.job_title ? `${x.job_title}${x.industry ? ` · ${x.industry}` : ""}` : (x.industry ?? (campaign || "-")),
       created_at: x.created_at,
       channel: a.gclid ? classifyChannel({ utm_source: a.utm_source || "google", utm_medium: a.utm_medium || "cpc" }) : (a.utm_source ? classifyChannel({ utm_source: a.utm_source, utm_medium: a.utm_medium }) : resolveChannel(x.email, null)),
@@ -321,6 +323,7 @@ export default function AdminLeadsHub() {
     enrollments: (enrollments as any[]).filter(isPaidEnrollment).length,
     business: genuineLeads.filter((x: any) => (x.lead_type ?? "business") === "business").length,
     courseEnquiries: genuineLeads.filter((x: any) => x.lead_type === "course").length,
+    roadmap: genuineLeads.filter((x: any) => x.lead_type === "roadmap").length,
     contacts: genuineLeads.filter((x: any) => x.lead_type === "contact").length,
   }), [unified, registrations, enrollments, genuineLeads]);
 
@@ -427,13 +430,14 @@ export default function AdminLeadsHub() {
         </div>
       </motion.div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
         {[
           { label: "All", value: stats.total, Icon: Users, source: "all" },
           { label: "Webinars", value: stats.registrations, Icon: ClipboardCheck, source: "registration" },
           { label: "Paid Enrollments", value: stats.enrollments, Icon: GraduationCap, source: "enrollment" },
           { label: "B2B", value: stats.business, Icon: Briefcase, source: "business" },
           { label: "Course Enquiries", value: stats.courseEnquiries, Icon: GraduationCap, source: "course_enquiry" },
+          { label: "Career Roadmap", value: stats.roadmap, Icon: Route, source: "roadmap" },
           { label: "Contact", value: stats.contacts, Icon: Inbox, source: "contact" },
         ].map((c) => (
           <button key={c.source} onClick={() => setSourceFilter(c.source)}
@@ -503,6 +507,7 @@ export default function AdminLeadsHub() {
             <SelectItem value="enrollment">Course enrollments</SelectItem>
             <SelectItem value="business">Business leads</SelectItem>
             <SelectItem value="course_enquiry">Course enquiries</SelectItem>
+            <SelectItem value="roadmap">Career roadmap leads</SelectItem>
             <SelectItem value="contact">Contact messages</SelectItem>
           </SelectContent>
         </Select>

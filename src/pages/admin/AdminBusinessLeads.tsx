@@ -32,8 +32,8 @@ export default function AdminBusinessLeads() {
   const { data: leads, isLoading } = useQuery({
     queryKey: ["admin-business-leads"],
     queryFn: async () => {
-      // Test entries are excluded from genuine lead reporting.
-      return (await fetchAllRows<any>("business_leads", "*")).filter((l: any) => !l.is_test);
+      // Test entries are excluded from genuine lead reporting; roadmap leads have their own pipeline tab.
+      return (await fetchAllRows<any>("business_leads", "*")).filter((l: any) => !l.is_test && l.lead_type !== "roadmap");
     },
   });
 

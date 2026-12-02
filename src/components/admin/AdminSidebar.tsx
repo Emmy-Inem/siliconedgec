@@ -82,6 +82,7 @@ const sections: NavSection[] = [
         icon: Users,
         children: [
           { label: "Leads Hub", tab: "leads-hub" },
+          { label: "Career Roadmap Leads", tab: "roadmap-leads" },
           { label: "Students", tab: "students" },
           { label: "At-Risk", tab: "at-risk" },
           { label: "Cohort Scorecard", tab: "cohort-metrics" },

@@ -18,7 +18,7 @@ import { SortableLesson, Lesson } from "./curriculum/SortableLesson";
 import { SortableModule } from "./curriculum/SortableModule";
 import { QuizQuestionsDialog } from "./curriculum/QuizQuestionsDialog";
 
-interface Module { id: string; title: string; order_index: number; course_id: string; }
+interface Module { id: string; title: string; order_index: number; course_id: string; roadmap_month?: number | null; }
 interface Props { courseId: string; }
 
 const inputClass = "w-full px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
@@ -30,6 +30,7 @@ export function CurriculumBuilder({ courseId }: Props) {
   const [moduleDialogOpen, setModuleDialogOpen] = useState(false);
   const [editingModule, setEditingModule] = useState<Module | null>(null);
   const [moduleTitle, setModuleTitle] = useState("");
+  const [moduleMonth, setModuleMonth] = useState<string>("");
 
   const [lessonDialogOpen, setLessonDialogOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
@@ -93,17 +94,20 @@ export function CurriculumBuilder({ courseId }: Props) {
 
   const saveModule = useMutation({
     mutationFn: async () => {
+      const roadmap_month = moduleMonth ? Number(moduleMonth) : null;
       if (editingModule) {
-        const { error } = await supabase.from("modules").update({ title: moduleTitle }).eq("id", editingModule.id);
+        const { error } = await supabase.from("modules").update({ title: moduleTitle, roadmap_month }).eq("id", editingModule.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("modules").insert({ title: moduleTitle, course_id: courseId, order_index: modules.length });
+        const { error } = await supabase.from("modules").insert({ title: moduleTitle, course_id: courseId, order_index: modules.length, roadmap_month });
         if (error) throw error;
       }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-modules", courseId] });
-      setModuleDialogOpen(false); setEditingModule(null); setModuleTitle("");
+      // The public Career Roadmap reads the same modules; refresh it for this session too.
+      qc.invalidateQueries({ queryKey: ["career-roadmaps"] });
+      setModuleDialogOpen(false); setEditingModule(null); setModuleTitle(""); setModuleMonth("");
       toast({ title: editingModule ? "Module updated" : "Module created" });
     },
     onError: (e: any) => toast({ title: "Error", description: e.message, variant: "destructive" }),
@@ -388,7 +392,7 @@ export function CurriculumBuilder({ courseId }: Props) {
           <h2 className="font-heading text-lg font-semibold">Curriculum</h2>
           <p className="text-xs text-muted-foreground">Drag <GripVertical className="inline h-3 w-3" /> to reorder modules and lessons.</p>
         </div>
-        <Button size="sm" onClick={() => { setEditingModule(null); setModuleTitle(""); setModuleDialogOpen(true); }}>
+        <Button size="sm" onClick={() => { setEditingModule(null); setModuleTitle(""); setModuleMonth(""); setModuleDialogOpen(true); }}>
           <Plus className="h-4 w-4 mr-1" /> Add Module
         </Button>
       </div>
@@ -483,7 +487,7 @@ export function CurriculumBuilder({ courseId }: Props) {
                               <ClipboardList className="h-3 w-3" /> Assignment
                             </Button>
                             <div className="ml-auto flex gap-1">
-                              <Button size="sm" variant="ghost" className="text-xs" onClick={() => { setEditingModule(mod); setModuleTitle(mod.title); setModuleDialogOpen(true); }}>
+                              <Button size="sm" variant="ghost" className="text-xs" onClick={() => { setEditingModule(mod); setModuleTitle(mod.title); setModuleMonth(mod.roadmap_month ? String(mod.roadmap_month) : ""); setModuleDialogOpen(true); }}>
                                 <Pencil className="h-3 w-3 mr-1" /> Edit
                               </Button>
                               <Button size="sm" variant="ghost" className="text-xs text-destructive" onClick={() => { if (confirm("Delete this module and all its lessons?")) deleteModule.mutate(mod.id); }}>
@@ -509,6 +513,16 @@ export function CurriculumBuilder({ courseId }: Props) {
             <div>
               <label className="text-sm font-medium block mb-1">Module Title</label>
               <input value={moduleTitle} onChange={(e) => setModuleTitle(e.target.value)} required className={inputClass} placeholder="e.g. Week 1 - Cloud Fundamentals" />
+            </div>
+            <div>
+              <label htmlFor="module-roadmap-month" className="text-sm font-medium block mb-1">Career Roadmap month</label>
+              <select id="module-roadmap-month" value={moduleMonth} onChange={(e) => setModuleMonth(e.target.value)} className={inputClass}>
+                <option value="">Not shown on the 90-day roadmap</option>
+                <option value="1">Month 1</option>
+                <option value="2">Month 2</option>
+                <option value="3">Month 3</option>
+              </select>
+              <p className="text-xs text-muted-foreground mt-1">Places this module and its lessons under that month on /career-roadmap.</p>
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" type="button" onClick={() => setModuleDialogOpen(false)}>Cancel</Button>

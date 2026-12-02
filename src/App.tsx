@@ -113,6 +113,7 @@ const AdminSystemHub = lazyWithRetry(() => import("./pages/admin/hubs/AdminSyste
 const AdminFinanceHub = lazyWithRetry(() => import("./pages/admin/hubs/AdminFinanceHub"));
 const AdminCohorts = lazyWithRetry(() => import("./pages/admin/AdminCohorts"));
 const Bootcamp = lazyWithRetry(() => import("./pages/Bootcamp"));
+const CareerRoadmap = lazyWithRetry(() => import("./pages/CareerRoadmap"));
 
 const AdminFallback = () => (
   <div className="flex min-h-[60vh] items-center justify-center">
@@ -218,6 +219,8 @@ const App = () => (
               <Route path="/cohorts" element={<Cohorts />} />
               <Route path="/cohorts/:id" element={<CohortSpace />} />
               <Route path="/bootcamp" element={<Bootcamp />} />
+              <Route path="/career-roadmap" element={<CareerRoadmap />} />
+              <Route path="/career-roadmap/:program" element={<CareerRoadmap />} />
               <Route path="/instructor" element={<InstructorLayout />}>
                 <Route index element={<InstructorOverview />} />
                 <Route path="students" element={<InstructorStudents />} />

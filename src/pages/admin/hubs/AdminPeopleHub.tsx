@@ -1,5 +1,6 @@
 import { HubShell } from "./HubShell";
 import AdminLeadsHub from "../AdminLeadsHub";
+import AdminRoadmapLeads from "../AdminRoadmapLeads";
 import AdminStudents from "../AdminStudents";
 import AdminEnrollments from "../AdminEnrollments";
 import AdminRegistrations from "../AdminRegistrations";
@@ -17,6 +18,7 @@ export default function AdminPeopleHub() {
       description="Students, enrollments and lead pipelines"
       tabs={[
         { value: "leads-hub", label: "Leads Hub", content: <AdminLeadsHub /> },
+        { value: "roadmap-leads", label: "Career Roadmap Leads", content: <AdminRoadmapLeads /> },
         { value: "students", label: "Students", content: <AdminStudents /> },
         { value: "at-risk", label: "At-Risk", content: <AdminAtRiskLearners /> },
         { value: "cohort-metrics", label: "Cohort Scorecard", content: <AdminCohortMetrics /> },
