@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Clock, Users, Heart, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { getCompareAtPrice } from "@/lib/course-pricing";
+import { formatProgrammeLength } from "@/lib/career-roadmap";
 import type { DbCourse } from "@/hooks/useCourses";
 import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { StarRating } from "@/components/StarRating";
@@ -110,10 +111,10 @@ export const CourseCard = forwardRef<HTMLDivElement, { course: DbCourse; index?:
 
             <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 flex-1">{course.description}</p>
 
-            <div className="flex items-center gap-3 sm:gap-4 text-[10px] sm:text-xs text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-[10px] sm:text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
                 <Clock className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                {course.duration_hours}h
+                {!isWebinar && formatProgrammeLength(course.duration_weeks) ? `${formatProgrammeLength(course.duration_weeks)} · ` : ""}{course.duration_hours}h
               </span>
               {(course.rating ?? 0) > 0 && (
                 <StarRating value={course.rating ?? 0} size="sm" showValue />

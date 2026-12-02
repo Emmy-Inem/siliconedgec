@@ -23,7 +23,7 @@ export const PROGRAMS: Record<ProgramKey, ProgramConfig> = {
     slug: "ai-beginners-llm-productivity",
     label: "Artificial Intelligence",
     headline: "Discover What You Could Achieve With AI in 90 Days.",
-    fallbackTitle: "AI for Beginners - LLM Productivity",
+    fallbackTitle: "Generative AI & Large Language Models",
     fallbackDescription:
       "Discover how to use artificial intelligence, large language models and practical AI tools to improve productivity and develop relevant workplace skills.",
     subject: "AI",

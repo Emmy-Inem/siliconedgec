@@ -1,4 +1,5 @@
 import { Star, Clock, BarChart3, User } from "lucide-react";
+import flagshipProgrammes from "./flagship-programmes.json";
 
 export interface Course {
   id: string;
@@ -44,7 +45,7 @@ export const categories = [
   "Artificial Intelligence & Machine Learning",
 ];
 
-export const courses: Course[] = [
+const legacyCourses: Course[] = [
   {
     id: "a11b0001-1111-4000-8000-000000000001",
     slug: "ai-beginners-llm-productivity",
@@ -210,3 +211,33 @@ export const courses: Course[] = [
     ],
   },
 ];
+
+export const courses: Course[] = legacyCourses.map((course) => {
+  const programme = flagshipProgrammes.find((p) => p.id === course.id);
+  if (!programme) return course;
+  return {
+    ...course,
+    title: programme.title,
+    description: programme.description,
+    longDescription: programme.description,
+    durationWeeks: programme.durationWeeks,
+    durationHours: programme.durationHours,
+    learningOutcomes: programme.outcomes,
+    whatsIncluded: [
+      "12 weeks of structured learning across three months",
+      "120 planned study hours: 48 guided hours and 72 hours of independent practice",
+      "Weekly practical tasks, capstone assessment and portfolio presentation",
+      "Certificate of completion after meeting course assessment requirements",
+    ],
+    prerequisites: "No prior AI experience required. Introductory programming and API concepts are taught during the programme, with a no-code route for practical tasks.",
+    modules: programme.weeks.map((week) => ({
+      id: `${course.id}-week-${week.week}`,
+      title: `Month ${week.month} - Week ${week.week}: ${week.title}`,
+      lessons: [...week.topics, week.deliverable].map((title, index) => ({
+        id: `${course.id}-week-${week.week}-lesson-${index}`,
+        title,
+        duration: index === 2 ? "6 hours practice" : "2 hours",
+      })),
+    })),
+  };
+});

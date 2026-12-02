@@ -735,7 +735,7 @@ export default function CourseDetail() {
         <dl className="flex flex-wrap gap-6 rounded-xl border border-border bg-card p-4 text-sm">
           <div><dt className="text-muted-foreground">Start date</dt><dd>{course.start_date ? new Date(course.start_date + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "To be announced"}</dd></div>
           {formatProgrammeLength(course.duration_weeks) && <div><dt className="text-muted-foreground">Programme length</dt><dd>{formatProgrammeLength(course.duration_weeks)}</dd></div>}
-          <div><dt className="text-muted-foreground">Total hours</dt><dd>{course.duration_hours} hours</dd></div>
+          <div><dt className="text-muted-foreground">Planned study hours</dt><dd>{course.duration_hours} hours</dd></div>
           {isCloudCohortCourse && (
             <div className="order-first sm:order-none w-full sm:w-auto sm:ml-auto flex flex-col gap-1">
               <dd className="text-muted-foreground text-xs">Live online · guided Azure labs · tutor feedback</dd>
@@ -1221,7 +1221,7 @@ export default function CourseDetail() {
           courseTitle={course.title}
           courseId={course.id}
           modulesCount={curriculumModules.length || 6}
-          duration={(course as any).duration || "8–12 Weeks"}
+          duration={formatProgrammeLength(course.duration_weeks) ?? "Duration to be confirmed"}
         />
       )}
 

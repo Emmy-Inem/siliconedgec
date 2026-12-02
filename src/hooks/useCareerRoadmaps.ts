@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PROGRAM_ORDER, PROGRAMS, type ProgramKey, type RoadmapCourse, type RoadmapModule } from "@/lib/career-roadmap";
 
 function toModule(m: any): RoadmapModule {
-  const month = Number(m?.month);
+  const month = Number(m?.month ?? String(m?.title ?? "").match(/^Month ([1-3])\b/)?.[1]);
   return {
     title: String(m?.title ?? ""),
     order_index: Number(m?.order_index ?? 0),
@@ -36,21 +36,28 @@ export function useCareerRoadmaps() {
     queryKey: ["career-roadmaps"],
     queryFn: async (): Promise<Partial<Record<ProgramKey, RoadmapCourse>>> => {
       const slugs = PROGRAM_ORDER.map((k) => PROGRAMS[k].slug);
-      // One request normally: the roadmap query returns course details, images and modules together.
-      const roadmap = await supabase.rpc("get_career_roadmaps", { p_slugs: slugs });
-      let rows: any[];
-      if (!roadmap.error) {
-        rows = Array.isArray(roadmap.data) ? roadmap.data : [];
-      } else {
-        // Fallback keeps real course details and images if the roadmap query is unavailable.
+      // Reuse the existing public curriculum RPC; do not call an undeployed roadmap function.
         const catalogue = await supabase
           .from("courses")
           .select("id, slug, title, description, category, price, discount_price, duration_weeks, duration_hours, thumbnail_url, start_date")
           .eq("is_published", true)
           .in("slug", slugs);
         if (catalogue.error) throw catalogue.error;
-        rows = catalogue.data ?? [];
-      }
+        const rows = await Promise.all((catalogue.data ?? []).map(async (course) => {
+          const curriculum = await supabase.rpc("get_course_curriculum", { p_course_id: course.id });
+          if (curriculum.error) throw curriculum.error;
+          const modules = new Map<string, { title: string; order_index: number; lessons: string[] }>();
+          for (const lesson of curriculum.data ?? []) {
+            const module = modules.get(lesson.module_id) ?? {
+              title: lesson.module_title,
+              order_index: lesson.module_order_index,
+              lessons: [],
+            };
+            if (lesson.lesson_title) module.lessons.push(lesson.lesson_title);
+            modules.set(lesson.module_id, module);
+          }
+          return { ...course, modules: [...modules.values()] };
+        }));
       const out: Partial<Record<ProgramKey, RoadmapCourse>> = {};
       PROGRAM_ORDER.forEach((k) => {
         const row = rows.find((r) => r.slug === PROGRAMS[k].slug);

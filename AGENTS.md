@@ -1,5 +1,7 @@
 # Project Architecture Rules
 
+- Keep flagship curriculum blueprints in shared programme data and apply curriculum changes explicitly, preserving existing module/lesson IDs and content; public reads must never migrate learner work.
+
 - Capture unpaid course registration interest through the shared enquiry submission into private leads, never webinar registration or enrollment writes; payment-verified access remains independent.
 
 - Use the shared in-memory administrator-report refresh policy on polling reports, preserving explicit refetch and save invalidation; this prevents unattended tabs repeatedly loading private reports without persisting sensitive data.

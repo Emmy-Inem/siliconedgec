@@ -4,6 +4,13 @@ import { installmentPaymentMatches } from "../../supabase/functions/_shared/inst
 
 describe("weekly course payment schedule", () => {
   const now = new Date("2026-11-02T10:00:00Z");
+  it("uses twelve-week programme lengths for new voluntary weekly payment plans", () => {
+    const result = installmentSchedule("2026-11-28", 12, 10, 10000000, new Date("2026-12-02T08:42:00Z"));
+    expect(result.deadline).toBe("2027-02-13T00:00:00.000Z");
+    expect(result.payments).toHaveLength(10);
+    expect(result.payments.reduce((sum, payment) => sum + payment.amount_minor, 0)).toBe(10000000);
+    expect(result.payments.every((payment) => payment.due_at < result.deadline)).toBe(true);
+  });
   it("offers three weekly payments for a four-week programme and preserves every minor unit", () => {
     const result = installmentSchedule("2026-11-02", 4, 3, 10001, now);
     expect(result.deadline).toBe("2026-11-23T00:00:00.000Z");

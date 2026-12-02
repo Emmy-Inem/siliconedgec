@@ -23,7 +23,7 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
     description:
       "Master Large Language Models (ChatGPT, Claude, Gemini, DeepSeek), prompt engineering frameworks, and generative AI workflows to automate workplace tasks and build custom AI assistants.",
     level: "Beginner friendly",
-    hours: 24,
+    hours: 120,
     courseCount: 1,
     courses: [
       {
@@ -31,7 +31,7 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
         slug: "ai-beginners-llm-productivity",
         title: "Generative AI & Large Language Models",
         difficulty: "Beginner",
-        duration: "24h",
+        duration: "3 months · 120h",
         description:
           "Demystify Large Language Models (ChatGPT, Claude, Gemini, DeepSeek). Master prompt engineering frameworks and build real-world productivity workflows.",
         thumbnailUrl: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80",
@@ -42,9 +42,9 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
     id: "cloud-engineering-accelerator-track",
     title: "Cloud Engineering & DevOps Accelerator Track",
     description:
-      "From Linux and cloud fundamentals to containerization, Kubernetes, CI/CD pipelines, and multi-cloud infrastructure on Azure and AWS.",
+      "Build Microsoft Azure skills through cloud foundations, secure infrastructure, automation, monitoring and a practical capstone.",
     level: "Beginner to Intermediate",
-    hours: 48,
+    hours: 120,
     courseCount: 1,
     courses: [
       {
@@ -52,7 +52,7 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
         slug: "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
         title: "Cloud Engineering Accelerator: 3-Month Hands-On Bootcamp",
         difficulty: "Intermediate",
-        duration: "48h",
+        duration: "3 months · 120h",
         description:
           "Fast-track your cloud career with real-world infrastructure provisioning, automation, and enterprise deployment.",
         thumbnailUrl: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80",
@@ -86,15 +86,15 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
     description:
       "Protect enterprise digital assets, conduct vulnerability assessments, implement zero-trust architecture, and master modern incident response.",
     level: "Beginner to Intermediate",
-    hours: 30,
+    hours: 120,
     courseCount: 1,
     courses: [
       {
-        id: "cyber-defense-01",
-        slug: "cybersecurity-fundamentals",
-        title: "Enterprise Cybersecurity & Cloud Defense Fundamentals",
+        id: "130b215d-8f37-41d4-8dc2-837a92e1b58c",
+        slug: "cybersecurity-fundamentals-network-security",
+        title: "Cybersecurity Fundamentals & Network Security",
         difficulty: "Beginner",
-        duration: "30h",
+        duration: "3 months · 120h",
         description:
           "Learn practical threat modeling, network security, IAM policies, and cloud hardening techniques.",
         thumbnailUrl: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80",

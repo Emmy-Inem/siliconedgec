@@ -109,7 +109,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
         difficulty: "Beginner",
         price: 500000,
         discount_price: null,
-        duration_hours: 32,
+        duration_hours: 120,
         thumbnail_url: "https://sdddxnjlgjjaoayyraxn.supabase.co/storage/v1/object/public/course-thumbnails/cloud-engineering-accelerator.png",
       },
       {
@@ -121,7 +121,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
         difficulty: "Beginner",
         price: 500000,
         discount_price: null,
-        duration_hours: 24,
+        duration_hours: 120,
         thumbnail_url: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80",
       },
       {
@@ -133,7 +133,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
         difficulty: "Beginner",
         price: 500000,
         discount_price: null,
-        duration_hours: 40,
+        duration_hours: 120,
         thumbnail_url: "/banners/cybersecurity.jpg",
       }
     ];
