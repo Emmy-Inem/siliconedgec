@@ -36,14 +36,20 @@ export function useCareerRoadmaps() {
     queryKey: ["career-roadmaps"],
     queryFn: async (): Promise<Partial<Record<ProgramKey, RoadmapCourse>>> => {
       const slugs = PROGRAM_ORDER.map((k) => PROGRAMS[k].slug);
-      // Reuse the existing public curriculum RPC; do not call an undeployed roadmap function.
+      // One request: course details, images and month-tagged modules for every programme.
+      const roadmap = await supabase.rpc("get_career_roadmaps", { p_slugs: slugs });
+      let rows: any[];
+      if (!roadmap.error && Array.isArray(roadmap.data)) {
+        rows = roadmap.data;
+      } else {
+        // Fallback only if the roadmap query is unavailable: catalogue plus each public curriculum.
         const catalogue = await supabase
           .from("courses")
           .select("id, slug, title, description, category, price, discount_price, duration_weeks, duration_hours, thumbnail_url, start_date")
           .eq("is_published", true)
           .in("slug", slugs);
         if (catalogue.error) throw catalogue.error;
-        const rows = await Promise.all((catalogue.data ?? []).map(async (course) => {
+        rows = await Promise.all((catalogue.data ?? []).map(async (course) => {
           const curriculum = await supabase.rpc("get_course_curriculum", { p_course_id: course.id });
           if (curriculum.error) throw curriculum.error;
           const modules = new Map<string, { title: string; order_index: number; lessons: string[] }>();
@@ -58,6 +64,7 @@ export function useCareerRoadmaps() {
           }
           return { ...course, modules: [...modules.values()] };
         }));
+      }
       const out: Partial<Record<ProgramKey, RoadmapCourse>> = {};
       PROGRAM_ORDER.forEach((k) => {
         const row = rows.find((r) => r.slug === PROGRAMS[k].slug);
@@ -65,6 +72,6 @@ export function useCareerRoadmaps() {
       });
       return out;
     },
-    staleTime: 10 * 60 * 1000,
+    staleTime: 30 * 60 * 1000,
   });
 }

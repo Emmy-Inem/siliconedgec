@@ -983,6 +983,7 @@ export type Database = {
           course_id: string | null
           created_at: string
           email: string
+          email_consent: boolean
           experience_level: string | null
           id: string
           industry: string | null
@@ -1003,6 +1004,7 @@ export type Database = {
           submission_key: string | null
           training_needs: string | null
           updated_at: string
+          whatsapp_consent: boolean
         }
         ComputedFields: never
         Insert: {
@@ -1015,6 +1017,7 @@ export type Database = {
           course_id?: string | null
           created_at?: string
           email: string
+          email_consent?: boolean
           experience_level?: string | null
           id?: string
           industry?: string | null
@@ -1035,6 +1038,7 @@ export type Database = {
           submission_key?: string | null
           training_needs?: string | null
           updated_at?: string
+          whatsapp_consent?: boolean
         }
         Update: {
           assigned_to?: string | null
@@ -1046,6 +1050,7 @@ export type Database = {
           course_id?: string | null
           created_at?: string
           email?: string
+          email_consent?: boolean
           experience_level?: string | null
           id?: string
           industry?: string | null
@@ -1066,6 +1071,7 @@ export type Database = {
           submission_key?: string | null
           training_needs?: string | null
           updated_at?: string
+          whatsapp_consent?: boolean
         }
         Relationships: []
       }
@@ -3659,6 +3665,7 @@ export type Database = {
           created_at: string
           id: string
           order_index: number
+          roadmap_month: number | null
           title: string
         }
         ComputedFields: never
@@ -3667,6 +3674,7 @@ export type Database = {
           created_at?: string
           id?: string
           order_index?: number
+          roadmap_month?: number | null
           title: string
         }
         Update: {
@@ -3674,6 +3682,7 @@ export type Database = {
           created_at?: string
           id?: string
           order_index?: number
+          roadmap_month?: number | null
           title?: string
         }
         Relationships: [
@@ -4901,6 +4910,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_career_roadmaps: { Args: { p_slugs: string[] }; Returns: Json }
       get_course_curriculum: {
         Args: { p_course_id: string }
         Returns: {
