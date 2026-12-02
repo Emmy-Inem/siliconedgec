@@ -1,5 +1,7 @@
 /** Only app-local destinations may survive an authentication round trip. */
 export function safeAuthRedirect(value: string | null | undefined): string {
+  // Control characters must be rejected in authentication destinations.
+  // eslint-disable-next-line no-control-regex
   if (!value || !value.startsWith('/') || value.startsWith('//') || /[\\\s\x00-\x1f]/.test(value)) return '/';
   try {
     const url = new URL(value, 'https://app.invalid');
