@@ -78,6 +78,8 @@ describe("Career Roadmap lead form", () => {
     });
     expect(mocks.conversion).toHaveBeenCalledTimes(1);
     expect(mocks.conversion.mock.calls[0][0]).toBe("Lead");
+    // Automatic lead alert emails are paused.
+    expect(mocks.invoke).not.toHaveBeenCalled();
     expect(JSON.stringify(mocks.conversion.mock.calls)).not.toContain("ada@example.com");
     expect(JSON.stringify(mocks.ga.mock.calls)).not.toMatch(/ada@example\.com|Ada Example|7700/);
     expect(mocks.ga.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(["lead_submitted", "course_page_redirect"]));

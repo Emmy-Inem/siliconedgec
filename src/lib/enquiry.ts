@@ -1,7 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
 import { gaEvent, googleAdsConversion } from "@/lib/analytics";
 
-export type EnquiryType = "contact" | "business" | "course" | "roadmap";
+/** Automatic new-lead alert emails are paused; leads still save and appear in the admin Leads Hub. */
+export const LEAD_ALERT_EMAILS_ENABLED = false;
+
+export type EnquiryType ="contact" | "business" | "course" | "roadmap";
 const ATTR_KEYS = ["gclid", "gbraid", "wbraid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
 
 /** Referring page without its query string or fragment, which can carry tokens or personal data. */
@@ -79,7 +82,7 @@ export async function submitEnquiry(
   // The server's test flag is authoritative; a missing flag is treated as test (fail closed).
   const res = { id: d.id, duplicate: !!d.duplicate, isTest: d.is_test !== false || isTestEnquiry(name, email) };
   // Fire-and-forget side channels; never affect the saved enquiry.
-  if (!res.duplicate) {
+  if (LEAD_ALERT_EMAILS_ENABLED && !res.duplicate) {
     // Recipient is fixed server-side; callers can only name the saved enquiry.
     supabase.functions.invoke("notify-business-lead", { body: { lead_id: res.id } }).catch(() => {});
   }

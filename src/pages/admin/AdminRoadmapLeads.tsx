@@ -180,7 +180,7 @@ export default function AdminRoadmapLeads() {
             <Route className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="font-heading text-2xl font-bold">Career Roadmap Leads</h1>
+            <h1 className="font-heading text-2xl font-bold">Cohort Leads</h1>
             <p className="text-sm text-muted-foreground">Leads captured on /career-roadmap. Test entries are excluded.</p>
           </div>
         </div>

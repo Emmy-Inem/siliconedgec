@@ -46,7 +46,7 @@ const SOURCE_META = {
   registration: { label: "Webinar / Event", color: "bg-blue-500/15 text-blue-700 border-blue-500/30", Icon: ClipboardCheck, link: "/admin/registrations" },
   enrollment: { label: "Course Enrollment", color: "bg-green-500/15 text-green-700 border-green-500/30", Icon: GraduationCap, link: "/admin/enrollments" },
   course_enquiry: { label: "Course Enquiry", color: "bg-amber-500/15 text-amber-800 border-amber-500/30", Icon: GraduationCap, link: "/admin/business-leads" },
-  roadmap: { label: "Career Roadmap", color: "bg-violet-500/15 text-violet-700 border-violet-500/30", Icon: Route, link: "/admin/people?tab=roadmap-leads" },
+  roadmap: { label: "Cohort Lead", color: "bg-violet-500/15 text-violet-700 border-violet-500/30", Icon: Route, link: "/admin/people?tab=roadmap-leads" },
   contact: { label: "Contact Message", color: "bg-muted text-foreground border-border", Icon: Inbox, link: "/admin/business-leads" },
   business: { label: "Business Lead", color: "bg-primary/15 text-primary border-primary/30", Icon: Briefcase, link: "/admin/business-leads" },
 } as const;
@@ -437,7 +437,7 @@ export default function AdminLeadsHub() {
           { label: "Paid Enrollments", value: stats.enrollments, Icon: GraduationCap, source: "enrollment" },
           { label: "B2B", value: stats.business, Icon: Briefcase, source: "business" },
           { label: "Course Enquiries", value: stats.courseEnquiries, Icon: GraduationCap, source: "course_enquiry" },
-          { label: "Career Roadmap", value: stats.roadmap, Icon: Route, source: "roadmap" },
+          { label: "Cohort Leads", value: stats.roadmap, Icon: Route, source: "roadmap" },
           { label: "Contact", value: stats.contacts, Icon: Inbox, source: "contact" },
         ].map((c) => (
           <button key={c.source} onClick={() => setSourceFilter(c.source)}
@@ -507,7 +507,7 @@ export default function AdminLeadsHub() {
             <SelectItem value="enrollment">Course enrollments</SelectItem>
             <SelectItem value="business">Business leads</SelectItem>
             <SelectItem value="course_enquiry">Course enquiries</SelectItem>
-            <SelectItem value="roadmap">Career roadmap leads</SelectItem>
+            <SelectItem value="roadmap">Cohort leads</SelectItem>
             <SelectItem value="contact">Contact messages</SelectItem>
           </SelectContent>
         </Select>

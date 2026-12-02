@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       courseTitle = c?.title ?? "";
     }
     const kind = row.lead_type === "course" ? "course enquiry"
-      : row.lead_type === "roadmap" ? "career roadmap lead"
+      : row.lead_type === "roadmap" ? "cohort lead"
       : row.lead_type === "contact" ? "contact message" : "business inquiry";
     const qa = row.is_test ? "[INTERNAL QA - not a real lead] " : "";
 
