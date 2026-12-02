@@ -547,7 +547,7 @@ export default function AdminCourseCreate() {
 
               <div>
                 <label className="text-sm font-medium block mb-1">Course Title *</label>
-                <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} required className={inputClass} placeholder="e.g. Cloud Engineering Accelerator - 4-Week Hands-On Bootcamp" />
+                <input value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} required className={inputClass} placeholder="e.g. Cloud Engineering Accelerator - 3-Month Hands-On Bootcamp" />
               </div>
 
               <div>

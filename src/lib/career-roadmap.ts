@@ -115,7 +115,7 @@ export function hasMonthStructure(modules: RoadmapModule[]): boolean {
 /** Programme length exactly as recorded in the catalogue. */
 export function formatProgrammeLength(weeks: number | null | undefined): string | null {
   if (!weeks || weeks <= 0) return null;
-  if (weeks >= 12 && weeks <= 14) return `3 months (${weeks} weeks)`;
+  if (weeks >= 12 && weeks <= 14) return "3 months";
   return `${weeks} week${weeks === 1 ? "" : "s"}`;
 }
 

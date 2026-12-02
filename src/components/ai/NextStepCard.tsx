@@ -12,12 +12,24 @@ export function NextStepCard({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // AI calls are billed per request: reuse this learner's recommendation for a day instead of every dashboard visit.
+    const key = `sec_next_step_${userId}`;
+    try {
+      const cached = JSON.parse(localStorage.getItem(key) || "null") as { rec: Rec; exp: number } | null;
+      if (cached?.rec && cached.exp > Date.now()) { setRec(cached.rec); setLoading(false); return; }
+    } catch { /* storage blocked: fetch below */ }
+    let active = true;
     (async () => {
       setLoading(true);
       const { data, error } = await supabase.functions.invoke("ai-recommend", { body: {} });
-      if (!error && data) setRec(data as Rec);
+      if (!active) return;
+      if (!error && data) {
+        setRec(data as Rec);
+        try { localStorage.setItem(key, JSON.stringify({ rec: data, exp: Date.now() + 24 * 60 * 60 * 1000 })); } catch { /* ignore */ }
+      }
       setLoading(false);
     })();
+    return () => { active = false; };
   }, [userId]);
 
   return (

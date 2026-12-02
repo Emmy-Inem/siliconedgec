@@ -44,7 +44,7 @@ import { CourseReviewsSection } from "@/components/courses/CourseReviewsSection"
 import { COURSE_DETAIL_FAQS } from "@/components/courses/courseFaqs";
 import { CourseEnquiryDialog, COHORT_START_ISO } from "@/components/course-enquiry/CourseEnquiryDialog";
 import { RoadmapWelcomeBanner } from "@/components/career-roadmap/RoadmapWelcomeBanner";
-import { hasRoadmapArrival } from "@/lib/career-roadmap";
+import { formatProgrammeLength, hasRoadmapArrival } from "@/lib/career-roadmap";
 
 const CLOUD_COHORT_SLUG = "cloud-engineering-accelerator-4-week-hands-on-bootcamp";
 
@@ -734,7 +734,7 @@ export default function CourseDetail() {
       <div className="container mx-auto px-4 pt-6">
         <dl className="flex flex-wrap gap-6 rounded-xl border border-border bg-card p-4 text-sm">
           <div><dt className="text-muted-foreground">Start date</dt><dd>{course.start_date ? new Date(course.start_date + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "To be announced"}</dd></div>
-          {course.duration_weeks && <div><dt className="text-muted-foreground">Programme length</dt><dd>{course.duration_weeks} weeks</dd></div>}
+          {formatProgrammeLength(course.duration_weeks) && <div><dt className="text-muted-foreground">Programme length</dt><dd>{formatProgrammeLength(course.duration_weeks)}</dd></div>}
           <div><dt className="text-muted-foreground">Total hours</dt><dd>{course.duration_hours} hours</dd></div>
           {isCloudCohortCourse && (
             <div className="order-first sm:order-none w-full sm:w-auto sm:ml-auto flex flex-col gap-1">

@@ -50,7 +50,7 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
       {
         id: "3b1f29ec-8fd4-4ff0-9357-1987b90e6c91",
         slug: "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
-        title: "Cloud Engineering Accelerator: 4-Week Hands-On Bootcamp",
+        title: "Cloud Engineering Accelerator: 3-Month Hands-On Bootcamp",
         difficulty: "Intermediate",
         duration: "48h",
         description:

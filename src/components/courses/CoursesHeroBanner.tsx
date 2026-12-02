@@ -78,7 +78,7 @@ export function CoursesHeroBanner() {
 
   const courseUrl = course.slug ? `/courses/${course.slug}` : `/courses/${course.id}`;
   const effectivePrice = course.price ?? 500000;
-  const badgeLabel = config?.badgeText || "4-Week Intensive Bootcamp";
+  const badgeLabel = config?.badgeText || "3-Month Intensive Bootcamp";
 
   return (
     <div className="mb-10 rounded-3xl border border-border bg-card p-6 sm:p-8 md:p-10 shadow-sm relative overflow-hidden">
@@ -114,7 +114,7 @@ export function CoursesHeroBanner() {
             </div>
             <div className="flex items-center gap-2 text-xs font-medium text-foreground">
               <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
-              <span>4 Weeks Live Cohort</span>
+              <span>3 Months Live Cohort</span>
             </div>
             <div className="flex items-center gap-2 text-xs font-medium text-foreground">
               <ShieldCheck className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -126,7 +126,7 @@ export function CoursesHeroBanner() {
           <div className="flex flex-wrap items-center gap-4 pt-3">
             <Button size="lg" asChild className="gap-2 font-semibold hover-scale">
               <Link to={courseUrl}>
-                <span>Enroll in 4-Week Bootcamp</span>
+                <span>Enroll in 3-Month Bootcamp</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
@@ -167,7 +167,7 @@ export function CoursesHeroBanner() {
             <div className="p-3 pt-4 flex items-center justify-between text-xs text-muted-foreground border-t border-border/40 mt-2">
               <span className="flex items-center gap-1.5 font-medium text-foreground">
                 <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                <span>4-Week Intensive Track</span>
+                <span>3-Month Intensive Track</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <Layers className="h-3.5 w-3.5 text-muted-foreground" />

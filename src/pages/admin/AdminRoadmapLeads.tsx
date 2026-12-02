@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Loader2, Mail, MessageCircle, Route, Search, StickyNote } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { fetchAllRows } from "@/lib/fetch-all";
 import { adminReportRefresh } from "@/lib/admin-report-refresh";
 import { isPaidEnrollment } from "@/lib/analytics-helpers";
 import { classifyChannel, CHANNEL_BADGE, type Channel } from "@/lib/channel-attribution";
@@ -57,21 +56,37 @@ export default function AdminRoadmapLeads() {
   const [notes, setNotes] = useState("");
   const emails = useUserEmails();
 
+  // Filtered in the database so the tab never downloads unrelated leads or enrolments.
   const { data: leads = [], isLoading } = useQuery({
     queryKey: ["admin-roadmap-leads"],
-    queryFn: async () => (await fetchAllRows<Lead>("business_leads", "*")).filter((l: any) => l.lead_type === "roadmap" && !l.is_test),
+    queryFn: async () => {
+      const out: Lead[] = [];
+      for (let from = 0; out.length < 10000; from += 1000) {
+        const { data, error } = await supabase.from("business_leads").select("*")
+          .eq("lead_type", "roadmap").eq("is_test", false)
+          .order("created_at", { ascending: false }).range(from, from + 999);
+        if (error) throw error;
+        out.push(...((data ?? []) as unknown as Lead[]));
+        if (!data || data.length < 1000) break;
+      }
+      return out;
+    },
     ...adminReportRefresh,
   });
 
+  const funnelSlugs = PROGRAM_ORDER.map((k) => PROGRAMS[k].slug);
   const { data: courses = [] } = useQuery({
     queryKey: ["admin-roadmap-courses"],
-    queryFn: async () => (await supabase.from("courses").select("id, title, slug")).data ?? [],
+    queryFn: async () => (await supabase.from("courses").select("id, title, slug").in("slug", funnelSlugs)).data ?? [],
     ...adminReportRefresh,
   });
 
+  const courseIds = useMemo(() => (courses as any[]).map((c) => c.id), [courses]);
   const { data: enrollments = [] } = useQuery({
-    queryKey: ["admin-roadmap-enrollments"],
-    queryFn: async () => fetchAllRows<any>("enrollments", "user_id, course_id, payment_status, created_at"),
+    queryKey: ["admin-roadmap-enrollments", courseIds],
+    enabled: courseIds.length > 0,
+    queryFn: async () => (await supabase.from("enrollments").select("user_id, course_id, payment_status")
+      .in("course_id", courseIds).in("payment_status", ["paid", "confirmed"])).data ?? [],
     ...adminReportRefresh,
   });
 

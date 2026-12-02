@@ -139,7 +139,7 @@ export function CourseEnquiryDialog({ open, onOpenChange, courseId, courseTitle,
           <>
             <DialogHeader>
               <DialogTitle>{isRegistration ? "Register your interest" : "Ask about the 28 November cohort"}</DialogTitle>
-              <DialogDescription>{isRegistration ? courseTitle : `${courseTitle}. Starts 28 November 2026 · 4 weeks · 32 hours, live online. Ask us for class times.`}</DialogDescription>
+              <DialogDescription>{isRegistration ? courseTitle : `${courseTitle}. Starts 28 November 2026 · 3 months · 32 hours, live online. Ask us for class times.`}</DialogDescription>
             </DialogHeader>
             <form onSubmit={submit} noValidate className="space-y-4"
               onFocus={(e) => {

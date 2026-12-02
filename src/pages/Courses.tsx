@@ -102,9 +102,9 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
     const source = fetchedCourses.length > 0 ? fetchedCourses : [
       {
         id: AZURE_BOOTCAMP_ID,
-        title: "One-Month Cloud Engineering Bootcamp - Microsoft Azure",
+        title: "Three-Month Cloud Engineering Bootcamp - Microsoft Azure",
         slug: "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
-        description: "Practical 4-week accelerator with live Azure labs, real architectures, and AZ-900/AZ-104 career preparation.",
+        description: "Practical 3-month accelerator with live Azure labs, real architectures, and AZ-900/AZ-104 career preparation.",
         category: "Cloud Engineering",
         difficulty: "Beginner",
         price: 500000,
@@ -213,7 +213,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
 
   const isAzureBootcamp = activeCourse.id === AZURE_BOOTCAMP_ID || activeCourse.title.toLowerCase().includes("azure");
   const pillar1 = isAzureBootcamp ? "Live Azure Labs" : (activeCourse.category ? `Hands-on ${activeCourse.category}` : "Live Cloud Labs");
-  const pillar2 = isAzureBootcamp ? `4 Weeks (${activeCourse.hours} Hrs)` : `${Math.max(1, Math.round(activeCourse.hours / 8))} Weeks (${activeCourse.hours} Hrs)`;
+  const pillar2 = `3 Months (${activeCourse.hours} Hrs)`;
   const pillar3 = isAzureBootcamp ? "AZ-900 / AZ-104" : "Verified Certificate";
 
   return (

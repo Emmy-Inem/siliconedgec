@@ -9,11 +9,11 @@ import {
 import { courses as staticCourses } from "@/data/courses";
 
 describe("course start dates, programme length, and pricing consistency", () => {
-  it("sets 28th November 2026 as the start date for all courses except Data Engineering and 4 weeks programme length for all active courses", () => {
+  it("sets 28th November 2026 as the start date for all courses except Data Engineering and a 3-month (12-week) programme length for all active courses", () => {
     expect(DEFAULT_COURSE_START_DATE).toBe("2026-11-28");
-    expect(DEFAULT_COURSE_DURATION_WEEKS).toBe(4);
-    expect(resolveCourseDurationWeeks({ duration_weeks: null })).toBe(4);
-    expect(resolveCourseDurationWeeks({ duration_weeks: 0 })).toBe(4);
+    expect(DEFAULT_COURSE_DURATION_WEEKS).toBe(12);
+    expect(resolveCourseDurationWeeks({ duration_weeks: null })).toBe(12);
+    expect(resolveCourseDurationWeeks({ duration_weeks: 0 })).toBe(12);
 
     expect(
       resolveCourseStartDate({
@@ -39,7 +39,7 @@ describe("course start dates, programme length, and pricing consistency", () => 
       resolveCourseStartDate({
         id: "3b1f29ec-8fd4-4ff0-9357-1987b90e6c91",
         slug: "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
-        title: "One-Month Cloud Engineering Bootcamp - Microsoft Azure",
+        title: "Three-Month Cloud Engineering Bootcamp - Microsoft Azure",
         category: "Cloud Engineering",
         start_date: null,
       })
@@ -69,12 +69,12 @@ describe("course start dates, programme length, and pricing consistency", () => 
     expect(resolveCourseStartDate(dataEngCourse)).toBeNull();
   });
 
-  it("uses 500,000 NGN selling price, 2026-11-28 start date, and 4 weeks duration on Generative AI static course without stale 75,000 discount_price", () => {
+  it("uses 500,000 NGN selling price, 2026-11-28 start date, and 3-month (12-week) duration on Generative AI static course without stale 75,000 discount_price", () => {
     const genAi = staticCourses.find((c) => c.slug === "ai-beginners-llm-productivity");
     expect(genAi).toBeDefined();
     expect(genAi?.price).toBe(500000);
     expect(genAi?.discountPrice).toBeUndefined();
     expect(genAi?.startDate).toBe("2026-11-28");
-    expect(genAi?.durationWeeks).toBe(4);
+    expect(genAi?.durationWeeks).toBe(12);
   });
 });

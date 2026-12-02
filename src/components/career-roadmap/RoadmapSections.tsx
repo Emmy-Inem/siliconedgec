@@ -78,12 +78,13 @@ export function ProgramCards({ courses, selected, loading, onSelect }: {
   courses: Partial<Record<ProgramKey, RoadmapCourse>>;
   selected: ProgramKey | null;
   loading: boolean;
-  onSelect: (k: ProgramKey) => void;
+  onSelect: (k: ProgramKey, opts?: { scroll?: boolean }) => void;
 }) {
   const move = (from: ProgramKey, dir: 1 | -1) => {
     const i = PROGRAM_ORDER.indexOf(from);
     const next = PROGRAM_ORDER[(i + dir + PROGRAM_ORDER.length) % PROGRAM_ORDER.length];
-    onSelect(next);
+    // Arrow keys move the choice without pulling keyboard users away from the cards.
+    onSelect(next, { scroll: false });
     document.getElementById(`program-${next}`)?.focus();
   };
   return (

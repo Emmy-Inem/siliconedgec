@@ -27,7 +27,7 @@ export const BOOTCAMP_4_WEEKS_ID = "3b1f29ec-8fd4-4ff0-9357-1987b90e6c91";
 export const DEFAULT_PROMOTED_BANNER_CONFIG: PromotedBannerConfig = {
   enabled: true,
   badgeText: "Bootcamp Track",
-  customHeadline: "One-Month Cloud Engineering Bootcamp - Microsoft Azure",
+  customHeadline: "Three-Month Cloud Engineering Bootcamp - Microsoft Azure",
   courseIds: [BOOTCAMP_4_WEEKS_ID],
   ctaText: "View Bootcamp",
   showOnLocalhostOnly: false,
@@ -86,7 +86,7 @@ export function PromotedCoursesBanner() {
     staleTime: 60 * 1000,
   });
 
-  // Fetch courses that match the selected courseIds (fallback to 4-Week Bootcamp if empty)
+  // Fetch courses that match the selected courseIds (fallback to the Azure bootcamp if empty)
   const courseIds = (config.courseIds && config.courseIds.length > 0)
     ? config.courseIds
     : [BOOTCAMP_4_WEEKS_ID];
@@ -172,7 +172,7 @@ export function PromotedCoursesBanner() {
           </span>
         ) : (
           <span className="inline-flex text-[11px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded ml-1 border border-slate-700/60 shrink-0">
-            4 Weeks Live
+            3 Months Live
           </span>
         )}
       </div>

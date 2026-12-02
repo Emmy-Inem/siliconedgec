@@ -30,6 +30,14 @@ export default function CareerRoadmap() {
   const reduce = useReducedMotion();
   const { data: courses = {}, isLoading, isError } = useCareerRoadmaps();
   const roadmapRef = useRef<HTMLElement>(null);
+  const scrollAfterSelect = useRef(false);
+
+  // A clicked card reveals its roadmap; scroll once the section has rendered for that programme.
+  useEffect(() => {
+    if (!scrollAfterSelect.current || !selected) return;
+    scrollAfterSelect.current = false;
+    roadmapRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [selected, reduce]);
 
   // A different course-specific URL (e.g. a new ad link in the same tab) re-selects its programme.
   useEffect(() => { if (routeProgram) setSelected(routeProgram); }, [routeProgram]);
@@ -59,8 +67,13 @@ export default function CareerRoadmap() {
   const headline = routeProgram && program ? program.headline : GENERAL_HEADLINE;
   const courseUnavailable = !!selected && !isLoading && !course;
 
-  const choose = (k: ProgramKey) => {
+  const choose = (k: ProgramKey, { scroll = true } = {}) => {
     if (k !== selected) roadmapEventOnce(`select:${k}`, "course_selected", { program: k, course_id: courses[k]?.id });
+    if (k === selected) {
+      if (scroll) roadmapRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      return;
+    }
+    scrollAfterSelect.current = scroll;
     setSelected(k);
   };
 

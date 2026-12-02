@@ -36,24 +36,25 @@ export function useCareerRoadmaps() {
     queryKey: ["career-roadmaps"],
     queryFn: async (): Promise<Partial<Record<ProgramKey, RoadmapCourse>>> => {
       const slugs = PROGRAM_ORDER.map((k) => PROGRAMS[k].slug);
-      // Course details and images come from the public catalogue; the roadmap query only adds
-      // month-structured modules, so the page keeps real course content if that query is unavailable.
-      const [catalogue, roadmap] = await Promise.all([
-        supabase
+      // One request normally: the roadmap query returns course details, images and modules together.
+      const roadmap = await supabase.rpc("get_career_roadmaps", { p_slugs: slugs });
+      let rows: any[];
+      if (!roadmap.error) {
+        rows = Array.isArray(roadmap.data) ? roadmap.data : [];
+      } else {
+        // Fallback keeps real course details and images if the roadmap query is unavailable.
+        const catalogue = await supabase
           .from("courses")
           .select("id, slug, title, description, category, price, discount_price, duration_weeks, duration_hours, thumbnail_url, start_date")
           .eq("is_published", true)
-          .in("slug", slugs),
-        supabase.rpc("get_career_roadmaps", { p_slugs: slugs }),
-      ]);
-      if (catalogue.error) throw catalogue.error;
-      const withModules = roadmap.error ? [] : (Array.isArray(roadmap.data) ? roadmap.data : []).map(toCourse);
+          .in("slug", slugs);
+        if (catalogue.error) throw catalogue.error;
+        rows = catalogue.data ?? [];
+      }
       const out: Partial<Record<ProgramKey, RoadmapCourse>> = {};
       PROGRAM_ORDER.forEach((k) => {
-        const row = (catalogue.data ?? []).find((r) => r.slug === PROGRAMS[k].slug);
-        if (!row) return;
-        const modules = withModules.find((r) => r.slug === row.slug)?.modules ?? [];
-        out[k] = toCourse({ ...row, modules });
+        const row = rows.find((r) => r.slug === PROGRAMS[k].slug);
+        if (row) out[k] = toCourse(row);
       });
       return out;
     },
