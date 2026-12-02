@@ -141,7 +141,7 @@ export function ProgramCards({ courses, selected, loading, onSelect }: {
 
 export function RoadmapTimeline({ program, course, loading }: { program: ProgramKey; course?: RoadmapCourse; loading: boolean }) {
   const reduce = useReducedMotion();
-  const months = groupRoadmapByMonth(course?.modules ?? []);
+  const months = groupRoadmapByMonth(course?.modules ?? [], PROGRAMS[program].monthTitles);
   return (
     <div>
       <ol className="relative grid gap-5 lg:grid-cols-3">
@@ -158,20 +158,9 @@ export function RoadmapTimeline({ program, course, loading }: { program: Program
             <div className="h-full rounded-2xl border border-border/80 bg-card p-5 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Month {m.month}</p>
               {loading ? (
-                <div className="mt-3 space-y-2"><div className="h-4 w-4/5 animate-pulse rounded bg-muted" /><div className="h-3 w-3/5 animate-pulse rounded bg-muted" /></div>
-              ) : m.topics.length > 0 ? (
-                <>
-                  <h4 className="mt-2 font-heading text-base font-bold leading-snug text-foreground">{m.topics.join(" · ")}</h4>
-                  {m.milestones.length > 0 && (
-                    <ul className="mt-3 space-y-2">
-                      {m.milestones.map((l) => (
-                        <li key={l} className="flex gap-2 text-sm text-muted-foreground">
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span>{l}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </>
+                <div className="mt-3 h-5 w-4/5 animate-pulse rounded bg-muted" />
+              ) : m.title ? (
+                <h4 className="mt-2 font-heading text-lg font-bold leading-snug text-foreground">{m.title}</h4>
               ) : (
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   Month {m.month} learning objectives are being finalised. The full curriculum is on the course page.

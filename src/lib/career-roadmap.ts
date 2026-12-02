@@ -13,6 +13,8 @@ export interface ProgramConfig {
   fallbackDescription: string;
   /** Short subject used in "Your 90-day {x} learning roadmap is ready". */
   subject: string;
+  /** One headline per month, summarising that month's weeks in src/data/flagship-programmes.json. */
+  monthTitles: readonly [string, string, string];
 }
 
 export const PROGRAM_ORDER: ProgramKey[] = ["ai", "cloud", "cybersecurity"];
@@ -27,6 +29,7 @@ export const PROGRAMS: Record<ProgramKey, ProgramConfig> = {
     fallbackDescription:
       "Discover how to use artificial intelligence, large language models and practical AI tools to improve productivity and develop relevant workplace skills.",
     subject: "AI",
+    monthTitles: ["Generative AI Foundations & Prompting", "Multimodal AI, APIs & Custom Assistants", "Automation, Testing & Capstone"],
   },
   cloud: {
     key: "cloud",
@@ -36,6 +39,7 @@ export const PROGRAMS: Record<ProgramKey, ProgramConfig> = {
     fallbackTitle: "Cloud Engineering - Azure",
     fallbackDescription: "Develop practical cloud infrastructure skills and learn how to work with Microsoft Azure.",
     subject: "Cloud Engineering",
+    monthTitles: ["Cloud & Azure Foundations", "Networking, Automation & Delivery", "Operations, Reliability & Capstone"],
   },
   cybersecurity: {
     key: "cybersecurity",
@@ -46,6 +50,7 @@ export const PROGRAMS: Record<ProgramKey, ProgramConfig> = {
     fallbackDescription:
       "Build foundational cybersecurity and network security skills to understand and address digital threats.",
     subject: "Cybersecurity",
+    monthTitles: ["Security & Network Defence Foundations", "Data, Identity & Application Security", "Detection, Incident Response & Capstone"],
   },
 };
 
@@ -85,26 +90,23 @@ export interface RoadmapCourse {
 
 export interface MonthPreview {
   month: 1 | 2 | 3;
-  topics: string[];
-  milestones: string[];
+  /** Null when no module is assigned to this month yet. */
+  title: string | null;
 }
 
-const MONTH_PREFIX = /^\s*month\s*[1-3]\s*[:.\-–—]?\s*/i;
+const MODULE_PREFIX = /^\s*(?:month\s*[1-3]\s*[:.\-–—]?\s*)?(?:week\s*\d+\s*[:.\-–—]?\s*)?/i;
 
 /**
- * Group modules by their admin-assigned month. Unassigned weekly modules are never
- * redistributed: a month without assigned modules is returned empty.
+ * One title per month: the programme's month headline, or the month's first module title.
+ * Unassigned weekly modules are never redistributed: a month without modules has no title.
  */
-export function groupRoadmapByMonth(modules: RoadmapModule[], milestonesPerMonth = 3): MonthPreview[] {
+export function groupRoadmapByMonth(modules: RoadmapModule[], monthTitles?: readonly string[]): MonthPreview[] {
   return ([1, 2, 3] as const).map((month) => {
-    const inMonth = modules
+    const first = modules
       .filter((m) => m.month === month)
-      .sort((a, b) => a.order_index - b.order_index);
-    return {
-      month,
-      topics: inMonth.map((m) => m.title.replace(MONTH_PREFIX, "").trim() || m.title),
-      milestones: inMonth.flatMap((m) => m.lessons).filter(Boolean).slice(0, milestonesPerMonth),
-    };
+      .sort((a, b) => a.order_index - b.order_index)[0];
+    if (!first) return { month, title: null };
+    return { month, title: monthTitles?.[month - 1] || first.title.replace(MODULE_PREFIX, "").trim() || first.title };
   });
 }
 

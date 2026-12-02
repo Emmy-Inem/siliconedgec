@@ -20,21 +20,20 @@ describe("groupRoadmapByMonth", () => {
     const months = groupRoadmapByMonth([
       mod("Week 1 - Cloud Foundations", 0, null, ["Intro"]),
       mod("Week 2 - Compute", 1, null, ["VMs"]),
-    ]);
+    ], PROGRAMS.cloud.monthTitles);
     expect(months.map((m) => m.month)).toEqual([1, 2, 3]);
-    expect(months.every((m) => m.topics.length === 0 && m.milestones.length === 0)).toBe(true);
+    expect(months.every((m) => m.title === null)).toBe(true);
   });
 
-  it("orders modules, strips the Month prefix and caps milestones per month", () => {
-    const months = groupRoadmapByMonth([
-      mod("Month 1: Security Foundations", 1, 1, ["CIA triad", "Threat models"]),
-      mod("Networking basics", 0, 1, ["OSI model", "Subnetting"]),
-      mod("Month 3 - Capstone", 5, 3, ["Incident response"]),
-    ]);
-    expect(months[0].topics).toEqual(["Networking basics", "Security Foundations"]);
-    expect(months[0].milestones).toEqual(["OSI model", "Subnetting", "CIA triad"]);
-    expect(months[1].topics).toEqual([]);
-    expect(months[2].topics).toEqual(["Capstone"]);
+  it("gives each month with modules one title: the programme headline, else its first module", () => {
+    const modules = [
+      mod("Month 1 - Week 2: Networking & Traffic Analysis", 1, 1),
+      mod("Month 1 - Week 1: Security Foundations & Ethical Practice", 0, 1),
+      mod("Month 3 - Week 9: Security Monitoring & Detection", 8, 3),
+    ];
+    expect(groupRoadmapByMonth(modules).map((m) => m.title)).toEqual(["Security Foundations & Ethical Practice", null, "Security Monitoring & Detection"]);
+    expect(groupRoadmapByMonth(modules, PROGRAMS.cybersecurity.monthTitles).map((m) => m.title))
+      .toEqual([PROGRAMS.cybersecurity.monthTitles[0], null, PROGRAMS.cybersecurity.monthTitles[2]]);
     expect(hasMonthStructure([mod("x", 0, null)])).toBe(false);
     expect(hasMonthStructure([mod("x", 0, 2)])).toBe(true);
   });
