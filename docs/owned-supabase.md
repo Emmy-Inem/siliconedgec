@@ -14,8 +14,8 @@ including 355 users, 35 courses and 409 enrollments. All table counts matched,
 source hashes. Recovery records are stored privately outside this repository.
 The previously deferred private storage files are not part of that transfer.
 
-Frontend hosting and database hosting are separate. Publishing this build
-connects the frontend to the owned project; it does not move DNS or cancel
+Frontend hosting and database hosting are separate. The published build
+now connects the frontend to the owned project; it does not move DNS or cancel
 Lovable Cloud. Do not delete the original project as part of publishing.
 
 GitHub synchronizes application code, not records between databases. Admin
