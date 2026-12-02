@@ -92,6 +92,8 @@ export interface MonthPreview {
   month: 1 | 2 | 3;
   /** Null when no module is assigned to this month yet. */
   title: string | null;
+  /** First few lesson titles of the month, shown as check-marked highlights. */
+  milestones: string[];
 }
 
 const MODULE_PREFIX = /^\s*(?:month\s*[1-3]\s*[:.\-–—]?\s*)?(?:week\s*\d+\s*[:.\-–—]?\s*)?/i;
@@ -100,13 +102,18 @@ const MODULE_PREFIX = /^\s*(?:month\s*[1-3]\s*[:.\-–—]?\s*)?(?:week\s*\d+\s*
  * One title per month: the programme's month headline, or the month's first module title.
  * Unassigned weekly modules are never redistributed: a month without modules has no title.
  */
-export function groupRoadmapByMonth(modules: RoadmapModule[], monthTitles?: readonly string[]): MonthPreview[] {
+export function groupRoadmapByMonth(modules: RoadmapModule[], monthTitles?: readonly string[], milestonesPerMonth = 3): MonthPreview[] {
   return ([1, 2, 3] as const).map((month) => {
-    const first = modules
+    const inMonth = modules
       .filter((m) => m.month === month)
-      .sort((a, b) => a.order_index - b.order_index)[0];
-    if (!first) return { month, title: null };
-    return { month, title: monthTitles?.[month - 1] || first.title.replace(MODULE_PREFIX, "").trim() || first.title };
+      .sort((a, b) => a.order_index - b.order_index);
+    const first = inMonth[0];
+    if (!first) return { month, title: null, milestones: [] };
+    return {
+      month,
+      title: monthTitles?.[month - 1] || first.title.replace(MODULE_PREFIX, "").trim() || first.title,
+      milestones: inMonth.flatMap((m) => m.lessons).filter(Boolean).slice(0, milestonesPerMonth),
+    };
   });
 }
 

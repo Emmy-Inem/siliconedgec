@@ -160,7 +160,18 @@ export function RoadmapTimeline({ program, course, loading }: { program: Program
               {loading ? (
                 <div className="mt-3 h-5 w-4/5 animate-pulse rounded bg-muted" />
               ) : m.title ? (
-                <h4 className="mt-2 font-heading text-lg font-bold leading-snug text-foreground">{m.title}</h4>
+                <>
+                  <h4 className="mt-2 font-heading text-lg font-bold leading-snug text-foreground">{m.title}</h4>
+                  {m.milestones.length > 0 && (
+                    <ul className="mt-3 space-y-2">
+                      {m.milestones.map((l) => (
+                        <li key={l} className="flex gap-2 text-sm text-muted-foreground">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span>{l}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
               ) : (
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   Month {m.month} learning objectives are being finalised. The full curriculum is on the course page.

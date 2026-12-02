@@ -34,6 +34,17 @@ describe("groupRoadmapByMonth", () => {
     expect(groupRoadmapByMonth(modules).map((m) => m.title)).toEqual(["Security Foundations & Ethical Practice", null, "Security Monitoring & Detection"]);
     expect(groupRoadmapByMonth(modules, PROGRAMS.cybersecurity.monthTitles).map((m) => m.title))
       .toEqual([PROGRAMS.cybersecurity.monthTitles[0], null, PROGRAMS.cybersecurity.monthTitles[2]]);
+  });
+
+  it("keeps the first lessons of each month as check-marked highlights, in curriculum order", () => {
+    const months = groupRoadmapByMonth([
+      mod("Month 1 - Week 2: Networking", 1, 1, ["Packet capture", "Traffic baselines"]),
+      mod("Month 1 - Week 1: Foundations", 0, 1, ["CIA triad", "Threat models"]),
+      mod("Month 2 - Week 5: Cryptography", 4, 2, ["Encryption basics"]),
+    ]);
+    expect(months[0].milestones).toEqual(["CIA triad", "Threat models", "Packet capture"]);
+    expect(months[1].milestones).toEqual(["Encryption basics"]);
+    expect(months[2].milestones).toEqual([]);
     expect(hasMonthStructure([mod("x", 0, null)])).toBe(false);
     expect(hasMonthStructure([mod("x", 0, 2)])).toBe(true);
   });
