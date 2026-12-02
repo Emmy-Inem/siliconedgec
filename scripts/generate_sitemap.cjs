@@ -2,17 +2,9 @@ const { createClient } = require('@supabase/supabase-js');
 const fs = require('fs');
 const path = require('path');
 
-const envPath = path.resolve(__dirname, '../.env');
-let supabaseUrl = process.env.VITE_SUPABASE_URL || 'https://sdddxnjlgjjaoayyraxn.supabase.co';
-let supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
-
-if (fs.existsSync(envPath)) {
-  const envContent = fs.readFileSync(envPath, 'utf8');
-  const urlMatch = envContent.match(/VITE_SUPABASE_URL=([^\r\n]+)/);
-  const keyMatch = envContent.match(/VITE_SUPABASE_PUBLISHABLE_KEY=([^\r\n]+)/);
-  if (urlMatch) supabaseUrl = urlMatch[1].trim().replace(/["']/g, '');
-  if (keyMatch) supabaseKey = keyMatch[1].trim().replace(/["']/g, '');
-}
+const backend = require('../config/supabase-public.json');
+const supabaseUrl = backend.url;
+const supabaseKey = backend.publishableKey;
 
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 

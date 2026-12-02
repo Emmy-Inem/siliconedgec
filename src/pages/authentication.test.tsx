@@ -7,7 +7,7 @@ import { safeAuthRedirect } from '@/lib/auth-redirect';
 
 const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), oauth: vi.fn(), invoke: vi.fn(), toast: vi.fn(), resend: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { signUp: mocks.signup, signInWithPassword: mocks.signin, resend: mocks.resend }, functions: { invoke: mocks.invoke } } }));
-vi.mock('@/integrations/lovable', () => ({ lovable: { auth: { signInWithOAuth: mocks.oauth } } }));
+vi.mock('@/integrations/supabase/socialAuth', () => ({ appleSignInAvailable: true, signInWithSocialProvider: mocks.oauth }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock('@/lib/journey-tracking', () => ({ trackJourney: vi.fn() }));
 vi.mock('@/lib/user-activity', () => ({ logUserActivity: vi.fn().mockResolvedValue(undefined) }));
@@ -46,7 +46,7 @@ describe('Authentication reliability', () => {
   it.each(['google', 'apple'])('uses a public same-origin %s callback and remembers the destination', async provider => {
     mocks.oauth.mockResolvedValue({ error: null }); setup();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(provider, 'i') }));
-    await waitFor(() => expect(mocks.oauth).toHaveBeenCalledWith(provider, { redirect_uri: window.location.origin }));
+    await waitFor(() => expect(mocks.oauth).toHaveBeenCalledWith(provider, window.location.origin));
     expect(sessionStorage.getItem('sec_post_auth_redirect')).toBe('/cart');
     expect(mocks.resend).not.toHaveBeenCalled();
   });

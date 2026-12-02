@@ -1,0 +1,16 @@
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^affiliates/?$ /career [R=301,L]
+  RewriteRule ^affiliate/?$ /career/dashboard [R=301,L]
+  RewriteRule ^p/about/?$ /about [R=301,L]
+  RewriteRule ^p/privacy/?$ /privacy [R=301,L]
+  RewriteRule ^p/terms/?$ /terms [R=301,L]
+  RewriteRule ^p/refund/?$ /refund-policy [R=301,L]
+
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  RewriteRule ^ index.html [L]
+</IfModule>

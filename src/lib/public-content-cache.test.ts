@@ -14,7 +14,13 @@ describe("public presentation cache", () => {
     expect(readPublicContent("home")).toBeUndefined();
   });
   it("ignores corrupt cache entries", () => {
-    localStorage.setItem("sec_public_v1_home", "invalid");
+    writePublicContent("home", { title: "Saved title" });
+    const key = localStorage.key(0)!;
+    localStorage.setItem(key, "invalid");
+    expect(readPublicContent("home")).toBeUndefined();
+  });
+  it("does not reuse presentation data from the old backend", () => {
+    localStorage.setItem("sec_public_v1_home", JSON.stringify({ data: { title: "Old backend" }, updatedAt: Date.now() }));
     expect(readPublicContent("home")).toBeUndefined();
   });
 });

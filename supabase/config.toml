@@ -1,4 +1,4 @@
-project_id = "sdddxnjlgjjaoayyraxn"
+project_id = "jhrytvbpxftwpasqdybk"
 
 # Source-only relay uses its own server credential; no user JWTs are accepted.
 [functions.lovable-service-relay]
