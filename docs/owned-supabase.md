@@ -23,7 +23,15 @@ changes made through the published application write to the owned project.
 Future SQL migrations and Edge Functions must also be applied explicitly to
 that project. Do not restore old exports over a database receiving live writes.
 
+Paystack now has an enabled endpoint on the owned project. Its signed ping
+succeeded. The same handler routes verified bootcamp events to the existing
+bootcamp handler. Stripe endpoint configuration remains pending: the saved
+restricted key returned HTTP 403 for webhook administration.
+
 Gemini and Resend remain inactive by the owner's earlier instruction. Email
-delivery/SMTP, private storage, external payment webhook destinations and the
-scheduled Drive backup need separate verification before retiring the source
-services completely.
+delivery/SMTP, private storage, Stripe notifications and the scheduled Drive
+backup need separate verification before retiring the source services completely.
+
+Google login completes against the owned project. Its account chooser still
+shows the Supabase callback hostname; Google Auth Platform branding and brand
+verification must be completed to display the company name there.
