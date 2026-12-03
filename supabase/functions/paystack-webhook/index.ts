@@ -36,6 +36,17 @@ Deno.serve(async (req) => {
     return new Response("bad json", { status: 400, headers: corsHeaders });
   }
 
+  // One configured endpoint also serves the existing bootcamp payment pages.
+  // Forward only after signature validation, preserving the signed body.
+  if (evt.data?.metadata?.kind === "bootcamp_installment") {
+    return fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/bootcamp-paystack-webhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-paystack-signature": sig },
+      body: raw,
+      signal: AbortSignal.timeout(15000),
+    });
+  }
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
