@@ -9,8 +9,11 @@ import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { QRCodeSVG } from "qrcode.react";
-import logoDark from "@/assets/logo-dark.png";
+import { SecCertificate, CERTIFICATE_WIDTH, CERTIFICATE_HEIGHT, type SecCertificateData } from "@/components/certificates/SecCertificate";
+import {
+  certificateNumber, certificateProgramme, durationLabel, issuedLabel, levelLabel, trainingPeriod,
+  CLOUD_BOOTCAMP_COURSE_ID,
+} from "@/lib/certificate-template";
 import certificateCelebration from "@/assets/stock/certificate-holder.jpg";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
@@ -19,6 +22,20 @@ import { siteUrl } from "@/lib/site-url";
 import { tikTokEvent, metaCustomEvent } from "@/lib/analytics";
 import { usePageImage } from "@/hooks/usePageImage";
 import { toast } from "@/hooks/use-toast";
+
+const sampleProgramme = certificateProgramme({ id: CLOUD_BOOTCAMP_COURSE_ID });
+const SAMPLE_CERTIFICATE: SecCertificateData = {
+  studentName: "Student Full Name",
+  programmeTitle: sampleProgramme.title,
+  badgeLabel: sampleProgramme.badgeLabel,
+  focus: sampleProgramme.focus,
+  icon: sampleProgramme.icon,
+  trainingPeriod: "July – December 2026",
+  duration: "12 weeks",
+  level: "Beginner",
+  issued: "December 2026",
+  certificateNumber: "SEC-CE-2026-SAMPLE",
+};
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
@@ -45,13 +62,21 @@ export default function Certificates() {
         .order("issued_at", { ascending: false });
       if (!certs?.length) return [];
       const courseIds = certs.map((c) => c.course_id);
-      const { data: courses } = await supabase
-        .from("courses")
-        .select("id, title, category, instructor_id, instructors:instructor_id(name)")
-        .in("id", courseIds);
+      const [{ data: courses }, { data: enrollments }] = await Promise.all([
+        supabase
+          .from("courses")
+          .select("id, title, category, difficulty, duration_weeks")
+          .in("id", courseIds),
+        supabase
+          .from("enrollments")
+          .select("course_id, created_at")
+          .eq("user_id", user!.id)
+          .in("course_id", courseIds),
+      ]);
       return certs.map((c) => ({
         ...c,
         course: courses?.find((co) => co.id === c.course_id),
+        startedAt: enrollments?.find((e) => e.course_id === c.course_id)?.created_at ?? null,
       }));
     },
   });
@@ -180,20 +205,30 @@ export default function Certificates() {
             <motion.div {...fadeUp} className="mb-16">
               <h2 className="font-heading text-xl sm:text-2xl font-bold mb-6 text-center">Your Certificates</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-                {certificates.map((cert: any) => {
+                {certificates.map((cert) => {
                   const certDate = new Date(cert.issued_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-                   const verifyUrl = siteUrl(`/verify/${cert.verification_code}`);
+                  const programme = certificateProgramme(cert.course ?? { id: cert.course_id });
                   const isLatest = certificates[0]?.id === cert.id;
                   const shouldAutoDownload = autoDownloadFlag === "latest" && isLatest;
+                  const data: SecCertificateData = {
+                    studentName: userName,
+                    programmeTitle: programme.title,
+                    badgeLabel: programme.badgeLabel,
+                    focus: programme.focus,
+                    icon: programme.icon,
+                    trainingPeriod: trainingPeriod(cert.startedAt, cert.issued_at),
+                    duration: durationLabel(cert.course?.duration_weeks),
+                    level: levelLabel(cert.course?.difficulty),
+                    issued: issuedLabel(cert.issued_at),
+                    certificateNumber: certificateNumber(programme, cert.issued_at, cert.verification_code),
+                    verifyUrl: siteUrl(`/verify/${cert.verification_code}`),
+                  };
                   return (
                     <CertificateCardWithDownload
                       key={cert.id}
-                      courseName={cert.course?.title ?? "Course"}
-                      studentName={userName}
                       date={certDate}
                       certId={cert.verification_code}
-                      verifyUrl={verifyUrl}
-                      instructorName={cert.course?.instructors?.name}
+                      data={data}
                       autoDownload={shouldAutoDownload}
                       onAutoDownloaded={() => {
                         const next = new URLSearchParams(searchParams);
@@ -226,16 +261,10 @@ export default function Certificates() {
               )}
             </p>
             {/* Scaled to fit the viewport width on every device - the PDF
-                download still renders at full 900×637 resolution. */}
+                download still renders at full A4 resolution. */}
             <div className="max-w-3xl mx-auto rounded-xl overflow-hidden shadow-xl border border-border/60">
               <ScaledCertificate>
-                <BrandedCertificate
-                  studentName={userName}
-                  courseName="Cloud Engineering Crash Course"
-                  date="March 7, 2026"
-                  certId="SE-2026-A1B2C3"
-                  instructorName="Fauziyah Zakariyah"
-                />
+                <SecCertificate {...SAMPLE_CERTIFICATE} studentName={user ? userName : SAMPLE_CERTIFICATE.studentName} />
               </ScaledCertificate>
             </div>
           </motion.div>
@@ -256,10 +285,10 @@ export default function Certificates() {
   );
 }
 
+
 /**
- * Fits the fixed 900×637 certificate surface into any container width by
- * measuring the wrapper and applying a uniform CSS scale. The inner canvas
- * stays at full size, so everything inside renders crisp at every zoom level.
+ * Fits the fixed A4 certificate surface into any container width by measuring
+ * the wrapper and applying a uniform CSS scale; the inner canvas stays full size.
  */
 function ScaledCertificate({ children }: { children: React.ReactNode }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -268,7 +297,7 @@ function ScaledCertificate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const update = () => setScale(Math.min(1, el.clientWidth / 900));
+    const update = () => setScale(Math.min(1, el.clientWidth / CERTIFICATE_WIDTH));
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
@@ -279,19 +308,47 @@ function ScaledCertificate({ children }: { children: React.ReactNode }) {
     <div
       ref={wrapRef}
       className="w-full overflow-hidden"
-      style={{ height: scale > 0 ? Math.round(637 * scale) : 200, visibility: scale > 0 ? "visible" : "hidden" }}
+      style={{ height: scale > 0 ? Math.round(CERTIFICATE_HEIGHT * scale) : 200, visibility: scale > 0 ? "visible" : "hidden" }}
     >
-      <div style={{ width: 900, height: 637, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+      <div style={{ width: CERTIFICATE_WIDTH, height: CERTIFICATE_HEIGHT, transform: `scale(${scale})`, transformOrigin: "top left" }}>
         {children}
       </div>
     </div>
   );
 }
 
+const PDF_SCALE = 2;
+
+/*
+ * html2canvas finds each font's baseline with a 1×1 GIF probe image. Tailwind's
+ * preflight makes every img display:block, which breaks that probe and drops all
+ * text about half a line in the PDF. This rule restores only the probe.
+ */
+const BASELINE_PROBE_FIX =
+  'img[src^="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP"]{display:inline !important;vertical-align:baseline !important}';
+
+async function captureCertificate(surface: HTMLElement) {
+  const style = document.createElement("style");
+  style.textContent = BASELINE_PROBE_FIX;
+  document.head.appendChild(style);
+  try {
+    return await html2canvas(surface, {
+      scale: PDF_SCALE,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      width: CERTIFICATE_WIDTH,
+      height: CERTIFICATE_HEIGHT,
+      logging: false,
+    });
+  } finally {
+    style.remove();
+  }
+}
+
 function CertificateCardWithDownload({
-  courseName, studentName, date, certId, instructorName, verifyUrl, autoDownload, onAutoDownloaded,
+  date, certId, data, autoDownload, onAutoDownloaded,
 }: {
-  courseName: string; studentName: string; date: string; certId: string; instructorName?: string; verifyUrl?: string;
+  date: string; certId: string; data: SecCertificateData;
   autoDownload?: boolean; onAutoDownloaded?: () => void;
 }) {
   const certRef = useRef<HTMLDivElement>(null);
@@ -310,29 +367,21 @@ function CertificateCardWithDownload({
         if (image.complete && image.naturalWidth > 0) return;
         try { await image.decode(); } catch { /* html2canvas will report an asset error */ }
       }));
-      const canvas = await html2canvas(surface, {
-        scale: 3,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-        width: 900,
-        height: 637,
-        logging: false,
-      });
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [canvas.width / 3, canvas.height / 3] });
-      pdf.addImage(imgData, "PNG", 0, 0, canvas.width / 3, canvas.height / 3);
-      pdf.save(`${certId}-certificate.pdf`);
-      // TikTok conversion: certificate download is a post-completion action.
+      const canvas = await captureCertificate(surface);
+      // A4 landscape, matching the approved certificate template.
+      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 297, 210);
+      pdf.save(`${data.certificateNumber}.pdf`);
       tikTokEvent("Download", {
         content_id: certId,
-        content_name: courseName,
+        content_name: data.programmeTitle,
         content_type: "certificate",
       });
       // Meta has no canonical "Download" event - use a custom event so
       // it shows up under Events Manager → Custom Conversions.
       metaCustomEvent("DownloadCertificate", {
         content_ids: [certId],
-        content_name: courseName,
+        content_name: data.programmeTitle,
         content_type: "certificate",
       });
     } catch (e) {
@@ -342,7 +391,7 @@ function CertificateCardWithDownload({
       setDownloading(false);
       setShowCert(false);
     }
-  }, [certId, courseName]);
+  }, [certId, data]);
 
   // Auto-trigger PDF generation once when the user lands here from the
   // "Course completed!" notification.
@@ -366,14 +415,12 @@ function CertificateCardWithDownload({
         <div className="flex items-start gap-3 sm:gap-4 w-full sm:w-auto sm:flex-1 min-w-0">
           <Award className="h-8 w-8 text-foreground shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <h3 className="font-heading font-semibold text-sm leading-snug break-words">{courseName}</h3>
+            <h3 className="font-heading font-semibold text-sm leading-snug break-words">{data.programmeTitle}</h3>
             <p className="text-muted-foreground text-xs mt-1">Issued {date}</p>
-            <p className="text-muted-foreground text-xs font-mono truncate">{certId}</p>
-            {verifyUrl && (
-              <Link to={`/verify/${certId}`} className="text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1">
-                <Shield className="h-3 w-3 text-muted-foreground" /> Verify
-              </Link>
-            )}
+            <p className="text-muted-foreground text-xs font-mono truncate">{data.certificateNumber}</p>
+            <Link to={`/verify/${certId}`} className="text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1">
+              <Shield className="h-3 w-3 text-muted-foreground" /> Verify
+            </Link>
           </div>
         </div>
         <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-border/40">
@@ -389,314 +436,17 @@ function CertificateCardWithDownload({
             disabled={downloading}
           >
             {downloading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3 mr-1" />}
-            PDF
+            Download PDF
           </Button>
         </div>
       </motion.div>
       {showCert && (
         <div className="fixed -left-[9999px] top-0">
           <div ref={certRef}>
-            <BrandedCertificate studentName={studentName} courseName={courseName} date={date} certId={certId} instructorName={instructorName} verifyUrl={verifyUrl} />
+            <SecCertificate {...data} />
           </div>
         </div>
       )}
     </>
-  );
-}
-
-/**
- * Hand-drawn ink signature drawn entirely with SVG *paths*.
- *
- * It deliberately contains no <text> and no web font: html2canvas serialises
- * SVG nodes into a standalone image, which drops any externally loaded font
- * (Great Vibes) and fell back to a serif face - that was the single biggest
- * visual difference between the on-page sample and the exported PDF.
- */
-function SignatureMark({ name }: { name: string; variant?: "a" | "b" }) {
-  return (
-    <div style={{ width: 260, height: 64, margin: "0 auto", position: "relative" }} aria-label={`Signature of ${name}`}>
-      {/* The name is HTML text, not SVG <text>: html2canvas serialises SVG into a
-          standalone image and drops externally loaded fonts, which made the
-          exported signature fall back to a serif face. */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 0,
-          height: 48,
-          lineHeight: "48px",
-          textAlign: "center",
-          fontFamily: "'Great Vibes', 'Brush Script MT', cursive",
-          fontSize: name.length > 16 ? 34 : 40,
-          color: "hsl(var(--navy))",
-          whiteSpace: "nowrap",
-          transform: "rotate(-2deg)",
-        }}
-      >
-        {name}
-      </div>
-      {/* Ink flourish drawn under the name as a single continuous pen stroke */}
-      <svg
-        viewBox="0 0 320 32"
-        style={{ position: "absolute", left: 0, bottom: 0, width: 260, height: 22, display: "block" }}
-        fill="none"
-      >
-        <path
-          d="M12 18 C70 6, 120 28, 176 14 S268 0, 306 12"
-          stroke="hsl(var(--navy))"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.85"
-        />
-        <path
-          d="M292 12 C300 6, 304 16, 296 20"
-          stroke="hsl(var(--navy))"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          fill="none"
-          opacity="0.7"
-        />
-      </svg>
-    </div>
-  );
-}
-
-
-/** Gold wax-style seal drawn entirely in SVG so it rasterises crisply in the PDF. */
-function SealMark() {
-  return (
-    <svg viewBox="0 0 96 96" className="w-24 h-24" role="img" aria-label="Verified seal">
-      <defs>
-        <radialGradient id="sealGold" cx="32%" cy="30%" r="78%">
-          <stop offset="0%" stopColor="hsl(45 100% 70%)" />
-          <stop offset="60%" stopColor="hsl(45 90% 48%)" />
-          <stop offset="100%" stopColor="hsl(45 82% 34%)" />
-        </radialGradient>
-      </defs>
-      <circle cx="48" cy="48" r="46" fill="url(#sealGold)" />
-      <circle cx="48" cy="48" r="45" fill="none" stroke="hsl(45 60% 30%)" strokeWidth="1.5" opacity="0.5" />
-      <circle
-        cx="48" cy="48" r="39"
-        fill="none"
-        stroke="hsl(var(--navy))"
-        strokeOpacity="0.4"
-        strokeWidth="1.6"
-        strokeDasharray="5 4"
-      />
-      {/* Award mark */}
-      <g stroke="hsl(var(--navy))" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="48" cy="38" r="10" />
-        <path d="M41 47 L38 61 L48 56 L58 61 L55 47" />
-      </g>
-      <text
-        x="48" y="79"
-        textAnchor="middle"
-        fill="hsl(var(--navy))"
-        style={{ fontSize: 9, fontWeight: 700, letterSpacing: 1.6 }}
-      >
-        VERIFIED
-      </text>
-    </svg>
-  );
-}
-
-function BrandedCertificate({
-  studentName, courseName, date, certId, instructorName, verifyUrl,
-}: {
-  studentName: string; courseName: string; date: string; certId: string; instructorName?: string; verifyUrl?: string;
-}) {
-  const lead = instructorName?.trim() || "Fauziyah Zakariyah";
-  return (
-    <div className="relative overflow-hidden bg-white" style={{ width: 900, height: 637 }} data-certificate-surface>
-      {/* Outer double border - gold + thin navy inner */}
-      <div className="absolute inset-3 rounded-xl border-[2px] pointer-events-none" style={{ borderColor: "hsl(var(--gold))" }} />
-      <div className="absolute inset-[18px] rounded-lg border pointer-events-none" style={{ borderColor: "hsl(var(--navy) / 0.25)" }} />
-
-      {/* Subtle guilloche / engraving pattern */}
-      <div
-        className="absolute inset-0 opacity-[0.045] pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='32' fill='none' stroke='%231a1a2e' stroke-width='0.6'/%3E%3Ccircle cx='40' cy='40' r='24' fill='none' stroke='%231a1a2e' stroke-width='0.4'/%3E%3Ccircle cx='40' cy='40' r='16' fill='none' stroke='%231a1a2e' stroke-width='0.3'/%3E%3C/svg%3E")`,
-          backgroundSize: "80px 80px",
-        }}
-      />
-
-      {/* Soft gold corner flourishes (top-left & bottom-right) */}
-      {/* Explicit width/height (not utility classes) and an in-SVG rotation:
-          html2canvas rasterises the SVG on its own, so CSS transforms and
-          class-driven sizing on the element are not reliably applied. */}
-      <svg
-        style={{ position: "absolute", top: 12, left: 12, width: 64, height: 64, pointerEvents: "none" }}
-        viewBox="0 0 64 64"
-        fill="none"
-      >
-        <path d="M2 32 Q2 2 32 2" stroke="hsl(var(--gold))" strokeWidth="1.5" />
-        <path d="M10 32 Q10 10 32 10" stroke="hsl(var(--gold) / 0.5)" strokeWidth="1" />
-        <circle cx="32" cy="2" r="1.5" fill="hsl(var(--gold))" />
-        <circle cx="2" cy="32" r="1.5" fill="hsl(var(--gold))" />
-      </svg>
-      <svg
-        style={{ position: "absolute", bottom: 12, right: 12, width: 64, height: 64, pointerEvents: "none" }}
-        viewBox="0 0 64 64"
-        fill="none"
-      >
-        <g transform="rotate(180 32 32)">
-          <path d="M2 32 Q2 2 32 2" stroke="hsl(var(--gold))" strokeWidth="1.5" />
-          <path d="M10 32 Q10 10 32 10" stroke="hsl(var(--gold) / 0.5)" strokeWidth="1" />
-          <circle cx="32" cy="2" r="1.5" fill="hsl(var(--gold))" />
-          <circle cx="2" cy="32" r="1.5" fill="hsl(var(--gold))" />
-        </g>
-      </svg>
-
-      {/* Watermark seal in background */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.04]">
-        <div className="w-72 h-72 rounded-full border-[12px]" style={{ borderColor: "hsl(var(--navy))" }} />
-      </div>
-
-      <div className="relative text-center h-full flex flex-col" style={{ padding: "40px 64px" }}>
-        {/* Header - logo */}
-        <div className="flex justify-center" style={{ marginBottom: 12 }}>
-          <img src={logoDark} alt="Silicon Edge Consulting" className="h-10" />
-        </div>
-        <p className="text-[11px] uppercase tracking-[0.4em] font-semibold mb-5" style={{ color: "hsl(var(--navy) / 0.55)" }}>
-          Silicon Edge Consulting · Tech Academy
-        </p>
-
-        {/* Title with flanking ornaments.
-            Neither flex centering nor inline vertical-align survives the
-            html2canvas raster for 1px rules, so the rules are absolutely
-            positioned inside a fixed-height row - geometry html2canvas
-            reproduces exactly. */}
-        <div className="mb-1" style={{ position: "relative", height: 16, textAlign: "center", lineHeight: "16px", fontSize: 0 }}>
-          <span
-            style={{ position: "absolute", top: 8, left: 155, width: 64, height: 1, background: "hsl(var(--gold))" }}
-          />
-          <span
-            style={{ position: "absolute", top: 8, right: 155, width: 64, height: 1, background: "hsl(var(--gold))" }}
-          />
-          <span
-            className="uppercase font-bold"
-            style={{
-              display: "inline-block",
-              verticalAlign: "top",
-              fontSize: 12,
-              lineHeight: "16px",
-              letterSpacing: "0.45em",
-              textIndent: "0.45em",
-              color: "hsl(var(--gold))",
-            }}
-          >
-            Certificate of Completion
-          </span>
-        </div>
-
-        <p className="text-sm italic mb-2 mt-4" style={{ color: "#6b7280" }}>This is to proudly certify that</p>
-        <p
-          className="font-bold text-5xl mb-2 leading-tight"
-          style={{
-            color: "hsl(var(--navy))",
-            fontFamily: "'Playfair Display', Georgia, serif",
-            letterSpacing: "0.01em",
-          }}
-        >
-          {studentName}
-        </p>
-        <div className="mx-auto h-px w-64 mb-4" style={{ background: "hsl(var(--navy) / 0.2)" }} />
-
-        <p className="text-sm mb-2" style={{ color: "#6b7280" }}>
-          has successfully completed the live, instructor-led program
-        </p>
-        <p className="font-heading font-semibold text-2xl mb-5" style={{ color: "hsl(var(--primary))" }}>
-          {courseName}
-        </p>
-
-        {/* Badge row. html2canvas mis-computes the baseline of inline SVGs, which is
-            what pushed these icons out of line in the exported PDF - so each icon
-            sits in its own fixed-size flex box with an explicit line-height. */}
-        <div className="mb-auto" style={{ color: "#6b7280", textAlign: "center", fontSize: 0 }}>
-          {[
-            { Icon: CheckCircle2, label: "All modules completed", color: "hsl(var(--primary))" },
-            { Icon: Shield, label: "Digitally verified", color: "hsl(var(--primary))" },
-            { Icon: Award, label: "Hands-on capstone graded", color: "hsl(var(--gold))" },
-          ].map(({ Icon, label, color }) => (
-            <span key={label} style={{ display: "inline-block", verticalAlign: "middle", margin: "0 16px", lineHeight: "16px" }}>
-              <span
-                style={{
-                  display: "inline-block",
-                  verticalAlign: "middle",
-                  width: 14,
-                  height: 16,
-                  lineHeight: "16px",
-                  paddingTop: 1,
-                  boxSizing: "border-box",
-                }}
-              >
-                <Icon style={{ width: 14, height: 14, color, display: "block" }} />
-              </span>
-              <span style={{ display: "inline-block", verticalAlign: "middle", marginLeft: 6, fontSize: 12, lineHeight: "16px", height: 16 }}>
-                {label}
-              </span>
-            </span>
-          ))}
-        </div>
-
-        {/* Footer - signatures + seal */}
-        {/* Every column reserves the same 72px mark area so the three rule lines and
-            the captions below them land on exactly the same baseline in the PDF. */}
-        <div className="grid grid-cols-3 items-start" style={{ columnGap: 16, marginTop: 24 }}>
-          <div className="text-center">
-            <div className="flex items-end justify-center" style={{ height: 72 }}>
-              <SignatureMark name={lead} />
-            </div>
-            <div className="w-full" style={{ height: 1, background: "hsl(var(--navy) / 0.4)" }} />
-            <p className="text-[10px] uppercase tracking-widest mt-1.5 font-semibold" style={{ color: "#6b7280", minHeight: 26 }}>
-              {lead} · Lead Instructor
-            </p>
-          </div>
-
-          {/* Center seal - same mark area, no rule underneath */}
-          <div className="flex items-end justify-center" style={{ height: 72 }}>
-            <SealMark />
-          </div>
-
-          <div className="text-center">
-            <div className="flex items-end justify-center" style={{ height: 72 }}>
-              {verifyUrl ? (
-                <div className="bg-white p-1.5 rounded" style={{ border: "1px solid hsl(var(--navy) / 0.15)" }}>
-                  <QRCodeSVG value={verifyUrl} size={56} level="M" />
-                </div>
-              ) : (
-                <SignatureMark name="Silicon Edge" variant="b" />
-              )}
-            </div>
-            <div className="w-full" style={{ height: 1, background: "hsl(var(--navy) / 0.4)" }} />
-            <p className="text-[10px] uppercase tracking-widest mt-1.5 font-semibold" style={{ color: "#6b7280", minHeight: 26 }}>
-              {verifyUrl ? "Scan to verify" : "Silicon Edge Consulting · Digital Signature"}
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom meta strip */}
-        <div
-          className="grid grid-cols-3 rounded-md text-left px-4 py-2.5"
-          style={{ background: "hsl(var(--navy))", columnGap: 12, marginTop: 24 }}
-        >
-          <div>
-            <p className="text-[9px] uppercase tracking-widest font-medium" style={{ color: "hsl(var(--gold))" }}>Issued</p>
-            <p className="text-xs font-semibold text-white">{date}</p>
-          </div>
-          <div className="text-center">
-            <p className="text-[9px] uppercase tracking-widest font-medium" style={{ color: "hsl(var(--gold))" }}>Verify at</p>
-            <p className="text-xs font-semibold text-white">siliconedgec.com/verify</p>
-          </div>
-          <div className="text-right">
-            <p className="text-[9px] uppercase tracking-widest font-medium" style={{ color: "hsl(var(--gold))" }}>Certificate ID</p>
-            <p className="text-xs font-mono font-semibold text-white">{certId}</p>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
