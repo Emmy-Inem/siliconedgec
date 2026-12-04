@@ -13,8 +13,12 @@ export interface ProgramConfig {
   fallbackDescription: string;
   /** Short subject used in "Your 90-day {x} learning roadmap is ready". */
   subject: string;
-  /** One headline per month, summarising that month's weeks in src/data/flagship-programmes.json. */
-  monthTitles: readonly [string, string, string];
+  /** One headline per teaching month, summarising that month's weeks in src/data/flagship-programmes.json. */
+  monthTitles: readonly string[];
+  /** Journey length used in copy, e.g. "Your 90-day roadmap". */
+  journey: "90-day" | "8-week";
+  /** Earlier catalogue slugs whose leads still belong to this programme. */
+  legacySlugs?: readonly string[];
 }
 
 export const PROGRAM_ORDER: ProgramKey[] = ["ai", "cloud", "cybersecurity"];
@@ -24,35 +28,44 @@ export const PROGRAMS: Record<ProgramKey, ProgramConfig> = {
     key: "ai",
     slug: "ai-beginners-llm-productivity",
     label: "Artificial Intelligence",
-    headline: "Discover What You Could Achieve With AI in 90 Days.",
-    fallbackTitle: "Generative AI & Large Language Models",
+    headline: "Discover What You Could Achieve With AI in 8 Weeks.",
+    fallbackTitle: "AI as an Accelerator",
     fallbackDescription:
-      "Discover how to use artificial intelligence, large language models and practical AI tools to improve productivity and develop relevant workplace skills.",
+      "Use AI to improve research, writing, analysis, presentations and routine workflows while protecting sensitive information.",
     subject: "AI",
-    monthTitles: ["Generative AI Foundations & Prompting", "Multimodal AI, APIs & Custom Assistants", "Automation, Testing & Capstone"],
+    monthTitles: ["AI Foundations, Prompting & Research", "Content, Data, Automation & Capstone"],
+    journey: "8-week",
   },
   cloud: {
     key: "cloud",
-    slug: "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
+    slug: "cloud-engineering-microsoft-azure",
+    legacySlugs: ["cloud-engineering-accelerator-4-week-hands-on-bootcamp"],
     label: "Cloud Engineering",
     headline: "Build Your Cloud Engineering Skills in 90 Days.",
-    fallbackTitle: "Cloud Engineering - Azure",
-    fallbackDescription: "Develop practical cloud infrastructure skills and learn how to work with Microsoft Azure.",
+    fallbackTitle: "Cloud Engineering - Microsoft Azure",
+    fallbackDescription: "Deploy, secure, monitor and troubleshoot Azure infrastructure at junior administrator level.",
     subject: "Cloud Engineering",
-    monthTitles: ["Cloud & Azure Foundations", "Networking, Automation & Delivery", "Operations, Reliability & Capstone"],
+    monthTitles: ["Cloud Foundations, Identity & Governance", "Compute, Storage & Networking", "Monitoring, Automation & Capstone"],
+    journey: "90-day",
   },
   cybersecurity: {
     key: "cybersecurity",
     slug: "cybersecurity-fundamentals-network-security",
     label: "Cybersecurity",
     headline: "Start Building Your Cybersecurity Skills in 90 Days.",
-    fallbackTitle: "Cybersecurity Fundamentals",
+    fallbackTitle: "Cybersecurity",
     fallbackDescription:
-      "Build foundational cybersecurity and network security skills to understand and address digital threats.",
+      "Investigate alerts, analyze logs, identify vulnerabilities and respond to common security incidents.",
     subject: "Cybersecurity",
-    monthTitles: ["Security & Network Defence Foundations", "Data, Identity & Application Security", "Detection, Incident Response & Capstone"],
+    monthTitles: ["Security Foundations, Networks & Identity", "Threats, Vulnerabilities & SOC Operations", "Incident Response, Threat Hunting & Capstone"],
+    journey: "90-day",
   },
 };
+
+/** Capitalised journey label for buttons and titles, e.g. "90-Day". */
+export function journeyTitle(journey: ProgramConfig["journey"] | undefined): string {
+  return journey === "8-week" ? "8-Week" : "90-Day";
+}
 
 export const GENERAL_HEADLINE = "See What You Could Achieve in Just 90 Days.";
 
@@ -61,7 +74,8 @@ export function isProgramKey(v: unknown): v is ProgramKey {
 }
 
 export function programForSlug(slug: string | null | undefined): ProgramConfig | null {
-  return PROGRAM_ORDER.map((k) => PROGRAMS[k]).find((p) => p.slug === slug) ?? null;
+  if (!slug) return null;
+  return PROGRAM_ORDER.map((k) => PROGRAMS[k]).find((p) => p.slug === slug || p.legacySlugs?.includes(slug)) ?? null;
 }
 
 /* ───────────────────────────── roadmap data ───────────────────────────── */
@@ -89,7 +103,7 @@ export interface RoadmapCourse {
 }
 
 export interface MonthPreview {
-  month: 1 | 2 | 3;
+  month: number;
   /** Null when no module is assigned to this month yet. */
   title: string | null;
   /** First few lesson titles of the month, shown as check-marked highlights. */
@@ -102,19 +116,33 @@ const MODULE_PREFIX = /^\s*(?:month\s*[1-3]\s*[:.\-–—]?\s*)?(?:week\s*\d+\s*
  * One title per month: the programme's month headline, or the month's first module title.
  * Unassigned weekly modules are never redistributed: a month without modules has no title.
  */
-export function groupRoadmapByMonth(modules: RoadmapModule[], monthTitles?: readonly string[], milestonesPerMonth = 3): MonthPreview[] {
-  return ([1, 2, 3] as const).map((month) => {
+export function groupRoadmapByMonth(
+  modules: RoadmapModule[],
+  monthTitles?: readonly string[],
+  milestonesPerMonth = 3,
+  monthCount = 3,
+): MonthPreview[] {
+  return Array.from({ length: monthCount }, (_, i) => i + 1).map((month) => {
     const inMonth = modules
       .filter((m) => m.month === month)
       .sort((a, b) => a.order_index - b.order_index);
     const first = inMonth[0];
     if (!first) return { month, title: null, milestones: [] };
+    // One highlight per week (its first lesson) so the month reads as a progression, not one week's detail.
+    const perWeek = inMonth.map((m) => m.lessons[0]).filter(Boolean);
+    const pool = perWeek.length >= 2 ? perWeek : inMonth.flatMap((m) => m.lessons).filter(Boolean);
     return {
       month,
       title: monthTitles?.[month - 1] || first.title.replace(MODULE_PREFIX, "").trim() || first.title,
-      milestones: inMonth.flatMap((m) => m.lessons).filter(Boolean).slice(0, milestonesPerMonth),
+      milestones: pool.slice(0, milestonesPerMonth),
     };
   });
+}
+
+/** Teaching months for a programme length: 8 weeks is two months, 12 weeks is three. */
+export function roadmapMonthCount(weeks: number | null | undefined): number {
+  if (!weeks || weeks <= 0) return 3;
+  return Math.min(3, Math.max(1, Math.ceil(weeks / 4)));
 }
 
 export function hasMonthStructure(modules: RoadmapModule[]): boolean {

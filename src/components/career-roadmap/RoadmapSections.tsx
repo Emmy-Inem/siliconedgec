@@ -4,19 +4,20 @@ import { cn } from "@/lib/utils";
 import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { getCompareAtPrice } from "@/lib/course-pricing";
 import {
-  PROGRAM_ORDER, PROGRAMS, formatProgrammeLength, groupRoadmapByMonth,
+  PROGRAM_ORDER, PROGRAMS, formatProgrammeLength, groupRoadmapByMonth, roadmapMonthCount,
   type ProgramKey, type RoadmapCourse,
 } from "@/lib/career-roadmap";
 
 export const PROGRAM_ICON: Record<ProgramKey, LucideIcon> = { ai: BrainCircuit, cloud: Cloud, cybersecurity: ShieldCheck };
 
-const MONTH_LABEL = ["Foundations", "Build", "Apply"] as const;
+const monthLabels = (count: number) => (count === 2 ? ["Foundations", "Apply"] : ["Foundations", "Build", "Apply"]);
 
 /* ───────────────────────── hero illustration ───────────────────────── */
 
 export function HeroRoadmapIllustration({ program }: { program: ProgramKey | null }) {
   const reduce = useReducedMotion();
   const Icon = program ? PROGRAM_ICON[program] : Flag;
+  const monthCount = program ? PROGRAMS[program].monthTitles.length : 3;
   return (
     <div aria-hidden="true" className="relative mx-auto w-full max-w-md select-none">
       <div className="absolute -inset-6 rounded-[2rem] bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.14),transparent_70%)]" />
@@ -30,18 +31,18 @@ export function HeroRoadmapIllustration({ program }: { program: ProgramKey | nul
         </div>
         <ol className="relative space-y-5 pl-8">
           <span className="absolute left-[11px] top-2 bottom-2 w-px bg-gradient-to-b from-primary via-primary/50 to-gold" />
-          {[1, 2, 3].map((m, i) => (
+          {monthLabels(monthCount).map((label, i) => { const m = i + 1; return (
             <motion.li key={m} className="relative"
               initial={reduce ? false : { opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
               transition={{ delay: reduce ? 0 : 0.15 + i * 0.12, duration: 0.35 }}>
               <span className={cn(
                 "absolute -left-8 top-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 bg-card text-[10px] font-bold",
-                m === 3 ? "border-gold text-foreground" : "border-primary text-primary",
+                m === monthCount ? "border-gold text-foreground" : "border-primary text-primary",
               )}>{m}</span>
               <p className="text-sm font-semibold text-foreground">Month {m}</p>
-              <p className="text-xs text-muted-foreground">{MONTH_LABEL[i]}</p>
+              <p className="text-xs text-muted-foreground">{label}</p>
             </motion.li>
-          ))}
+          ); })}
         </ol>
       </div>
     </div>
@@ -141,10 +142,11 @@ export function ProgramCards({ courses, selected, loading, onSelect }: {
 
 export function RoadmapTimeline({ program, course, loading }: { program: ProgramKey; course?: RoadmapCourse; loading: boolean }) {
   const reduce = useReducedMotion();
-  const months = groupRoadmapByMonth(course?.modules ?? [], PROGRAMS[program].monthTitles);
+  const monthCount = course?.duration_weeks ? roadmapMonthCount(course.duration_weeks) : PROGRAMS[program].monthTitles.length;
+  const months = groupRoadmapByMonth(course?.modules ?? [], PROGRAMS[program].monthTitles, 3, monthCount);
   return (
     <div>
-      <ol className="relative grid gap-5 lg:grid-cols-3">
+      <ol className={cn("relative grid gap-5", monthCount === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3")}>
         <span aria-hidden="true" className="absolute left-5 top-6 bottom-6 w-px bg-gradient-to-b from-primary via-primary/40 to-gold lg:left-6 lg:right-6 lg:top-5 lg:bottom-auto lg:h-px lg:w-auto lg:bg-gradient-to-r" />
         {months.map((m, i) => (
           <motion.li key={`${program}-${m.month}`}
@@ -183,7 +185,7 @@ export function RoadmapTimeline({ program, course, loading }: { program: Program
       </ol>
       <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-dashed border-primary/30 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl text-sm leading-relaxed text-foreground">
-          Discover the complete three-month learning journey, including the skills you'll develop, practical projects and professional training opportunities.
+          Discover the complete {monthCount === 3 ? "three-month" : course?.duration_weeks ? `${course.duration_weeks}-week` : "programme"} learning journey, including the skills you'll develop, practical projects and professional training opportunities.
         </p>
         <CourseFacts course={course} />
       </div>

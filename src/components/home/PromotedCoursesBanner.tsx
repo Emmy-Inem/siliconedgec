@@ -22,12 +22,12 @@ export interface PromotedBannerConfig {
   rotationSeconds?: number;
 }
 
-export const BOOTCAMP_4_WEEKS_ID = "3b1f29ec-8fd4-4ff0-9357-1987b90e6c91";
+export const BOOTCAMP_4_WEEKS_ID = "1c6b8aa4-a2b0-4990-8241-1f317217ea1f";
 
 export const DEFAULT_PROMOTED_BANNER_CONFIG: PromotedBannerConfig = {
   enabled: true,
   badgeText: "Bootcamp Track",
-  customHeadline: "Three-Month Cloud Engineering Bootcamp - Microsoft Azure",
+  customHeadline: "Cloud Engineering - Microsoft Azure",
   courseIds: [BOOTCAMP_4_WEEKS_ID],
   ctaText: "View Bootcamp",
   showOnLocalhostOnly: false,

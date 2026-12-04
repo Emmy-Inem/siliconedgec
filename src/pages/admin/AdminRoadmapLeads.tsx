@@ -74,7 +74,7 @@ export default function AdminRoadmapLeads() {
     ...adminReportRefresh,
   });
 
-  const funnelSlugs = PROGRAM_ORDER.map((k) => PROGRAMS[k].slug);
+  const funnelSlugs = PROGRAM_ORDER.flatMap((k) => [PROGRAMS[k].slug, ...(PROGRAMS[k].legacySlugs ?? [])]);
   const { data: courses = [] } = useQuery({
     queryKey: ["admin-roadmap-courses"],
     queryFn: async () => (await supabase.from("courses").select("id, title, slug").in("slug", funnelSlugs)).data ?? [],

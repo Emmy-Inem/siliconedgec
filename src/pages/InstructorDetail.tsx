@@ -9,6 +9,7 @@ import { SEO } from "@/components/SEO";
 import { siteUrl } from "@/lib/site-url";
 import { CourseCard } from "@/components/CourseCard";
 import { usePublicInstructors } from "@/hooks/usePublicInstructors";
+import { isListedCourse } from "@/lib/closed-courses";
 
 export default function InstructorDetail() {
   const { id } = useParams();
@@ -27,7 +28,7 @@ export default function InstructorDetail() {
         .eq("is_published", true)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).filter(isListedCourse);
     },
     enabled: !!id,
   });

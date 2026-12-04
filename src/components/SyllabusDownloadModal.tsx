@@ -18,6 +18,7 @@ import {
   Calendar 
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { programmeSyllabusUrl } from "@/lib/programme-curriculum";
 import { toast } from "@/hooks/use-toast";
 
 interface SyllabusDownloadModalProps {
@@ -25,6 +26,7 @@ interface SyllabusDownloadModalProps {
   onClose: () => void;
   courseTitle: string;
   courseId: string;
+  courseSlug?: string | null;
   modulesCount?: number;
   duration?: string;
 }
@@ -34,9 +36,11 @@ export function SyllabusDownloadModal({
   onClose,
   courseTitle,
   courseId,
+  courseSlug,
   modulesCount = 6,
   duration = "8–12 Weeks",
 }: SyllabusDownloadModalProps) {
+  const syllabusUrl = programmeSyllabusUrl(courseSlug);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -56,10 +60,6 @@ export function SyllabusDownloadModal({
       });
       if (error) throw error;
       setDownloaded(true);
-      toast({
-        title: "Syllabus Requested",
-        description: "Your syllabus request has been processed. Download below or check your email.",
-      });
     } catch (err: any) {
       toast({
         title: "Could not process request",
@@ -132,7 +132,7 @@ export function SyllabusDownloadModal({
                 className="h-10 text-sm bg-background border-border/80"
               />
               <p className="text-[11px] text-muted-foreground">
-                We'll email you the complete curriculum guide and cohort start dates.
+                {syllabusUrl ? "Your syllabus download appears straight after you continue." : "Our team will follow up with the full syllabus for this course."}
               </p>
             </div>
 
@@ -150,25 +150,36 @@ export function SyllabusDownloadModal({
           </form>
         ) : (
           <div className="pt-3 space-y-4 text-left">
-            <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-xs flex items-start gap-2.5">
+            <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-xs flex items-start gap-2.5" role="status">
               <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-foreground">Syllabus Guide Prepared!</p>
+                <p className="font-semibold text-foreground">{syllabusUrl ? "Your syllabus is ready" : "Thanks, your request is saved"}</p>
                 <p className="text-muted-foreground mt-0.5">
-                  A copy of the complete course outline and lab schedule has been sent to <strong>{email}</strong>.
+                  {syllabusUrl
+                    ? <>The {courseTitle} syllabus is ready to download.</>
+                    : <>The full syllabus for {courseTitle} is being prepared. Our team will follow up with you.</>}
                 </p>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl border border-border/70 bg-muted/20 space-y-2 text-xs">
-              <div className="font-semibold text-foreground">Included in this syllabus:</div>
-              <ul className="space-y-1 text-muted-foreground list-disc list-inside">
-                <li>Detailed module-by-module breakdown</li>
-                <li>Cloud architecture lab blueprints (Azure / AWS)</li>
-                <li>Required tools, accounts, and hardware specs</li>
-                <li>Capstone project milestones and grading criteria</li>
-              </ul>
-            </div>
+            {syllabusUrl && (
+              <>
+                <div className="p-3 rounded-xl border border-border/70 bg-muted/20 space-y-2 text-xs">
+                  <div className="font-semibold text-foreground">Included in this syllabus:</div>
+                  <ul className="space-y-1 text-muted-foreground list-disc list-inside">
+                    <li>Programme outcome, audience and certification pathway</li>
+                    <li>Week-by-week topics, practical work and tools</li>
+                    <li>Final capstone project and completion standard</li>
+                    <li>Career opportunities and indicative earning potential</li>
+                  </ul>
+                </div>
+                <Button asChild className="w-full h-10 font-medium">
+                  <a href={syllabusUrl} download target="_blank" rel="noopener">
+                    <Download className="h-4 w-4 mr-2" /> Download syllabus (PDF)
+                  </a>
+                </Button>
+              </>
+            )}
 
             <Button onClick={handleReset} variant="outline" className="w-full text-xs">
               Done

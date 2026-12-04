@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { courses as staticCourses, type Course as StaticCourse } from "@/data/courses";
+import { isListedCourse } from "@/lib/closed-courses";
 
 export interface DbLesson {
   id: string;
@@ -182,7 +183,7 @@ export function isWebinarCourse(c: Pick<DbCourse, "price" | "title">): boolean {
 
 // Always-pin slugs at the absolute top of every public listing (home, /courses).
 const PINNED_SLUGS = new Set<string>([
-  "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
+  "cloud-engineering-microsoft-azure",
 ]);
 
 function sortWebinarsFirst(list: DbCourse[]): DbCourse[] {
@@ -210,7 +211,7 @@ async function fetchCourses(): Promise<DbCourse[]> {
   }
 
   const existingKeys = new Set<string>();
-  const mapped = (courses ?? []).map((c: any) => {
+  const mapped = (courses ?? []).filter(isListedCourse).map((c: any) => {
     if (c.slug) existingKeys.add(c.slug.toLowerCase());
     if (c.id) existingKeys.add(c.id.toLowerCase());
     return {

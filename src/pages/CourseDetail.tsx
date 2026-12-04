@@ -1220,6 +1220,7 @@ export default function CourseDetail() {
           onClose={() => setSyllabusOpen(false)}
           courseTitle={course.title}
           courseId={course.id}
+          courseSlug={(course as any).slug}
           modulesCount={curriculumModules.length || 6}
           duration={formatProgrammeLength(course.duration_weeks) ?? "Duration to be confirmed"}
         />

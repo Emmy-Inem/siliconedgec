@@ -13,7 +13,7 @@ import { normalizeTestimonials } from "@/lib/testimonials";
 import { useCareerRoadmaps } from "@/hooks/useCareerRoadmaps";
 import { HeroRoadmapIllustration, PROGRAM_ICON, ProgramCards, RoadmapTimeline } from "@/components/career-roadmap/RoadmapSections";
 import { RoadmapLeadForm } from "@/components/career-roadmap/RoadmapLeadForm";
-import { GENERAL_HEADLINE, PROGRAMS, isProgramKey, roadmapEventOnce, type ProgramKey } from "@/lib/career-roadmap";
+import { GENERAL_HEADLINE, PROGRAMS, isProgramKey, journeyTitle, roadmapEventOnce, type ProgramKey } from "@/lib/career-roadmap";
 
 // Drawn from how every programme already runs (see course FAQs); no invented statistics.
 const TRUST = [
@@ -83,14 +83,14 @@ export default function CareerRoadmap() {
   };
 
   const seoTitle = program && routeProgram
-    ? `${program.label} 90-Day Career Roadmap | Silicon Edge Consulting`
+    ? `${program.label} ${journeyTitle(program.journey)} Career Roadmap | Silicon Edge Consulting`
     : "90-Day Career Roadmaps | Silicon Edge Consulting";
 
   return (
     <div className="min-h-screen bg-background">
       <SEO
         title={seoTitle}
-        description="Preview the skills, practical projects and learning milestones in our three-month, instructor-led AI, Cloud Engineering and Cybersecurity programmes."
+        description="Preview the skills, practical projects and learning milestones in our instructor-led AI, Cloud Engineering and Cybersecurity programmes."
         canonical={siteUrl(routeProgram ? `/career-roadmap/${routeProgram}` : "/career-roadmap")}
       />
       <Header />
@@ -101,15 +101,15 @@ export default function CareerRoadmap() {
         <div className="container relative mx-auto grid items-center gap-12 px-4 lg:grid-cols-12">
           <motion.div className="lg:col-span-7"
             initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Three-month professional programmes</p>
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{routeProgram && program ? (program.journey === "8-week" ? "8-week professional programme" : "Three-month professional programme") : "Professional training programmes"}</p>
             <h1 className="font-heading text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-[3.6rem]">
               {headline}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
-              Discover the skills, practical projects and learning milestones that could shape your next career move. Explore our structured three-month technology training programmes and find the right path for your ambitions.
+              Discover the skills, practical projects and learning milestones that could shape your next career move. Explore our structured {routeProgram && program ? (program.journey === "8-week" ? "8-week " : "three-month ") : ""}technology training programmes and find the right path for your ambitions.
             </p>
             <Button size="lg" onClick={discover} className="mt-8 h-14 gap-2 px-7 text-base font-semibold shadow-lg">
-              Discover My 90-Day Roadmap <ArrowRight className="h-5 w-5" />
+              Discover My {journeyTitle(routeProgram && program ? program.journey : undefined)} Roadmap <ArrowRight className="h-5 w-5" />
             </Button>
             <ul className="mt-9 grid max-w-xl grid-cols-1 gap-3 border-t border-border/50 pt-7 sm:grid-cols-2">
               {TRUST.map(({ Icon, label }) => (
@@ -129,7 +129,7 @@ export default function CareerRoadmap() {
         <div className="container mx-auto px-4">
           <div className="mb-8 max-w-2xl">
             <h2 className="font-heading text-2xl font-bold text-foreground md:text-3xl">Choose your programme</h2>
-            <p className="mt-2 text-muted-foreground">Select a programme to preview its 90-day roadmap. You can switch at any time.</p>
+            <p className="mt-2 text-muted-foreground">Select a programme to preview its roadmap. You can switch at any time.</p>
           </div>
           <ProgramCards courses={courses} selected={selected} loading={isLoading} onSelect={choose} />
           {isError && (
@@ -164,7 +164,7 @@ export default function CareerRoadmap() {
                   Your Next Career Move <span className="text-gradient">Starts Here.</span>
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                  Enter your details to explore your complete 90-day learning roadmap and discover how Silicon Edge Consulting can support your professional development.
+                  Enter your details to explore your complete {program.journey} learning roadmap and discover how Silicon Edge Consulting can support your professional development.
                 </p>
                 <div className="mt-6 rounded-2xl border border-border bg-card p-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Selected programme</p>

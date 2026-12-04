@@ -6,7 +6,7 @@ vi.mock("@/lib/analytics", () => ({ gaEvent: ga }));
 import {
   COURSE_ENQUIRY_DRAFT_KEY, PROGRAMS, dismissRoadmapWelcome, formatProgrammeLength, groupRoadmapByMonth,
   hasMonthStructure, hasRoadmapArrival, markRoadmapArrival, prefillCourseRegistration, programForSlug,
-  shouldShowRoadmapWelcome, trackRoadmapLeadSubmitted, type RoadmapModule,
+  shouldShowRoadmapWelcome, trackRoadmapLeadSubmitted, roadmapMonthCount, journeyTitle, type RoadmapModule,
 } from "./career-roadmap";
 import { safeReferrer } from "./enquiry";
 
@@ -42,7 +42,8 @@ describe("groupRoadmapByMonth", () => {
       mod("Month 1 - Week 1: Foundations", 0, 1, ["CIA triad", "Threat models"]),
       mod("Month 2 - Week 5: Cryptography", 4, 2, ["Encryption basics"]),
     ]);
-    expect(months[0].milestones).toEqual(["CIA triad", "Threat models", "Packet capture"]);
+    // One highlight per week (first lesson of each module), in curriculum order.
+    expect(months[0].milestones).toEqual(["CIA triad", "Packet capture"]);
     expect(months[1].milestones).toEqual(["Encryption basics"]);
     expect(months[2].milestones).toEqual([]);
     expect(hasMonthStructure([mod("x", 0, null)])).toBe(false);
@@ -129,5 +130,22 @@ describe("safeReferrer", () => {
     expect(safeReferrer("https://www.google.com/search?q=ada%40example.com#x")).toBe("https://www.google.com/search");
     expect(safeReferrer("javascript:alert(1)")).toBeUndefined();
     expect(safeReferrer("")).toBeUndefined();
+  });
+});
+
+describe("programme lengths on the roadmap", () => {
+  it("shows two months for the 8-week AI programme and three for 12-week programmes", () => {
+    expect(roadmapMonthCount(8)).toBe(2);
+    expect(roadmapMonthCount(12)).toBe(3);
+    expect(roadmapMonthCount(null)).toBe(3);
+    expect(groupRoadmapByMonth([], PROGRAMS.ai.monthTitles, 3, 2).map((m) => m.month)).toEqual([1, 2]);
+    expect(PROGRAMS.ai.journey).toBe("8-week");
+    expect(journeyTitle(PROGRAMS.ai.journey)).toBe("8-Week");
+    expect(journeyTitle(PROGRAMS.cloud.journey)).toBe("90-Day");
+  });
+
+  it("points Cloud at the new course while still recognising the closed bootcamp's leads", () => {
+    expect(PROGRAMS.cloud.slug).toBe("cloud-engineering-microsoft-azure");
+    expect(programForSlug("cloud-engineering-accelerator-4-week-hands-on-bootcamp")?.key).toBe("cloud");
   });
 });

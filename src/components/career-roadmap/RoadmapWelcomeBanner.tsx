@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowDown, Route, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { dismissRoadmapWelcome, programForSlug, shouldShowRoadmapWelcome } from "@/lib/career-roadmap";
+import { dismissRoadmapWelcome, journeyTitle, programForSlug, shouldShowRoadmapWelcome } from "@/lib/career-roadmap";
 
 /** Shown only to visitors who arrived from the Career Roadmap funnel for this course in this tab. */
 export function RoadmapWelcomeBanner({ slug, targetId, onShowRoadmap }: {
@@ -11,7 +11,9 @@ export function RoadmapWelcomeBanner({ slug, targetId, onShowRoadmap }: {
 }) {
   const [visible, setVisible] = useState(() => shouldShowRoadmapWelcome(slug));
   if (!visible || !slug) return null;
-  const subject = programForSlug(slug)?.subject;
+  const program = programForSlug(slug);
+  const subject = program?.subject;
+  const journey = program?.journey ?? "90-day";
 
   const scrollToCurriculum = () => {
     onShowRoadmap?.();
@@ -32,11 +34,11 @@ export function RoadmapWelcomeBanner({ slug, targetId, onShowRoadmap }: {
           <Route className="h-5 w-5" />
         </span>
         <p className="flex-1 text-sm font-medium text-foreground">
-          Welcome! Your 90-day {subject ? `${subject} ` : ""}learning roadmap is ready to explore.
+          Welcome! Your {journey} {subject ? `${subject} ` : ""}learning roadmap is ready to explore.
         </p>
         <div className="flex items-center gap-2">
           <Button size="sm" onClick={scrollToCurriculum} className="gap-1.5">
-            View My 90-Day Roadmap <ArrowDown className="h-4 w-4" />
+            View My {journeyTitle(journey)} Roadmap <ArrowDown className="h-4 w-4" />
           </Button>
           <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Dismiss welcome message"
             onClick={() => { dismissRoadmapWelcome(); setVisible(false); }}>

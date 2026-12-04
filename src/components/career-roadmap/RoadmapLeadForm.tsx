@@ -179,7 +179,7 @@ export function RoadmapLeadForm({ program, course, courseUnavailable }: Props) {
 
       <Button type="submit" size="lg" className="h-14 w-full text-base font-semibold shadow-lg" disabled={sending || courseUnavailable}>
         {sending ? (
-          <span className="flex items-center gap-2" role="status"><Loader2 className="h-5 w-5 animate-spin" />Preparing your 90-day career roadmap...</span>
+          <span className="flex items-center gap-2" role="status"><Loader2 className="h-5 w-5 animate-spin" />Preparing your {program.journey} career roadmap...</span>
         ) : (
           <span className="flex items-center gap-2">Reveal My Roadmap &amp; Continue <ArrowRight className="h-5 w-5" /></span>
         )}

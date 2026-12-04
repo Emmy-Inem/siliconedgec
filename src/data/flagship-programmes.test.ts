@@ -1,30 +1,67 @@
 import { describe, expect, it } from "vitest";
 import programmes from "./flagship-programmes.json";
 import { courses } from "./courses";
+import { monthOfWeek, programmeModules, programmeSyllabusUrl, programmeWhatsIncluded } from "@/lib/programme-curriculum";
 
-describe("three-month flagship programmes", () => {
-  for (const key of ["cloud", "ai", "cybersecurity"]) {
-    it(`${key} has exactly twelve teaching weeks across three months`, () => {
-      const programme = programmes.find((p) => p.key === key);
-      expect(programme?.durationWeeks).toBe(12);
-      expect(programme?.weeks.map((w) => w.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-      expect([1, 2, 3].map((month) => programme?.weeks.filter((w) => w.month === month).length)).toEqual([4, 4, 4]);
-    });
+const byKey = (key: string) => programmes.find((p) => p.key === key)!;
 
-    it(`${key} has a realistic 120-hour workload and final capstone assessment`, () => {
-      const programme = programmes.find((p) => p.key === key);
-      expect(programme?.durationHours).toBe(120);
-      expect(programme?.weeks.reduce((sum, w) => sum + w.guidedHours, 0)).toBe(48);
-      expect(programme?.weeks.reduce((sum, w) => sum + w.practiceHours, 0)).toBe(72);
-      expect(programme?.weeks[11].deliverable.startsWith("Assessment:")).toBe(true);
-      expect(programme?.weeks.every((w) => w.topics.length === 2 && w.deliverable.length > 0)).toBe(true);
-    });
-  }
+describe("training curricula document programmes", () => {
+  it.each([
+    ["cloud", "Cloud Engineering - Microsoft Azure", 12, 120],
+    ["cybersecurity", "Cybersecurity", 12, 120],
+    ["ai", "AI as an Accelerator", 8, 80],
+    ["data", "Data Engineering", 12, 120],
+  ])("%s matches the document: %s, %i weeks, %i hours", (key, title, weeks, hours) => {
+    const p = byKey(key);
+    expect(p.title).toBe(title);
+    expect(p.durationWeeks).toBe(weeks);
+    expect(p.durationHours).toBe(hours);
+    expect(p.durationHours).toBe(p.weeks.length * 10); // 3 hours instruction + 7 hours practice per week
+    expect(p.weeks.map((w) => w.week)).toEqual(Array.from({ length: weeks }, (_, i) => i + 1));
+    expect(p.weeks.every((w) => w.title && w.topics && w.practical && w.tools)).toBe(true);
+    expect(p.capstone.length).toBeGreaterThan(40);
+  });
 
-  it("keeps the AI catalogue fallback aligned with the twelve-week programme", () => {
+  it("is a new Cloud course, leaving the closed bootcamp's id and slug alone", () => {
+    expect(byKey("cloud").id).not.toBe("3b1f29ec-8fd4-4ff0-9357-1987b90e6c91");
+    expect(byKey("cloud").slug).toBe("cloud-engineering-microsoft-azure");
+  });
+
+  it("never publishes internal notes or salary figures in course data", () => {
+    const text = JSON.stringify(programmes);
+    expect(text).not.toMatch(/confirm product|management confirmation|require approval|₦|£|\$\d/);
+  });
+
+  it("builds weekly modules with topics, a lab and tools, plus the capstone in the final week", () => {
+    const mods = programmeModules(byKey("ai"));
+    expect(mods).toHaveLength(8);
+    expect(mods.map((m) => m.month)).toEqual([1, 1, 1, 1, 2, 2, 2, 2]);
+    expect(mods[0].title).toBe("Month 1 - Week 1: AI and LLM foundations");
+    expect(mods[0].lessons.map((l) => l.title)).toEqual([
+      "AI concepts, generative AI, LLMs, capabilities, limitations and hallucinations",
+      "Lab: Compare outputs from multiple tools on the same task",
+      "Tools and templates: ChatGPT/Claude/Gemini; tool comparison sheet",
+    ]);
+    expect(mods[7].lessons).toHaveLength(4);
+    expect(mods[7].lessons[3].title).toMatch(/^Final capstone project: Build a practical AI-assisted workflow/);
+    expect(monthOfWeek(12)).toBe(3);
+  });
+
+  it("lists what is included with the programme's own duration", () => {
+    expect(programmeWhatsIncluded(byKey("ai"))[0]).toBe("8 weeks | 80 hours: 3 hours of instruction and 7 hours of guided practice each week");
+  });
+
+  it("gives each document programme its own syllabus and none to other courses", () => {
+    expect(programmeSyllabusUrl("cloud-engineering-microsoft-azure")).toBe("/syllabi/cloud-engineering-microsoft-azure.pdf");
+    expect(programmeSyllabusUrl("cloud-engineering-accelerator-4-week-hands-on-bootcamp")).toBeNull();
+    expect(programmeSyllabusUrl("software-engineering-backend-dev")).toBeNull();
+  });
+
+  it("keeps the AI catalogue fallback aligned with the eight-week programme", () => {
     const ai = courses.find((c) => c.slug === "ai-beginners-llm-productivity");
-    expect(ai?.durationWeeks).toBe(12);
-    expect(ai?.durationHours).toBe(120);
-    expect(ai?.modules.length).toBe(12);
+    expect(ai?.title).toBe("AI as an Accelerator");
+    expect(ai?.durationWeeks).toBe(8);
+    expect(ai?.durationHours).toBe(80);
+    expect(ai?.modules).toHaveLength(8);
   });
 });

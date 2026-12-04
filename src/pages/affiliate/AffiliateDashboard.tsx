@@ -25,6 +25,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { siteUrl } from "@/lib/site-url";
 import { buildAffiliateLink, defaultLandingPath, landingOptions } from "@/lib/affiliate-link";
+import { isListedCourse } from "@/lib/closed-courses";
 
 type Row = Record<string, any>;
 
@@ -86,7 +87,7 @@ export default function AffiliateDashboard() {
     queryFn: async () => {
       const { data: rows } = await supabase
         .from("courses").select("id, title, slug").eq("is_published", true).order("title");
-      return (rows ?? []) as Row[];
+      return ((rows ?? []) as Row[]).filter(isListedCourse);
     },
   });
 

@@ -1,5 +1,5 @@
 import { Star, Clock, BarChart3, User } from "lucide-react";
-import flagshipProgrammes from "./flagship-programmes.json";
+import { programmeById, programmeModules, programmeWhatsIncluded } from "@/lib/programme-curriculum";
 
 export interface Course {
   id: string;
@@ -213,7 +213,7 @@ const legacyCourses: Course[] = [
 ];
 
 export const courses: Course[] = legacyCourses.map((course) => {
-  const programme = flagshipProgrammes.find((p) => p.id === course.id);
+  const programme = programmeById(course.id);
   if (!programme) return course;
   return {
     ...course,
@@ -223,21 +223,12 @@ export const courses: Course[] = legacyCourses.map((course) => {
     durationWeeks: programme.durationWeeks,
     durationHours: programme.durationHours,
     learningOutcomes: programme.outcomes,
-    whatsIncluded: [
-      "12 weeks of structured learning across three months",
-      "120 planned study hours: 48 guided hours and 72 hours of independent practice",
-      "Weekly practical tasks, capstone assessment and portfolio presentation",
-      "Certificate of completion after meeting course assessment requirements",
-    ],
-    prerequisites: "No prior AI experience required. Introductory programming and API concepts are taught during the programme, with a no-code route for practical tasks.",
-    modules: programme.weeks.map((week) => ({
-      id: `${course.id}-week-${week.week}`,
-      title: `Month ${week.month} - Week ${week.week}: ${week.title}`,
-      lessons: [...week.topics, week.deliverable].map((title, index) => ({
-        id: `${course.id}-week-${week.week}-lesson-${index}`,
-        title,
-        duration: index === 2 ? "6 hours practice" : "2 hours",
-      })),
+    whatsIncluded: programmeWhatsIncluded(programme),
+    prerequisites: programme.audience,
+    modules: programmeModules(programme).map((m) => ({
+      id: `${course.id}-week-${m.week}`,
+      title: m.title,
+      lessons: m.lessons.map((l, index) => ({ id: `${course.id}-week-${m.week}-lesson-${index}`, ...l })),
     })),
   };
 });

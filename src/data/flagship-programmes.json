@@ -1,509 +1,134 @@
 [
   {
     "key": "cloud",
-    "id": "3b1f29ec-8fd4-4ff0-9357-1987b90e6c91",
-    "slug": "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
-    "title": "Three-Month Cloud Engineering Bootcamp - Microsoft Azure",
-    "description": "A three-month Microsoft Azure programme covering cloud foundations, secure infrastructure, automation and operations. Build and document a resilient Azure deployment through weekly labs and a reviewed capstone. Plan for 10 hours per week: 4 hours of guided learning and 6 hours of independent practice.",
-    "legacyWeeks": [
-      1,
-      4,
-      6,
-      12
-    ],
-    "outcomes": [
-      "Deploy and administer Azure compute, storage and virtual networks",
-      "Apply Entra ID, role-based access, governance and secure configuration",
-      "Automate repeatable infrastructure deployments with Bicep and Git",
-      "Monitor workloads, investigate failures and design backup and recovery",
-      "Present a secure Azure capstone with architecture, cost estimates and an operations runbook",
-      "Prepare for further AZ-900 and AZ-104 study; certification exams are not included"
-    ],
-    "weeks": [
-      {
-        "week": 1,
-        "month": 1,
-        "title": "Cloud Foundations & Azure Orientation",
-        "topics": [
-          "Cloud service models and shared responsibility",
-          "Azure subscriptions, resource groups and safe lab setup"
-        ],
-        "deliverable": "Lab: create a budget-controlled Azure sandbox",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 2,
-        "month": 1,
-        "title": "Linux, Networking & Command-Line Foundations",
-        "topics": [
-          "Linux files, permissions and service troubleshooting",
-          "IP addressing, DNS, subnetting and network diagnostics"
-        ],
-        "deliverable": "Lab: troubleshoot a Linux host and document network tests",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 3,
-        "month": 1,
-        "title": "Identity, Access & Governance",
-        "topics": [
-          "Microsoft Entra ID users, groups and RBAC",
-          "Azure Policy, resource locks and least-privilege design"
-        ],
-        "deliverable": "Lab: implement and test a least-privilege access model",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 4,
-        "month": 1,
-        "title": "Azure Compute & Storage",
-        "topics": [
-          "Virtual machines, availability and storage choices",
-          "Storage access controls, encryption and lifecycle policies"
-        ],
-        "deliverable": "Lab: deploy a secured VM with managed storage",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 5,
-        "month": 2,
-        "title": "Application Hosting & Databases",
-        "topics": [
-          "App Service, managed databases and application configuration",
-          "Secrets, managed identities and secure application connectivity"
-        ],
-        "deliverable": "Lab: publish an application backed by a managed database",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 6,
-        "month": 2,
-        "title": "Virtual Networks & Secure Connectivity",
-        "topics": [
-          "Virtual networks, routing, peering and private endpoints",
-          "Network security groups, load balancing and connectivity troubleshooting"
-        ],
-        "deliverable": "Lab: build and validate a segmented Azure network",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 7,
-        "month": 2,
-        "title": "Infrastructure as Code & Version Control",
-        "topics": [
-          "Git workflows and infrastructure change review",
-          "Bicep templates, parameters and repeatable deployments"
-        ],
-        "deliverable": "Lab: provision a reusable environment from version-controlled templates",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 8,
-        "month": 2,
-        "title": "Containers & Delivery Pipelines",
-        "topics": [
-          "Container images, registries and Azure container hosting",
-          "CI/CD pipelines, configuration and safe releases"
-        ],
-        "deliverable": "Lab: automate a container build and deployment",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 9,
-        "month": 3,
-        "title": "Monitoring, Reliability & Troubleshooting",
-        "topics": [
-          "Azure Monitor, logs, metrics and actionable alerts",
-          "Incident triage, performance diagnosis and reliability patterns"
-        ],
-        "deliverable": "Lab: diagnose an injected failure using monitoring evidence",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 10,
-        "month": 3,
-        "title": "Backup, Recovery & Cost Management",
-        "topics": [
-          "Recovery objectives, backup policies and restore testing",
-          "Budgets, right-sizing, tagging and cost estimation"
-        ],
-        "deliverable": "Lab: restore a workload and compare architecture costs",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 11,
-        "month": 3,
-        "title": "Capstone Build & Security Review",
-        "topics": [
-          "Architecture diagrams, deployment plans and acceptance criteria",
-          "Threat modelling, hardening and operational documentation"
-        ],
-        "deliverable": "Lab: build and peer-review a resilient Azure application environment",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 12,
-        "month": 3,
-        "title": "Capstone Demonstration & Career Readiness",
-        "topics": [
-          "Demonstrate deployment, recovery and troubleshooting decisions",
-          "Portfolio documentation, technical interview practice and certification study plan"
-        ],
-        "deliverable": "Assessment: present the Azure capstone and operations runbook",
-        "guidedHours": 4,
-        "practiceHours": 6
-      }
-    ],
+    "id": "1c6b8aa4-a2b0-4990-8241-1f317217ea1f",
+    "slug": "cloud-engineering-microsoft-azure",
+    "title": "Cloud Engineering - Microsoft Azure",
+    "description": "Deploy, secure, monitor and troubleshoot Azure infrastructure at junior administrator level. A 12-week, 120-hour programme for beginners and IT support professionals with basic computer literacy, aligned to AZ-900 and AZ-104 study. Each week combines 3 hours of instruction with 7 hours of guided practice, independent work and assessment, finishing with a capstone that designs and deploys a secure Azure environment for a simulated fintech.",
+    "audience": "Beginners and IT support professionals; basic computer literacy.",
+    "pathway": "AZ-900 and AZ-104 study alignment; junior cloud engineer, Azure administrator or cloud support associate.",
     "durationWeeks": 12,
-    "durationHours": 120
-  },
-  {
-    "key": "ai",
-    "id": "a11b0001-1111-4000-8000-000000000001",
-    "slug": "ai-beginners-llm-productivity",
-    "title": "Generative AI & Large Language Models",
-    "description": "A three-month practical programme in generative AI, prompt engineering, grounded research, workflow automation and responsible AI assistants. Progress from model fundamentals to a tested, documented capstone using no-code tools and introductory API concepts. Plan for 10 hours per week: 4 hours of guided learning and 6 hours of independent practice.",
-    "legacyWeeks": [
-      1,
-      2,
-      4,
-      8
-    ],
+    "durationHours": 120,
     "outcomes": [
-      "Compare LLM capabilities, limitations and appropriate use cases",
-      "Design and evaluate prompts with clear constraints and reusable test cases",
-      "Create grounded document and research workflows with source verification",
-      "Build knowledge-based assistants and practical workflow automations",
-      "Apply privacy safeguards, prompt-injection awareness and human review",
-      "Deliver a documented AI capstone with evaluation results and a responsible-use plan"
+      "Deploy, secure, monitor and troubleshoot Azure infrastructure at junior administrator level",
+      "Manage identity, access, governance and cost controls in Azure",
+      "Build compute, storage and network infrastructure, then automate it with infrastructure as code",
+      "Monitor workloads, investigate faults, and back up and restore services",
+      "Design and deploy a secure Azure environment for a simulated fintech as your capstone",
+      "Study alignment with AZ-900 and AZ-104 (a study pathway, not a guarantee of certification)"
     ],
+    "capstone": "Design and deploy a secure Azure environment for a simulated fintech: network, compute, storage, RBAC, Key Vault, monitoring, backup, budget and infrastructure as code. Submit architecture, deployment evidence, runbook and cost estimate.",
     "weeks": [
-      {
-        "week": 1,
-        "month": 1,
-        "title": "Generative AI & LLM Foundations",
-        "topics": [
-          "Tokens, context windows, model capabilities and limitations",
-          "Compare models and set up a safe AI workspace"
-        ],
-        "deliverable": "Lab: benchmark models against a small set of practical tasks",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 2,
-        "month": 1,
-        "title": "Prompt Engineering & Structured Outputs",
-        "topics": [
-          "Context, instructions, examples and output constraints",
-          "Iterative prompting, structured formats and reusable prompt templates"
-        ],
-        "deliverable": "Lab: build and evaluate a task-specific prompt library",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 3,
-        "month": 1,
-        "title": "Grounded Research & Output Evaluation",
-        "topics": [
-          "Source checking, hallucination detection and uncertainty",
-          "Evaluation rubrics, test datasets and human review"
-        ],
-        "deliverable": "Lab: create a source-verified research brief with an evaluation scorecard",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 4,
-        "month": 1,
-        "title": "Writing, Documents & Data Workflows",
-        "topics": [
-          "Professional writing, document synthesis and faithful summarisation",
-          "Spreadsheet analysis, data cleaning and verification"
-        ],
-        "deliverable": "Lab: produce and validate a document-to-report workflow",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 5,
-        "month": 2,
-        "title": "Multimodal AI & Accessible Content",
-        "topics": [
-          "Image, audio and visual-document understanding",
-          "Copyright, accessibility and quality controls for generated content"
-        ],
-        "deliverable": "Lab: create and review a multimodal content workflow",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 6,
-        "month": 2,
-        "title": "Python & API Fundamentals for AI",
-        "topics": [
-          "Introductory Python, JSON and API request concepts",
-          "Secure API keys, model parameters, rate limits and cost controls"
-        ],
-        "deliverable": "Lab: prototype a small AI task using no-code tools or introductory Python",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 7,
-        "month": 2,
-        "title": "Embeddings & Retrieval-Augmented Generation",
-        "topics": [
-          "Embeddings, chunking, retrieval and knowledge grounding",
-          "Retrieval quality, citations and limitations"
-        ],
-        "deliverable": "Lab: prototype a source-grounded question-answering workflow",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 8,
-        "month": 2,
-        "title": "Custom Assistants & Responsible AI",
-        "topics": [
-          "Knowledge files, assistant instructions and tool boundaries",
-          "Privacy, consent, prompt injection and sensitive-data handling"
-        ],
-        "deliverable": "Lab: build and red-team a constrained knowledge assistant",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 9,
-        "month": 3,
-        "title": "Workflow Automation & Human Approval",
-        "topics": [
-          "Connect AI steps to business workflows with no-code automation",
-          "Validation, approvals, failure handling and audit trails"
-        ],
-        "deliverable": "Lab: automate a multi-step task with a human review gate",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 10,
-        "month": 3,
-        "title": "Testing, Deployment & Monitoring",
-        "topics": [
-          "Regression tests, quality measures and model-change risks",
-          "Usage limits, monitoring and deployment handover"
-        ],
-        "deliverable": "Lab: test an assistant against adversarial and routine inputs",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 11,
-        "month": 3,
-        "title": "Capstone Design & Implementation",
-        "topics": [
-          "Select a realistic problem, scope and measurable acceptance criteria",
-          "Build, document and iterate a responsible AI solution"
-        ],
-        "deliverable": "Lab: complete a working prototype and evaluation report",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 12,
-        "month": 3,
-        "title": "Capstone Review & Portfolio Presentation",
-        "topics": [
-          "Demonstrate quality, limitations and safeguards",
-          "Portfolio case study, stakeholder handover and technical interview practice"
-        ],
-        "deliverable": "Assessment: present the AI solution with test evidence and responsible-use plan",
-        "guidedHours": 4,
-        "practiceHours": 6
-      }
-    ],
-    "durationWeeks": 12,
-    "durationHours": 120
+      { "week": 1, "title": "Cloud foundations", "topics": "Cloud models, shared responsibility, Azure regions, tenants, subscriptions, resource groups", "practical": "Explore portal and Cloud Shell; create, tag and remove a resource", "tools": "Azure portal; resource inventory" },
+      { "week": 2, "title": "Identity and access", "topics": "Entra ID users/groups, roles vs RBAC, MFA, SSO, service principals, managed identities", "practical": "Create users/groups; assign scoped RBAC; test managed identity and MFA in a lab tenant", "tools": "Entra ID; access matrix" },
+      { "week": 3, "title": "Governance and cost", "topics": "Management groups, naming, tags, Azure Policy, locks, budgets, Advisor", "practical": "Apply policy and tags; set budget alerts and test resource locks", "tools": "Azure Policy; cost tracker" },
+      { "week": 4, "title": "Operating systems and CLI", "topics": "Linux and Windows basics, permissions, services, SSH/RDP, Bash, PowerShell, Azure CLI", "practical": "Administer lab VMs; inspect logs and automate resource creation", "tools": "CLI; server checklist" },
+      { "week": 5, "title": "Compute and hosting", "topics": "VM sizing, disks, images, availability zones, scale sets, App Service, containers", "practical": "Deploy VMs and a web app; test scaling and availability", "tools": "Azure VM/App Service; build sheet" },
+      { "week": 6, "title": "Storage and data", "topics": "Blob, Files, disks, queues, tiers, redundancy, SAS, encryption, lifecycle", "practical": "Configure storage access, lifecycle and file transfer; validate permissions", "tools": "Azure Storage/AzCopy; access checklist" },
+      { "week": 7, "title": "Networking fundamentals", "topics": "CIDR, VNets, subnets, NICs, NSGs, DNS, routing and connectivity", "practical": "Design subnets; deploy network and test allowed/blocked traffic", "tools": "Azure VNet; IP plan" },
+      { "week": 8, "title": "Connectivity and security", "topics": "Peering, load balancing, App Gateway/WAF, VPN, Bastion, firewall, private endpoints", "practical": "Peer networks; configure load balancing and private storage access", "tools": "Azure networking; topology diagram" },
+      { "week": 9, "title": "Monitoring and troubleshooting", "topics": "Metrics, logs, diagnostics, KQL, alerts, action groups, incident handling", "practical": "Enable diagnostics; query logs; trigger an alert and investigate a fault", "tools": "Azure Monitor; incident report" },
+      { "week": 10, "title": "Infrastructure as code", "topics": "Git, Bicep, Terraform, variables, modules, state and CI/CD basics", "practical": "Deploy a repeatable environment using Terraform or Bicep; review changes", "tools": "Git/Terraform/Bicep; deployment README" },
+      { "week": 11, "title": "Security and recovery", "topics": "Defender for Cloud, Key Vault, hardening, backup, Site Recovery, RPO/RTO", "practical": "Review security recommendations; store a secret; back up and restore a VM", "tools": "Key Vault/Azure Backup; recovery plan" },
+      { "week": 12, "title": "Capstone and career", "topics": "Architecture review, validation, documentation, certification and interview preparation", "practical": "Complete and defend the capstone; perform a troubleshooting exercise", "tools": "Azure; handover and validation checklist" }
+    ]
   },
   {
     "key": "cybersecurity",
     "id": "130b215d-8f37-41d4-8dc2-837a92e1b58c",
     "slug": "cybersecurity-fundamentals-network-security",
-    "title": "Cybersecurity Fundamentals & Network Security",
-    "description": "A three-month cybersecurity programme covering security foundations, network defence, identity, vulnerability management and incident response. Practise only in authorised lab environments and finish with an evidence-based defensive security capstone. Plan for 10 hours per week: 4 hours of guided learning and 6 hours of independent practice.",
-    "legacyWeeks": [
-      1,
-      4,
-      6,
-      10
-    ],
-    "outcomes": [
-      "Explain security principles, threats, risk and ethical testing boundaries",
-      "Analyse network traffic and configure practical defensive controls",
-      "Harden endpoints and enforce least-privilege identity and access",
-      "Assess vulnerabilities in authorised labs and prioritise remediation",
-      "Investigate alerts and produce an incident timeline and response plan",
-      "Present a defensive security capstone with evidence, remediation and a recovery runbook"
-    ],
-    "weeks": [
-      {
-        "week": 1,
-        "month": 1,
-        "title": "Security Foundations & Ethical Practice",
-        "topics": [
-          "Confidentiality, integrity, availability and common threat models",
-          "Risk, legal boundaries and isolated lab setup"
-        ],
-        "deliverable": "Lab: create a threat model and authorised security lab plan",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 2,
-        "month": 1,
-        "title": "Networking & Traffic Analysis",
-        "topics": [
-          "TCP/IP, DNS, HTTP, TLS and common network services",
-          "Packet capture, protocol interpretation and traffic baselines"
-        ],
-        "deliverable": "Lab: analyse packet captures and explain suspicious traffic",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 3,
-        "month": 1,
-        "title": "Linux, Windows & Secure Administration",
-        "topics": [
-          "Operating-system permissions, services and security logs",
-          "Patch management, configuration baselines and administrative hygiene"
-        ],
-        "deliverable": "Lab: harden and document a Windows or Linux endpoint",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 4,
-        "month": 1,
-        "title": "Network Defence & Segmentation",
-        "topics": [
-          "Firewall rules, secure protocols and network segmentation",
-          "VPN concepts, intrusion detection and defensive validation"
-        ],
-        "deliverable": "Lab: implement and test a segmented network policy",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 5,
-        "month": 2,
-        "title": "Cryptography & Data Protection",
-        "topics": [
-          "Encryption, hashing, certificates and key-management basics",
-          "Data classification, secure transfer and backup protection"
-        ],
-        "deliverable": "Lab: verify TLS configuration and protect a sample dataset",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 6,
-        "month": 2,
-        "title": "Identity, Access & Endpoint Security",
-        "topics": [
-          "MFA, least privilege, role-based access and identity lifecycle",
-          "Endpoint protection, access reviews and account compromise indicators"
-        ],
-        "deliverable": "Lab: test and document an identity-hardening baseline",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 7,
-        "month": 2,
-        "title": "Vulnerability Assessment & Remediation",
-        "topics": [
-          "Asset inventory, safe scanning and vulnerability interpretation",
-          "Risk-based prioritisation, remediation and verification"
-        ],
-        "deliverable": "Lab: assess an authorised lab host and produce a remediation plan",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 8,
-        "month": 2,
-        "title": "Application Security Fundamentals",
-        "topics": [
-          "Common web risks, input validation and secure authentication",
-          "OWASP principles and responsible reporting"
-        ],
-        "deliverable": "Lab: investigate and mitigate vulnerabilities in an intentionally vulnerable local application",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 9,
-        "month": 3,
-        "title": "Security Monitoring & Detection",
-        "topics": [
-          "Log collection, SIEM concepts and alert triage",
-          "Detection rules, false positives and evidence preservation"
-        ],
-        "deliverable": "Lab: investigate simulated alerts using host and network logs",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 10,
-        "month": 3,
-        "title": "Incident Response & Recovery",
-        "topics": [
-          "Containment, eradication, recovery and communication",
-          "Incident timelines, backup restoration and lessons learned"
-        ],
-        "deliverable": "Lab: run a simulated incident and write a response report",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 11,
-        "month": 3,
-        "title": "Cloud Security & Capstone Investigation",
-        "topics": [
-          "Shared responsibility, cloud IAM and configuration risks",
-          "Capstone evidence collection, control validation and risk assessment"
-        ],
-        "deliverable": "Lab: assess a simulated organisation and prepare a defensive improvement plan",
-        "guidedHours": 4,
-        "practiceHours": 6
-      },
-      {
-        "week": 12,
-        "month": 3,
-        "title": "Capstone Presentation & Career Readiness",
-        "topics": [
-          "Present findings, prioritised remediation and recovery evidence",
-          "Portfolio documentation, security interview practice and further study"
-        ],
-        "deliverable": "Assessment: defend the security capstone and incident-response runbook",
-        "guidedHours": 4,
-        "practiceHours": 6
-      }
-    ],
+    "title": "Cybersecurity",
+    "description": "Investigate alerts, analyze logs, identify vulnerabilities and respond to common security incidents. A 12-week, 120-hour programme for beginners and IT professionals with basic computer literacy, with optional Security+ and SC-200 study pathways. Each week combines 3 hours of instruction with 7 hours of guided practice, independent work and assessment, finishing with a capstone investigation of a simulated phishing and endpoint compromise in an isolated lab.",
+    "audience": "Beginners and IT professionals; basic computer literacy.",
+    "pathway": "Junior SOC analyst or security operations associate; Security+ and SC-200 study pathways (optional).",
     "durationWeeks": 12,
-    "durationHours": 120
+    "durationHours": 120,
+    "outcomes": [
+      "Investigate alerts, analyze logs, identify vulnerabilities and respond to common security incidents",
+      "Secure networks, operating systems and identities using least privilege",
+      "Scan authorized lab assets, prioritize vulnerabilities and verify fixes",
+      "Triage alerts, query logs in a SIEM and build detection rules",
+      "Investigate a simulated phishing and endpoint compromise as your capstone",
+      "Optional Security+ and SC-200 study pathways (not a guarantee of certification)"
+    ],
+    "capstone": "Investigate a simulated phishing and endpoint compromise in an isolated lab. Submit timeline, evidence, severity assessment, containment recommendations and incident report.",
+    "weeks": [
+      { "week": 1, "title": "Security foundations", "topics": "CIA triad, risk, threats, controls, ethics and security roles", "practical": "Classify assets and risks; map controls to a scenario", "tools": "Risk register; control checklist" },
+      { "week": 2, "title": "Networking and security", "topics": "TCP/IP, DNS, HTTP/TLS, ports, firewalls, segmentation", "practical": "Capture and interpret lab network traffic; test firewall rules", "tools": "Wireshark; network diagram" },
+      { "week": 3, "title": "Operating system security", "topics": "Linux/Windows permissions, processes, services, logs, hardening", "practical": "Harden lab hosts and inspect authentication events", "tools": "Linux/Windows; hardening checklist" },
+      { "week": 4, "title": "Identity and access", "topics": "Authentication, MFA, RBAC, least privilege, account lifecycle", "practical": "Configure lab access roles and review excessive privileges", "tools": "Entra ID or lab directory; access matrix" },
+      { "week": 5, "title": "Threats and attack techniques", "topics": "Phishing, malware, credential abuse, web risks, MITRE ATT&CK", "practical": "Analyze safe phishing samples and map simulated activity to ATT&CK", "tools": "MITRE ATT&CK; threat worksheet" },
+      { "week": 6, "title": "Vulnerability management", "topics": "Asset discovery, CVEs, CVSS, prioritization, remediation and retesting", "practical": "Scan authorized lab assets; prioritize and verify fixes", "tools": "Greenbone or Nessus Essentials; remediation tracker" },
+      { "week": 7, "title": "SOC fundamentals", "topics": "SOC roles, alert triage, severity, escalation, ticketing and playbooks", "practical": "Triage simulated alerts and document escalation decisions", "tools": "SOC ticket template; triage checklist" },
+      { "week": 8, "title": "SIEM and log analysis", "topics": "Log sources, normalization, correlation, queries and detection rules", "practical": "Ingest sample logs; query events and build a detection rule", "tools": "Wazuh or Microsoft Sentinel; query workbook" },
+      { "week": 9, "title": "Incident response", "topics": "Preparation, identification, containment, eradication, recovery, evidence handling", "practical": "Investigate a simulated incident and prepare containment steps", "tools": "Incident playbook; evidence log" },
+      { "week": 10, "title": "Threat intelligence and hunting", "topics": "Indicators, intelligence sources, hypotheses, false positives", "practical": "Enrich sample indicators and hunt suspicious events in lab logs", "tools": "VirusTotal public samples; hunt worksheet" },
+      { "week": 11, "title": "Cloud security and GRC", "topics": "Shared responsibility, cloud misconfiguration, security policies, risk and compliance", "practical": "Review a sandbox cloud configuration and document control gaps", "tools": "Azure/Defender; risk and findings register" },
+      { "week": 12, "title": "Capstone and career", "topics": "Investigation, reporting, communication and interview preparation", "practical": "Complete a SOC investigation and present findings", "tools": "SIEM; incident report and portfolio checklist" }
+    ]
+  },
+  {
+    "key": "ai",
+    "id": "a11b0001-1111-4000-8000-000000000001",
+    "slug": "ai-beginners-llm-productivity",
+    "title": "AI as an Accelerator",
+    "description": "Use AI to improve research, writing, analysis, presentations and routine workflows while protecting sensitive information. An 8-week, 80-hour programme for professionals and beginners across industries; no coding experience required. Each week combines 3 hours of instruction with 7 hours of guided practice, independent work and assessment, finishing with a capstone that builds a practical AI-assisted workflow for a chosen profession. A professional productivity and AI literacy programme, not an AI engineering or MLOps qualification.",
+    "audience": "Professionals and beginners across industries; no coding experience required.",
+    "pathway": "Professional productivity and AI literacy; not an AI engineering or MLOps qualification.",
+    "durationWeeks": 8,
+    "durationHours": 80,
+    "outcomes": [
+      "Use AI to improve research, writing, analysis, presentations and routine workflows",
+      "Write, test and refine prompts, and verify AI-generated answers",
+      "Produce reports, presentations and spreadsheet analysis with AI assistance",
+      "Design simple AI-assisted workflows with human review",
+      "Protect privacy and confidential data, and manage bias, copyright and accuracy risks",
+      "Build and demonstrate a safe AI workflow for your profession as your capstone"
+    ],
+    "capstone": "Build a practical AI-assisted workflow for a chosen profession. Submit prompts, outputs, validation checks, privacy safeguards and a comparison of time or quality against the manual process.",
+    "weeks": [
+      { "week": 1, "title": "AI and LLM foundations", "topics": "AI concepts, generative AI, LLMs, capabilities, limitations and hallucinations", "practical": "Compare outputs from multiple tools on the same task", "tools": "ChatGPT/Claude/Gemini; tool comparison sheet" },
+      { "week": 2, "title": "Prompt engineering", "topics": "Context, instructions, examples, constraints, iterative feedback and verification", "practical": "Improve weak prompts; challenge and validate generated answers", "tools": "ChatGPT/Claude; prompt library" },
+      { "week": 3, "title": "Everyday AI assistants", "topics": "ChatGPT, Claude, Gemini, Copilot; document upload and probing", "practical": "Summarize and question synthetic documents; compare results", "tools": "AI assistants; document review checklist" },
+      { "week": 4, "title": "Research and writing", "topics": "Research planning, source checking, reports, emails, policies and summaries", "practical": "Produce a professional report with verified sources and revisions", "tools": "ChatGPT/Claude; report template" },
+      { "week": 5, "title": "Presentations and content", "topics": "Storytelling, slide structure, graphics, brand consistency and editing", "practical": "Create and refine a presentation and branded visual content", "tools": "Gamma/Muse; slide brief" },
+      { "week": 6, "title": "Excel and data analysis", "topics": "Spreadsheet formulas, cleaning, charts, interpretation and validation", "practical": "Analyze a sample dataset and reconcile AI-generated calculations", "tools": "Excel/Copilot; analysis workbook" },
+      { "week": 7, "title": "Specialist tools and automation", "topics": "Industry use cases, workflow design, coding assistants and human review", "practical": "Build a simple workflow or prototype using non-sensitive sample data", "tools": "Codex/Claude Code; workflow map" },
+      { "week": 8, "title": "Responsible AI and capstone", "topics": "Privacy, confidential data, bias, copyright, accuracy and approval controls", "practical": "Complete and demonstrate a safe AI workflow with validation evidence", "tools": "AI tools; responsible-use checklist" }
+    ]
+  },
+  {
+    "key": "data",
+    "id": "20360c5a-2279-4a64-a373-3514f81cb600",
+    "slug": "data-engineering-sql-etl-warehousing",
+    "title": "Data Engineering",
+    "description": "Build, automate, monitor and document reliable data pipelines using Python, SQL and cloud services. A 12-week, 120-hour programme for beginners with basic computer literacy; introductory programming is helpful. Each week combines 3 hours of instruction with 7 hours of guided practice, independent work and assessment, finishing with a capstone pipeline built on synthetic transaction data. Optional Microsoft Fabric DP-700 study pathway after further preparation.",
+    "audience": "Beginners with basic computer literacy; introductory programming helpful.",
+    "pathway": "Junior data engineer or data operations associate; optional Microsoft Fabric DP-700 study pathway after further preparation.",
+    "durationWeeks": 12,
+    "durationHours": 120,
+    "outcomes": [
+      "Build, automate, monitor and document reliable data pipelines using Python, SQL and cloud services",
+      "Write Python and SQL to ingest, validate, model and query data",
+      "Build repeatable ETL and ELT pipelines with validation and error handling",
+      "Process data with PySpark and deploy cloud ingestion workflows on Azure",
+      "Schedule, monitor and test pipelines with orchestration and data quality checks",
+      "Build an end-to-end pipeline on synthetic transaction data as your capstone"
+    ],
+    "capstone": "Build a pipeline using synthetic transaction data: ingest files/API data, validate, transform, load into a warehouse, schedule execution and monitor failures. Submit code, data model, tests and runbook.",
+    "weeks": [
+      { "week": 1, "title": "Data engineering foundations", "topics": "Data lifecycle, batch vs streaming, structured data, architecture and roles", "practical": "Map a business data flow and inspect sample datasets", "tools": "Architecture diagram; data inventory" },
+      { "week": 2, "title": "Python for data", "topics": "Types, functions, files, JSON, exceptions, virtual environments and Git", "practical": "Write a script to ingest and validate CSV/JSON data", "tools": "Python/Git; starter repository" },
+      { "week": 3, "title": "SQL and databases", "topics": "Tables, keys, joins, filters, aggregation and transactions", "practical": "Create a database and query sample business records", "tools": "PostgreSQL; SQL workbook" },
+      { "week": 4, "title": "Advanced SQL and modelling", "topics": "CTEs, window functions, indexes, normalization, star schemas", "practical": "Design a dimensional model and write analytical queries", "tools": "PostgreSQL; data model template" },
+      { "week": 5, "title": "Data ingestion", "topics": "APIs, files, pagination, incremental loads, retries and schema checks", "practical": "Ingest a public or simulated API into a staging area", "tools": "Python/requests; ingestion checklist" },
+      { "week": 6, "title": "ETL and ELT", "topics": "Transformations, deduplication, incremental processing, idempotency", "practical": "Build a repeatable pipeline with validation and error handling", "tools": "Python/dbt; transformation specification" },
+      { "week": 7, "title": "Warehouses and lakes", "topics": "Lake, warehouse, lakehouse, Parquet, partitioning and storage layers", "practical": "Organize raw and curated data; load a reporting model", "tools": "Azure Data Lake/DuckDB; storage design" },
+      { "week": 8, "title": "Cloud data engineering", "topics": "Azure storage, Data Factory or Fabric pipelines, access and cost controls", "practical": "Deploy a cloud ingestion and transformation workflow", "tools": "Azure Data Factory or Fabric; deployment checklist" },
+      { "week": 9, "title": "Big data processing", "topics": "Spark DataFrames, transformations, partitions and distributed processing basics", "practical": "Transform a sample dataset using PySpark and write Parquet", "tools": "PySpark; notebook template" },
+      { "week": 10, "title": "Orchestration and automation", "topics": "DAGs, schedules, dependencies, retries, backfills and logging", "practical": "Schedule a pipeline and test failure recovery", "tools": "Airflow or Fabric; orchestration runbook" },
+      { "week": 11, "title": "Quality, governance and security", "topics": "Data tests, lineage, access, masking, monitoring and alerts", "practical": "Add quality checks and simulate a pipeline failure", "tools": "dbt/tests; data quality register" },
+      { "week": 12, "title": "Capstone and career", "topics": "End-to-end design, deployment, documentation and interview preparation", "practical": "Demonstrate a scheduled pipeline and explain design decisions", "tools": "Git; project README and handover" }
+    ]
   }
 ]

@@ -14,7 +14,7 @@ import {
 import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { Button } from "@/components/ui/button";
 
-const BOOTCAMP_4_WEEKS_ID = "3b1f29ec-8fd4-4ff0-9357-1987b90e6c91";
+const BOOTCAMP_4_WEEKS_ID = "1c6b8aa4-a2b0-4990-8241-1f317217ea1f";
 
 interface PromotedCourse {
   id: string;

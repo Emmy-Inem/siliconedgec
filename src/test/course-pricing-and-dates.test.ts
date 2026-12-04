@@ -69,12 +69,12 @@ describe("course start dates, programme length, and pricing consistency", () => 
     expect(resolveCourseStartDate(dataEngCourse)).toBeNull();
   });
 
-  it("uses 500,000 NGN selling price, 2026-11-28 start date, and 3-month (12-week) duration on Generative AI static course without stale 75,000 discount_price", () => {
+  it("uses 500,000 NGN selling price, 2026-11-28 start date, and 8-week duration (per the training curricula document) on the AI static course without stale 75,000 discount_price", () => {
     const genAi = staticCourses.find((c) => c.slug === "ai-beginners-llm-productivity");
     expect(genAi).toBeDefined();
     expect(genAi?.price).toBe(500000);
     expect(genAi?.discountPrice).toBeUndefined();
     expect(genAi?.startDate).toBe("2026-11-28");
-    expect(genAi?.durationWeeks).toBe(12);
+    expect(genAi?.durationWeeks).toBe(8);
   });
 });

@@ -48,9 +48,9 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
     courseCount: 1,
     courses: [
       {
-        id: "3b1f29ec-8fd4-4ff0-9357-1987b90e6c91",
-        slug: "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
-        title: "Cloud Engineering Accelerator: 3-Month Hands-On Bootcamp",
+        id: "1c6b8aa4-a2b0-4990-8241-1f317217ea1f",
+        slug: "cloud-engineering-microsoft-azure",
+        title: "Cloud Engineering - Microsoft Azure",
         difficulty: "Intermediate",
         duration: "3 months · 120h",
         description:

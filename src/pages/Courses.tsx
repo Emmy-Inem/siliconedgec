@@ -18,6 +18,7 @@ import { useQuery } from "@tanstack/react-query";
 import { shouldShowStagedFeature } from "@/lib/localhost-preview";
 import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { cn } from "@/lib/utils";
+import { formatProgrammeLength } from "@/lib/career-roadmap";
 import instructor1 from "@/assets/stock/instructor-1.jpg";
 import instructor2 from "@/assets/stock/instructor-2.jpg";
 import instructor3 from "@/assets/stock/instructor-3.jpg";
@@ -45,7 +46,7 @@ const HERO_TRACKS = [
   { icon: GraduationCap,label: "Data Science",       tint: "from-indigo-500/20 to-purple-500/10" },
 ];
 
-const AZURE_BOOTCAMP_ID = "3b1f29ec-8fd4-4ff0-9357-1987b90e6c91";
+const AZURE_BOOTCAMP_ID = "1c6b8aa4-a2b0-4990-8241-1f317217ea1f";
 const AI_COURSE_ID = "a11b0001-1111-4000-8000-000000000001";
 const CYBERSECURITY_COURSE_ID = "130b215d-8f37-41d4-8dc2-837a92e1b58c";
 const HERO_COURSE_IDS = [AZURE_BOOTCAMP_ID, AI_COURSE_ID, CYBERSECURITY_COURSE_ID];
@@ -87,7 +88,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
-        .select("id, title, slug, description, category, difficulty, price, discount_price, duration_hours, thumbnail_url")
+        .select("id, title, slug, description, category, difficulty, price, discount_price, duration_hours, duration_weeks, thumbnail_url")
         .in("id", courseIds)
         .eq("is_published", true);
 
@@ -102,38 +103,41 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
     const source = fetchedCourses.length > 0 ? fetchedCourses : [
       {
         id: AZURE_BOOTCAMP_ID,
-        title: "Three-Month Cloud Engineering Bootcamp - Microsoft Azure",
-        slug: "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
-        description: "Practical 3-month accelerator with live Azure labs, real architectures, and AZ-900/AZ-104 career preparation.",
+        title: "Cloud Engineering - Microsoft Azure",
+        slug: "cloud-engineering-microsoft-azure",
+        description: "Deploy, secure, monitor and troubleshoot Azure infrastructure at junior administrator level, with AZ-900 and AZ-104 study alignment.",
         category: "Cloud Engineering",
         difficulty: "Beginner",
         price: 500000,
         discount_price: null,
         duration_hours: 120,
+        duration_weeks: 12,
         thumbnail_url: supabase.storage.from("course-thumbnails").getPublicUrl("cloud-engineering-accelerator.png").data.publicUrl,
       },
       {
         id: AI_COURSE_ID,
-        title: "Generative AI & Large Language Models",
+        title: "AI as an Accelerator",
         slug: "ai-beginners-llm-productivity",
-        description: "Demystify Large Language Models (ChatGPT, Claude, Gemini, DeepSeek). Master prompt engineering frameworks and build practical workflows for daily work.",
+        description: "Use AI to improve research, writing, analysis, presentations and routine workflows while protecting sensitive information.",
         category: "Artificial Intelligence & Machine Learning",
         difficulty: "Beginner",
         price: 500000,
         discount_price: null,
-        duration_hours: 120,
+        duration_hours: 80,
+        duration_weeks: 8,
         thumbnail_url: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80",
       },
       {
         id: CYBERSECURITY_COURSE_ID,
-        title: "Cybersecurity Fundamentals & Network Security",
+        title: "Cybersecurity",
         slug: "cybersecurity-fundamentals-network-security",
-        description: "Understand the core security principles, network defense, firewalls, secure protocols, and identity & access management.",
+        description: "Investigate alerts, analyze logs, identify vulnerabilities and respond to common security incidents.",
         category: "Cybersecurity",
         difficulty: "Beginner",
         price: 500000,
         discount_price: null,
         duration_hours: 120,
+        duration_weeks: 12,
         thumbnail_url: "/banners/cybersecurity.jpg",
       }
     ];
@@ -156,6 +160,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
         url: `/courses/${c.slug || c.id}`,
         price: c.price ?? 500000,
         hours: c.duration_hours ?? 32,
+        weeks: (c as { duration_weeks?: number | null }).duration_weeks ?? null,
         thumbnail: c.thumbnail_url || supabase.storage.from("course-thumbnails").getPublicUrl("cloud-engineering-accelerator.png").data.publicUrl,
       };
     });
@@ -213,7 +218,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
 
   const isAzureBootcamp = activeCourse.id === AZURE_BOOTCAMP_ID || activeCourse.title.toLowerCase().includes("azure");
   const pillar1 = isAzureBootcamp ? "Live Azure Labs" : (activeCourse.category ? `Hands-on ${activeCourse.category}` : "Live Cloud Labs");
-  const pillar2 = `3 Months (${activeCourse.hours} Hrs)`;
+  const pillar2 = `${formatProgrammeLength(activeCourse.weeks) ?? "Live cohort"} (${activeCourse.hours} Hrs)`;
   const pillar3 = isAzureBootcamp ? "AZ-900 / AZ-104" : "Verified Certificate";
 
   return (
@@ -503,7 +508,7 @@ export default function Courses() {
   const isWebinar = (c: typeof courses[number]) =>
     (c.price ?? 0) === 0 || (c.title ?? "").toUpperCase().startsWith("FREE");
   const PINNED_SLUGS = new Set<string>([
-    "cloud-engineering-accelerator-4-week-hands-on-bootcamp",
+    "cloud-engineering-microsoft-azure",
   ]);
   const sorted = [...filtered].sort((a, b) => {
     const ap = a.slug && PINNED_SLUGS.has(a.slug) ? 0 : 1;
