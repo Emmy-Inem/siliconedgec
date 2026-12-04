@@ -101,12 +101,12 @@ export default function CareerRoadmap() {
         <div className="container relative mx-auto grid items-center gap-12 px-4 lg:grid-cols-12">
           <motion.div className="lg:col-span-7"
             initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{routeProgram && program ? (program.journey === "8-week" ? "8-week professional programme" : "Three-month professional programme") : "Professional training programmes"}</p>
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-primary">{routeProgram && program ? (program.journey === "8-week" ? "8-week professional programme" : "12-week professional programme") : "Professional training programmes"}</p>
             <h1 className="font-heading text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-[3.6rem]">
               {headline}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
-              Discover the skills, practical projects and learning milestones that could shape your next career move. Explore our structured {routeProgram && program ? (program.journey === "8-week" ? "8-week " : "three-month ") : ""}technology training programmes and find the right path for your ambitions.
+              Discover the skills, practical projects and learning milestones that could shape your next career move. Explore our structured {routeProgram && program ? (program.journey === "8-week" ? "8-week " : "12-week ") : ""}technology training programmes and find the right path for your ambitions.
             </p>
             <Button size="lg" onClick={discover} className="mt-8 h-14 gap-2 px-7 text-base font-semibold shadow-lg">
               Discover My {journeyTitle(routeProgram && program ? program.journey : undefined)} Roadmap <ArrowRight className="h-5 w-5" />

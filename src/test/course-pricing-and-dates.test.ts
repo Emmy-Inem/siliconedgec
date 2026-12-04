@@ -9,8 +9,8 @@ import {
 import { courses as staticCourses } from "@/data/courses";
 
 describe("course start dates, programme length, and pricing consistency", () => {
-  it("sets 28th November 2026 as the start date for all courses except Data Engineering and a 3-month (12-week) programme length for all active courses", () => {
-    expect(DEFAULT_COURSE_START_DATE).toBe("2026-11-28");
+  it("sets 10 January 2027 as the start date for all courses except Data Engineering and a 12-week programme length for all active courses", () => {
+    expect(DEFAULT_COURSE_START_DATE).toBe("2027-01-10");
     expect(DEFAULT_COURSE_DURATION_WEEKS).toBe(12);
     expect(resolveCourseDurationWeeks({ duration_weeks: null })).toBe(12);
     expect(resolveCourseDurationWeeks({ duration_weeks: 0 })).toBe(12);
@@ -23,7 +23,7 @@ describe("course start dates, programme length, and pricing consistency", () => 
         category: "Artificial Intelligence & Machine Learning",
         start_date: null,
       })
-    ).toBe("2026-11-28");
+    ).toBe("2027-01-10");
 
     expect(
       resolveCourseStartDate({
@@ -33,7 +33,7 @@ describe("course start dates, programme length, and pricing consistency", () => 
         category: "Programming & Software Development",
         start_date: null,
       })
-    ).toBe("2026-11-28");
+    ).toBe("2027-01-10");
 
     expect(
       resolveCourseStartDate({
@@ -43,7 +43,7 @@ describe("course start dates, programme length, and pricing consistency", () => 
         category: "Cloud Engineering",
         start_date: null,
       })
-    ).toBe("2026-11-28");
+    ).toBe("2027-01-10");
 
     expect(
       resolveCourseStartDate({
@@ -53,7 +53,7 @@ describe("course start dates, programme length, and pricing consistency", () => 
         category: "Cybersecurity",
         start_date: null,
       })
-    ).toBe("2026-11-28");
+    ).toBe("2027-01-10");
   });
 
   it("keeps the Data Engineering course start date undecided (null) when not set", () => {
@@ -69,12 +69,12 @@ describe("course start dates, programme length, and pricing consistency", () => 
     expect(resolveCourseStartDate(dataEngCourse)).toBeNull();
   });
 
-  it("uses 500,000 NGN selling price, 2026-11-28 start date, and 8-week duration (per the training curricula document) on the AI static course without stale 75,000 discount_price", () => {
+  it("uses 500,000 NGN selling price, 2027-01-10 start date, and 8-week duration (per the training curricula document) on the AI static course without stale 75,000 discount_price", () => {
     const genAi = staticCourses.find((c) => c.slug === "ai-beginners-llm-productivity");
     expect(genAi).toBeDefined();
     expect(genAi?.price).toBe(500000);
     expect(genAi?.discountPrice).toBeUndefined();
-    expect(genAi?.startDate).toBe("2026-11-28");
+    expect(genAi?.startDate).toBe("2027-01-10");
     expect(genAi?.durationWeeks).toBe(8);
   });
 });

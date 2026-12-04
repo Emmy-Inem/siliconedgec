@@ -185,7 +185,7 @@ export function RoadmapTimeline({ program, course, loading }: { program: Program
       </ol>
       <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-dashed border-primary/30 bg-primary/[0.04] p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl text-sm leading-relaxed text-foreground">
-          Discover the complete {monthCount === 3 ? "three-month" : course?.duration_weeks ? `${course.duration_weeks}-week` : "programme"} learning journey, including the skills you'll develop, practical projects and professional training opportunities.
+          Discover the complete {course?.duration_weeks ? `${course.duration_weeks}-week` : "programme"} learning journey, including the skills you'll develop, practical projects and professional training opportunities.
         </p>
         <CourseFacts course={course} />
       </div>

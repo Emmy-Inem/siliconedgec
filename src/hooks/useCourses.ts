@@ -47,7 +47,7 @@ export interface DbCourse {
   modules: DbModule[];
 }
 
-export const DEFAULT_COURSE_START_DATE = "2026-11-28";
+export const DEFAULT_COURSE_START_DATE = "2027-01-10";
 export const DEFAULT_COURSE_DURATION_WEEKS = 12;
 
 export function isDataEngineeringCourse(course: {

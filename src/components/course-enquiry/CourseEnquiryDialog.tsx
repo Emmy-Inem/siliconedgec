@@ -8,7 +8,7 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { newSubmissionKey, submitEnquiry, trackCourseRegistrationOnce, trackLeadOnce } from "@/lib/enquiry";
 import { z } from "zod";
 
-export const COHORT_START_ISO = "2026-11-28";
+export const COHORT_START_ISO = "2027-01-10";
 const DRAFT_KEY = "sec_course_enquiry_draft";
 const PHONE_RE = /^\+[1-9][0-9 ()-]{6,19}$/;
 export const COUNTRIES: [string, string][] = [
@@ -31,7 +31,7 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 type Form = {
   name: string; email: string; phone: string; country: string;
   experience: "" | "beginner" | "it_professional" | "other";
-  start: "" | "2026-11-28" | "later_cohort" | "exploring";
+  start: "" | "2027-01-10" | "later_cohort" | "exploring";
   question: string; website: string;
 };
 const EMPTY: Form = { name: "", email: "", phone: "", country: "", experience: "", start: "", question: "", website: "" };
@@ -48,7 +48,7 @@ export function validateEnquiry(f: Form): Partial<Record<keyof Form, string>> {
     phone: z.string().trim().regex(PHONE_RE, "Please enter a valid phone number, e.g. 7700 900123."),
     country: z.string().trim().min(2, "Please enter your country.").max(80),
     experience: z.enum(["beginner", "it_professional", "other"], { errorMap: () => ({ message: "Please choose your experience level." }) }),
-    start: z.enum(["2026-11-28", "later_cohort", "exploring"], { errorMap: () => ({ message: "Please choose when you'd like to start." }) }),
+    start: z.enum(["2027-01-10", "later_cohort", "exploring"], { errorMap: () => ({ message: "Please choose when you'd like to start." }) }),
     question: z.string().max(1000, "Please keep your question under 1000 characters."),
   });
   const result = schema.safeParse(f);
@@ -132,14 +132,14 @@ export function CourseEnquiryDialog({ open, onOpenChange, courseId, courseTitle,
           <div className="py-6 text-center space-y-3" role="status">
             <CheckCircle2 className="h-10 w-10 text-primary mx-auto" />
             <DialogTitle>{isRegistration ? "Your registration interest is saved" : "Thanks - your enquiry is saved"}</DialogTitle>
-            <DialogDescription>{isRegistration ? "Our team can follow up about this course and payment. Course content becomes available after payment is verified." : "Our team can follow up about the 28 November cohort."}</DialogDescription>
+            <DialogDescription>{isRegistration ? "Our team can follow up about this course and payment. Course content becomes available after payment is verified." : "Our team can follow up about the 10 January cohort."}</DialogDescription>
             <Button onClick={() => onOpenChange(false)} className="mt-2">Close</Button>
           </div>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>{isRegistration ? "Register your interest" : "Ask about the 28 November cohort"}</DialogTitle>
-              <DialogDescription>{isRegistration ? courseTitle : `${courseTitle}. Starts 28 November 2026 · 3 months · 120 planned study hours. Live learning and independent labs. Ask us for class times.`}</DialogDescription>
+              <DialogTitle>{isRegistration ? "Register your interest" : "Ask about the 10 January cohort"}</DialogTitle>
+              <DialogDescription>{isRegistration ? courseTitle : `${courseTitle}. Starts 10 January 2027 · 12 weeks · 120 planned study hours. Live learning and independent labs. Ask us for class times.`}</DialogDescription>
             </DialogHeader>
             <form onSubmit={submit} noValidate className="space-y-4"
               onFocus={(e) => {
@@ -173,7 +173,7 @@ export function CourseEnquiryDialog({ open, onOpenChange, courseId, courseTitle,
               <div><Label htmlFor="ce-start">When would you like to start? *</Label>
                 <select id="ce-start" className={selectCls} value={form.start} onChange={(e) => set("start", e.target.value as Form["start"])} {...aria("start")}>
                   <option value="">Choose one</option>
-                  {!isRegistration && <option value="2026-11-28">28 November 2026</option>}
+                  {!isRegistration && <option value="2027-01-10">10 January 2027</option>}
                   <option value="later_cohort">{isRegistration ? "Next available intake" : "A later cohort"}</option>
                   <option value="exploring">Just exploring</option>
                 </select>{err("start")}</div>

@@ -54,7 +54,7 @@ const legacyCourses: Course[] = [
     longDescription: "Explore generative AI and Large Language Models in a beginner-friendly, hands-on course without complicated mathematics or programming jargon. Learn how ChatGPT, Claude, Gemini, and DeepSeek work, practise prompt engineering, and build workflows for writing, document synthesis, and custom AI assistants for your job.",
     category: "Artificial Intelligence & Machine Learning",
     price: 500000,
-    startDate: "2026-11-28",
+    startDate: "2027-01-10",
     durationWeeks: 12,
     difficulty: "Beginner",
     durationHours: 24,

@@ -53,8 +53,8 @@ describe("groupRoadmapByMonth", () => {
 
 describe("formatProgrammeLength", () => {
   it("reports the catalogue duration as recorded", () => {
-    expect(formatProgrammeLength(12)).toBe("3 months");
-    expect(formatProgrammeLength(13)).toBe("3 months");
+    expect(formatProgrammeLength(12)).toBe("12 weeks");
+    expect(formatProgrammeLength(8)).toBe("8 weeks");
     expect(formatProgrammeLength(4)).toBe("4 weeks");
     expect(formatProgrammeLength(null)).toBeNull();
     expect(formatProgrammeLength(0)).toBeNull();

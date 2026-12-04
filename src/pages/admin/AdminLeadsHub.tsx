@@ -255,7 +255,7 @@ export default function AdminLeadsHub() {
       channel: resolveChannel(null, x.user_id),
     }));
     const EXP: Record<string, string> = { beginner: "Beginner/career changer", it_professional: "IT professional", other: "Other" };
-    const START: Record<string, string> = { "2026-11-28": "Start 28 Nov 2026", later_cohort: "Later cohort", exploring: "Exploring" };
+    const START: Record<string, string> = { "2027-01-10": "Start 10 Jan 2027", "2026-11-28": "Start 28 Nov 2026", later_cohort: "Later cohort", exploring: "Exploring" };
     const b: UnifiedLead[] = (listedLeads as any[]).map((x) => {
       const t = x.lead_type ?? "business";
       const a = (x.attribution ?? {}) as Record<string, string>;

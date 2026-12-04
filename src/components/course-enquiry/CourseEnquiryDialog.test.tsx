@@ -16,7 +16,7 @@ const fill = (phone = "+234 801 234 5678") => {
   fireEvent.change(screen.getByLabelText("Phone number *"), { target: { value: phone } });
   fireEvent.change(screen.getByLabelText("Country *"), { target: { value: "Nigeria" } });
   fireEvent.change(screen.getByLabelText("Experience level *"), { target: { value: "beginner" } });
-  fireEvent.change(screen.getByLabelText("When would you like to start? *"), { target: { value: "2026-11-28" } });
+  fireEvent.change(screen.getByLabelText("When would you like to start? *"), { target: { value: "2027-01-10" } });
 };
 const submit = () => fireEvent.click(screen.getByRole("button", { name: "Send enquiry" }));
 
@@ -50,7 +50,7 @@ describe("Cloud cohort enquiry", () => {
     open(); fill(); submit();
     await waitFor(() => expect(screen.getByText(/enquiry is saved/)).toBeInTheDocument());
     const p = mocks.rpc.mock.calls[0][1].p;
-    expect(p).toMatchObject({ lead_type: "course", course_id: "course-1", intended_start: "2026-11-28", experience_level: "beginner" });
+    expect(p).toMatchObject({ lead_type: "course", course_id: "course-1", intended_start: "2027-01-10", experience_level: "beginner" });
     expect(mocks.conversion).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(mocks.conversion.mock.calls[0])).not.toContain("ada@example.test");
   });

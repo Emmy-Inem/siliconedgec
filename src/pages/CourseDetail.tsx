@@ -46,7 +46,7 @@ import { CourseEnquiryDialog, COHORT_START_ISO } from "@/components/course-enqui
 import { RoadmapWelcomeBanner } from "@/components/career-roadmap/RoadmapWelcomeBanner";
 import { formatProgrammeLength, hasRoadmapArrival } from "@/lib/career-roadmap";
 
-const CLOUD_COHORT_SLUG = "cloud-engineering-accelerator-4-week-hands-on-bootcamp";
+const CLOUD_COHORT_SLUG = "cloud-engineering-microsoft-azure";
 
 export default function CourseDetail() {
   const { id } = useParams();
@@ -740,7 +740,7 @@ export default function CourseDetail() {
             <div className="order-first sm:order-none w-full sm:w-auto sm:ml-auto flex flex-col gap-1">
               <dd className="text-muted-foreground text-xs">Live online · guided Azure labs · tutor feedback</dd>
               <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={() => setEnquiryOpen(true)}>
-                Ask About the 28 November Cohort
+                Ask About the 10 January Cohort
               </Button>
             </div>
           )}
@@ -1047,7 +1047,7 @@ export default function CourseDetail() {
                       </div>
                       {isCloudCohortCourse && (
                         <Button size="lg" variant="secondary" className="w-full" onClick={() => setEnquiryOpen(true)}>
-                          Ask About the 28 November Cohort
+                          Ask About the 10 January Cohort
                         </Button>
                       )}
                       <Button

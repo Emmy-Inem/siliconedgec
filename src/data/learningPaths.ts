@@ -31,7 +31,7 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
         slug: "ai-beginners-llm-productivity",
         title: "Generative AI & Large Language Models",
         difficulty: "Beginner",
-        duration: "3 months · 120h",
+        duration: "12 weeks · 120h",
         description:
           "Demystify Large Language Models (ChatGPT, Claude, Gemini, DeepSeek). Master prompt engineering frameworks and build real-world productivity workflows.",
         thumbnailUrl: "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1200&q=80",
@@ -52,7 +52,7 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
         slug: "cloud-engineering-microsoft-azure",
         title: "Cloud Engineering - Microsoft Azure",
         difficulty: "Intermediate",
-        duration: "3 months · 120h",
+        duration: "12 weeks · 120h",
         description:
           "Fast-track your cloud career with real-world infrastructure provisioning, automation, and enterprise deployment.",
         thumbnailUrl: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80",
@@ -94,7 +94,7 @@ export const CURATED_LEARNING_PATHS: CuratedLearningPath[] = [
         slug: "cybersecurity-fundamentals-network-security",
         title: "Cybersecurity Fundamentals & Network Security",
         difficulty: "Beginner",
-        duration: "3 months · 120h",
+        duration: "12 weeks · 120h",
         description:
           "Learn practical threat modeling, network security, IAM policies, and cloud hardening techniques.",
         thumbnailUrl: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80",
