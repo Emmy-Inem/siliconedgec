@@ -21,7 +21,6 @@ import {
 import heroImg from "@/assets/career-hero-team.jpg";
 import communityImg from "@/assets/career-earnings.jpg";
 import payoutImg from "@/assets/career-mobile-tracking.jpg";
-import { isListedCourse } from "@/lib/closed-courses";
 
 const BENEFITS = [
   { icon: Coins, title: "Up to 20% commission", body: "Earn on every learner who enrols through your referral link, paid out monthly worldwide." },
@@ -95,7 +94,7 @@ export default function Affiliates() {
         .eq("is_published", true)
         .order("title");
       if (error) throw error;
-      return (data ?? []).filter(isListedCourse);
+      return data ?? [];
     },
   });
 

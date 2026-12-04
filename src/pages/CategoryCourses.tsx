@@ -9,7 +9,6 @@ import { Loader2 } from "lucide-react";
 import { CourseCard } from "@/components/CourseCard";
 import type { DbCourse } from "@/hooks/useCourses";
 
-import { isListedCourse } from "@/lib/closed-courses";
 function titleCase(slug: string) {
   return slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
@@ -28,7 +27,7 @@ export default function CategoryCourses() {
         .select("id, slug, title, description, thumbnail_url, category, difficulty, price, duration_hours, students_enrolled, rating, instructor_id, instructors(id, name, avatar_url)")
         .ilike("category", name)
         .eq("is_published", true);
-      const mapped = (data ?? []).filter(isListedCourse).map((c: any) => ({
+      const mapped = (data ?? []).map((c: any) => ({
         id: c.id,
         slug: c.slug,
         title: c.title,

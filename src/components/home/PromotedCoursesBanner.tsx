@@ -20,6 +20,10 @@ export interface PromotedBannerConfig {
   ctaText: string;
   showOnLocalhostOnly: boolean;
   rotationSeconds?: number;
+  /** The scrolling stripe at the top of every page; managed separately from the other promotions. */
+  stripeEnabled?: boolean;
+  /** Optional chip text in the stripe (defaults to the course length). */
+  detailText?: string;
 }
 
 export const BOOTCAMP_4_WEEKS_ID = "1c6b8aa4-a2b0-4990-8241-1f317217ea1f";
@@ -32,6 +36,8 @@ export const DEFAULT_PROMOTED_BANNER_CONFIG: PromotedBannerConfig = {
   ctaText: "View Bootcamp",
   showOnLocalhostOnly: false,
   rotationSeconds: 7,
+  stripeEnabled: false,
+  detailText: "",
 };
 
 interface PromotedCourseItem {
@@ -43,6 +49,7 @@ interface PromotedCourseItem {
   price: number | null;
   discount_price: number | null;
   duration_hours: number | null;
+  duration_weeks: number | null;
 }
 
 export function PromotedCoursesBanner() {
@@ -97,7 +104,7 @@ export function PromotedCoursesBanner() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
-        .select("id, title, slug, category, difficulty, price, discount_price, duration_hours")
+        .select("id, title, slug, category, difficulty, price, discount_price, duration_hours, duration_weeks")
         .in("id", courseIds)
         .eq("is_published", true);
 
@@ -136,7 +143,7 @@ export function PromotedCoursesBanner() {
   const isVisibleInCurrentEnv = shouldShowStagedFeature(config.showOnLocalhostOnly);
 
   if (isDismissed) return null;
-  if (!config.enabled) return null;
+  if (!config.enabled || !config.stripeEnabled) return null;
   if (!isVisibleInCurrentEnv) return null;
   if (courses.length === 0) return null;
 
@@ -166,13 +173,9 @@ export function PromotedCoursesBanner() {
           <span>{currentCourse.title.replace(/-/g, "-")}</span>
         </Link>
 
-        {currentCourse.duration_hours ? (
+        {(config.detailText || currentCourse.duration_weeks) && (
           <span className="inline-flex text-[11px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded ml-1 border border-slate-700/60 shrink-0">
-            {currentCourse.duration_hours}h intensive
-          </span>
-        ) : (
-          <span className="inline-flex text-[11px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded ml-1 border border-slate-700/60 shrink-0">
-            3 Months Live
+            {config.detailText || `${currentCourse.duration_weeks} weeks`}
           </span>
         )}
       </div>

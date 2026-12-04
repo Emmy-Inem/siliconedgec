@@ -283,6 +283,25 @@ export function AdminPromotedBannerSettings() {
             />
           </div>
 
+          <div className="flex items-center justify-between gap-4 py-2 border-b border-border/50">
+            <div>
+              <label htmlFor="stripe-enabled" className="text-xs font-medium text-foreground block">
+                Show Scrolling Stripe at the Top of the Website
+              </label>
+              <span className="text-[11px] text-muted-foreground">
+                The moving announcement bar above the header on every page. Off hides it without affecting other promotions.
+              </span>
+            </div>
+            <Switch
+              id="stripe-enabled"
+              checked={!!config.stripeEnabled}
+              onCheckedChange={(checked) => {
+                setDirty(true);
+                setConfig((p) => ({ ...p, stripeEnabled: checked }));
+              }}
+            />
+          </div>
+
           <div className="flex items-center justify-between gap-4 py-2">
             <div>
               <label className="text-xs font-medium text-foreground block">
@@ -334,6 +353,22 @@ export function AdminPromotedBannerSettings() {
                 setConfig((p) => ({ ...p, customHeadline: e.target.value }));
               }}
               placeholder="e.g. Accelerate your cloud career with our live cohort"
+              className="h-9 text-xs"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="stripe-detail" className="text-xs font-medium text-foreground">
+              Stripe Detail Text (Optional)
+            </label>
+            <Input
+              id="stripe-detail"
+              value={config.detailText ?? ""}
+              onChange={(e) => {
+                setDirty(true);
+                setConfig((p) => ({ ...p, detailText: e.target.value }));
+              }}
+              placeholder="e.g. Starts 10 January 2027 (defaults to the course length)"
               className="h-9 text-xs"
             />
           </div>
@@ -398,11 +433,14 @@ export function AdminPromotedBannerSettings() {
                   {config.customHeadline ? `${config.customHeadline.replace(/-/g, "-")} - ` : ""}
                   <strong className="text-white">{selectedCourses[0]?.title.replace(/-/g, "-")}</strong>
                 </span>
+                {config.detailText && (
+                  <span className="inline-flex text-[10px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700/60">{config.detailText}</span>
+                )}
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary-foreground bg-primary px-2.5 py-1 rounded">
                   {config.ctaText || "View Bootcamp"} <ArrowRight className="h-2.5 w-2.5" />
                 </span>
               </div>
-              <span className="text-[10px] text-slate-400">Preview</span>
+              <span className="text-[10px] text-slate-400">{config.stripeEnabled ? "Preview" : "Preview (stripe hidden on the website)"}</span>
             </div>
           ) : (
             <p className="text-muted-foreground text-center py-2 text-xs">

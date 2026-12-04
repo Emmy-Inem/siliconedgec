@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { courses as staticCourses, type Course as StaticCourse } from "@/data/courses";
-import { isListedCourse } from "@/lib/closed-courses";
 
 export interface DbLesson {
   id: string;
@@ -211,7 +210,7 @@ async function fetchCourses(): Promise<DbCourse[]> {
   }
 
   const existingKeys = new Set<string>();
-  const mapped = (courses ?? []).filter(isListedCourse).map((c: any) => {
+  const mapped = (courses ?? []).map((c: any) => {
     if (c.slug) existingKeys.add(c.slug.toLowerCase());
     if (c.id) existingKeys.add(c.id.toLowerCase());
     return {
