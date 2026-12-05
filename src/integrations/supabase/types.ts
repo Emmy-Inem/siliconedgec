@@ -4870,6 +4870,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      get_career_roadmaps: { Args: { p_slugs: string[] }; Returns: Json }
       get_cohort_leaderboard: {
         Args: { p_cohort_id: string }
         Returns: {
@@ -4910,7 +4911,6 @@ export type Database = {
           user_id: string
         }[]
       }
-      get_career_roadmaps: { Args: { p_slugs: string[] }; Returns: Json }
       get_course_curriculum: {
         Args: { p_course_id: string }
         Returns: {
