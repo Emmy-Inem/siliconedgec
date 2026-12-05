@@ -41,10 +41,11 @@ export default defineConfig(({ mode }) => {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
+        // jspdf, html2canvas and recharts are deliberately not named here: a manual
+        // chunk also absorbs shared helpers, so the homepage preloaded ~330 KB of PDF
+        // and chart code. Unforced, they load only with the lazy pages that use them.
         manualChunks: {
           "vendor-framer": ["framer-motion"],
-          "vendor-pdf": ["jspdf", "html2canvas"],
-          "vendor-charts": ["recharts"],
           "vendor-supabase": ["@supabase/supabase-js"],
           "vendor-query": ["@tanstack/react-query"],
         },

@@ -42,23 +42,16 @@ export function AlumniMarquee() {
                 aria-label={brand.name}
                 className="group relative flex h-8 sm:h-9 w-[110px] sm:w-[130px] shrink-0 items-center justify-center"
               >
-                {/* Black/grayscale base */}
-                <img
-                  src={`https://cdn.simpleicons.org/${brand.slug}/111111`}
-                  alt={brand.name}
-                  loading="lazy"
-                  width={120}
-                  height={36}
-                  className="max-h-full max-w-full object-contain opacity-60 transition-opacity duration-300 ease-out group-hover:opacity-0"
-                />
-                {/* Full color overlay revealed on hover */}
+                {/* One image per logo: greyscale by default, full colour on hover
+                    (previously two downloads per logo from the external icon CDN). */}
                 <img
                   src={`https://cdn.simpleicons.org/${brand.slug}`}
                   alt={`${brand.name} logo`}
                   loading="lazy"
+                  decoding="async"
                   width={120}
                   height={36}
-                  className="absolute inset-0 m-auto max-h-full max-w-full object-contain opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
+                  className="max-h-full max-w-full object-contain opacity-60 grayscale brightness-0 transition duration-300 ease-out group-hover:opacity-100 group-hover:grayscale-0 group-hover:brightness-100"
                 />
               </a>
             ))}
