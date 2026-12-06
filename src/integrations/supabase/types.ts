@@ -569,6 +569,108 @@ export type Database = {
         }
         Relationships: []
       }
+      backup_20261204_lesson_progress: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          first_opened_at: string | null
+          id: string
+          is_completed: boolean
+          is_unlocked: boolean
+          last_opened_at: string | null
+          lesson_id: string
+          open_count: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at: string
+          first_opened_at?: string | null
+          id: string
+          is_completed: boolean
+          is_unlocked: boolean
+          last_opened_at?: string | null
+          lesson_id: string
+          open_count: number
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          first_opened_at?: string | null
+          id?: string
+          is_completed?: boolean
+          is_unlocked?: boolean
+          last_opened_at?: string | null
+          lesson_id?: string
+          open_count?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      backup_20261204_lessons: {
+        Row: {
+          content_type: string | null
+          content_url: string | null
+          created_at: string
+          duration: string | null
+          id: string
+          module_id: string
+          order_index: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_type?: string | null
+          content_url?: string | null
+          created_at: string
+          duration?: string | null
+          id: string
+          module_id: string
+          order_index: number
+          title: string
+        }
+        Update: {
+          content_type?: string | null
+          content_url?: string | null
+          created_at?: string
+          duration?: string | null
+          id?: string
+          module_id?: string
+          order_index?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      backup_20261204_modules: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          order_index: number
+          roadmap_month: number | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          course_id: string
+          created_at: string
+          id: string
+          order_index: number
+          roadmap_month?: number | null
+          title: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          order_index?: number
+          roadmap_month?: number | null
+          title?: string
+        }
+        Relationships: []
+      }
       backup_runs: {
         Row: {
           bytes_uploaded: number | null

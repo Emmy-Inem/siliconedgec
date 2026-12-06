@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Repair audience analytics: keep signups/logins authoritative, exclude only strong automated visit bursts, clarify that countries are visit locations rather than leads, and support the separate live database through a compatible report fallback. Verify quality rules, signed-in administrator output and live collection without retaining QA visits.
+
 - [ ] Expand Cloud Engineering, Generative AI and Cybersecurity to 12-week programmes with three learning phases, practical weekly work, capstone assessments and consistent hours/duration; preserve prices and existing learner content/progress.
 
 - [x] Change shared administrator report refresh to one day, including overview, platform/marketing, audience and journey reports; preserve manual refresh and save invalidation. All 306 tests across 52 files pass; preview build OK. Live schedule inventory confirms reminders/automations disabled, only daily installment expiry and weekly backup active; retained both. Signed-in verification remains blocked by no requester auth account; actual credit savings await publication and billing ingestion.

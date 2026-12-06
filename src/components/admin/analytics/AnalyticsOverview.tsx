@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { adminReportRefresh } from "@/lib/admin-report-refresh";
 import { Users, UserPlus, LogIn, Eye, RefreshCw } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { supabase } from "@/integrations/supabase/client";
+import { loadAudienceAnalytics } from "@/lib/audience-report";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { CustomDateRange } from "@/components/admin/CustomDateRange";

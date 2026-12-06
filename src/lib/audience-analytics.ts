@@ -33,10 +33,15 @@ export function analyticsVisitorId() {
 }
 
 export interface AudienceAnalytics {
+  qualityVersion?: number;
   signups: number;
   visitors: number;
   pageviews: number;
   unidentifiedViews: number;
+  automatedViews?: number;
+  automatedVisitors?: number;
+  recordedPageviews?: number;
+  lastRecordedAt?: string | null;
   loggedInPeople: number;
   pages: { page: string; views: number; visitors?: number }[];
   courses?: { name: string; views: number; visitors: number }[];
