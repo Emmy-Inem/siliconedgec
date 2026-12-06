@@ -42,9 +42,7 @@ export default function AnalyticsOverview() {
     ...adminReportRefresh,
     queryFn: async () => {
       if (!range) throw new Error("Choose a valid date range.");
-      const { data, error } = await supabase.rpc("admin_audience_analytics", range);
-      if (error) throw error;
-      return data as unknown as AudienceAnalytics;
+      return loadAudienceAnalytics(range);
     },
   });
   if (adminRole !== "admin") return <p className="text-sm text-muted-foreground">Website audience reports are available to administrators.</p>;

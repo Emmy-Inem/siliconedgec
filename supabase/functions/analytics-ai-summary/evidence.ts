@@ -14,6 +14,7 @@ export function safeEvidence(audience: Record<string, any>, journey: Record<stri
   };
   return {
     signups: count(audience.signups), recordedVisitors: count(audience.visitors), logins: count(audience.loggedInPeople), pageviews: count(audience.pageviews),
+    automatedViewsExcluded: count(audience.automatedViews),
     newLearners: count(journey.cohortSize), recordedJourneyPeople: count(journey.observedPeople), unpaidCheckoutAfter24h: count(journey.checkoutWithoutPayment),
     milestones: (journey.stages || []).map((s: any) => ({ stage: ["Signed up", "Recorded activity", "Viewed a course", "Opened cart", "Started checkout", "Paid", "Learning activity"].includes(s.stage) ? s.stage : "Other", people: count(s.people) })),
     lastPages: (journey.endpoints || []).map((s: any) => ({ page: page(s.path), sessions: count(s.sessions) })),
