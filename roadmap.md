@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Repair audience analytics: keep signups/logins authoritative, exclude only strong automated visit bursts, clarify that countries are visit locations rather than leads, and support the separate live database through a compatible report fallback. Verify quality rules, signed-in administrator output and live collection without retaining QA visits.
+- [x] Repair audience analytics quality and compatible reporting without changing the live data connection: preserve signups/logins, label countries as visit locations rather than leads, expose estimated automation exclusions/latest visit, align server/fallback multipage rules, and reject truncated fallback totals. All 357 tests across 59 files pass; preview build OK. Browser intercepted exactly one visitor-ID-bearing, query-free visit for each of homepage, course list and Cloud course; no QA visits saved or ad conversions sent. Preview suppresses passive visits and redirects signed-out admin access to sign-in.
+- [ ] Verify actual signed-in audience dashboard and persisted live collection (blocker: requester has no matching preview auth account; live data is in the separate database, outside the connected database tools). Publication remains user-controlled; no publication performed.
 
 - [ ] Expand Cloud Engineering, Generative AI and Cybersecurity to 12-week programmes with three learning phases, practical weekly work, capstone assessments and consistent hours/duration; preserve prices and existing learner content/progress.
 

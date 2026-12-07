@@ -16,11 +16,21 @@ async function fetchVisitRows(range: AnalyticsRange) {
       .lt("created_at", range.p_to)
       .in("form_type", [...AUDIENCE_PAGE_FORM_TYPES])
       .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
       .range(rows.length, rows.length + pageSize - 1);
     if (error) throw error;
     const page = (data ?? []) as unknown as AudienceVisitRow[];
     rows.push(...page);
-    if (page.length < pageSize) break;
+    if (page.length < pageSize) return rows;
+  }
+  // Never show a partial dataset as a complete, accurate report.
+  const { count, error } = await supabase.from("lead_sources")
+    .select("id", { count: "exact", head: true })
+    .gte("created_at", range.p_from).lt("created_at", range.p_to)
+    .in("form_type", [...AUDIENCE_PAGE_FORM_TYPES]);
+  if (error) throw error;
+  if (count === null || count > rows.length) {
+    throw new Error("The compatible visitor report exceeds its safe limit. The server audience report must be updated before displaying totals.");
   }
   return rows;
 }

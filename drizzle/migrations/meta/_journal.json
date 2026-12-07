@@ -127,6 +127,13 @@
       "when": 1796550350710,
       "tag": "0017_filter_automated_audience_bursts",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796623311400,
+      "tag": "0018_align_audience_quality_groups",
+      "breakpoints": true
     }
   ]
 }

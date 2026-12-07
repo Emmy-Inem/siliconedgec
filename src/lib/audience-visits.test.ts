@@ -57,6 +57,18 @@ describe("audience traffic quality", () => {
     expect(partitionAudienceVisits(rows).kept).toHaveLength(9);
   });
 
+  it("keeps the entire matching group even when eight other browsers have single-page visits", () => {
+    const rows = burst(9);
+    rows.push(visit("10", { form_data: { visitor_id: "visitor-1", path: "/courses" } }));
+    expect(partitionAudienceVisits(rows).excluded).toHaveLength(0);
+    expect(partitionAudienceVisits(rows).kept).toHaveLength(10);
+  });
+
+  it("does not combine matching signatures across local calendar days", () => {
+    const rows = burst(8).map((row, index) => ({ ...row, created_at: index < 4 ? "2026-12-05T22:59:00Z" : "2026-12-05T23:01:00Z" }));
+    expect(partitionAudienceVisits(rows, "Africa/Lagos").excluded).toHaveLength(0);
+  });
+
   it("excludes test, preview, admin and declared crawler records", () => {
     const rows = [
       visit("1", { form_data: { is_test: true } }),
