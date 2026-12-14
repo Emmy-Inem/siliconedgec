@@ -41,6 +41,8 @@ import { courseLearnHref, courseSectionHref } from "@/lib/course-url";
 import { useCourseAccess } from "@/hooks/useCourseAccess";
 import { CourseDetailHero } from "@/components/courses/CourseDetailHero";
 import { CourseReviewsSection } from "@/components/courses/CourseReviewsSection";
+import { CourseCareerSection } from "@/components/courses/CourseCareerSection";
+import { CoursePaymentOptions } from "@/components/courses/CoursePaymentOptions";
 import { COURSE_DETAIL_FAQS } from "@/components/courses/courseFaqs";
 import { CourseEnquiryDialog, COHORT_START_ISO } from "@/components/course-enquiry/CourseEnquiryDialog";
 import { RoadmapWelcomeBanner } from "@/components/career-roadmap/RoadmapWelcomeBanner";
@@ -764,6 +766,18 @@ export default function CourseDetail() {
                 </TabsList>
                 <div className="border border-border rounded-b-lg p-4 md:p-6 bg-card">
                   <TabsContent value="curriculum" className="mt-0">
+                    <div className="mb-6 border-b border-border pb-6">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your learning journey</p>
+                      <h2 className="font-heading text-2xl font-bold text-foreground md:text-3xl">What you will learn</h2>
+                      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
+                        Follow a structured path from foundations to practical work. Open each module to see the topics, labs, tools and assessments included.
+                      </p>
+                      <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+                        <div><dt className="text-xs text-muted-foreground">Modules</dt><dd className="mt-1 font-heading font-semibold text-foreground">{curriculumModules.length}</dd></div>
+                        <div><dt className="text-xs text-muted-foreground">Lessons and practical work</dt><dd className="mt-1 font-heading font-semibold text-foreground">{totalLessons}</dd></div>
+                        <div><dt className="text-xs text-muted-foreground">Planned study time</dt><dd className="mt-1 font-heading font-semibold text-foreground">{course.duration_hours} hours</dd></div>
+                      </dl>
+                    </div>
                     {curriculumModules.length > 0 ? (
                       <Accordion type="multiple" defaultValue={[curriculumModules[0]?.id]} className="space-y-0">
                         {curriculumModules.map((module) => (
@@ -938,6 +952,18 @@ export default function CourseDetail() {
                   </TabsContent>
                 </div>
               </Tabs>
+
+              <CourseCareerSection course={course} />
+
+              {!isFreeWebinar && !isEnrolled && (
+                <CoursePaymentOptions
+                  courseId={course.id}
+                  price={course.price}
+                  durationWeeks={course.duration_weeks}
+                  startDate={course.start_date}
+                  onPayInFull={() => setPaymentOpen(true)}
+                />
+              )}
 
               {/* Reviews Section */}
               <CourseReviewsSection

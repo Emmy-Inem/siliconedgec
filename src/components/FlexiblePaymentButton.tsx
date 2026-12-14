@@ -18,20 +18,20 @@ export async function installmentRequest(body: Record<string, unknown>) {
   return data;
 }
 
-export function FlexiblePaymentButton({ courseIds, currency, disabled, promoCodeId }: { courseIds: string[]; currency: string; disabled?: boolean; promoCodeId?: string | null }) {
+export function FlexiblePaymentButton({ courseIds, currency, disabled, promoCodeId, initialCount = 2, label = "Flexible payment - pay in installments", className = "" }: { courseIds: string[]; currency: string; disabled?: boolean; promoCodeId?: string | null; initialCount?: number; label?: string; className?: string }) {
   const { user } = useAuth(); const navigate = useNavigate();
-  const [open, setOpen] = useState(false); const [count, setCount] = useState(2);
+  const [open, setOpen] = useState(false); const [count, setCount] = useState(initialCount);
   const [quote, setQuote] = useState<any>(null); const [busy, setBusy] = useState(false);
   const [error, setError] = useState(""); const [accepted, setAccepted] = useState(false); const [scheduleAccepted, setScheduleAccepted] = useState(false);
   const money = (minor: number) => new Intl.NumberFormat(undefined, { style: "currency", currency: quote.currency }).format(minor / quote.factor);
   const signature = JSON.stringify({ courseIds, currency, count, promoCodeId });
   const validQuote = quote?.signature === signature;
   return <>
-    <Button variant="outline" className="w-full" disabled={disabled} onClick={() => {
+    <Button variant="outline" className={`w-full ${className}`} disabled={disabled} onClick={() => {
       if (!user) { navigate(`/sign-in?redirect=${encodeURIComponent(window.location.pathname)}`); return; }
-      setOpen(true); setQuote(null); setError(""); setAccepted(false); setScheduleAccepted(false);
+      setCount(initialCount); setOpen(true); setQuote(null); setError(""); setAccepted(false); setScheduleAccepted(false);
       void ensureAuthoritativeCoursePricing(courseIds);
-    }}>Flexible payment - pay in installments</Button>
+    }}>{label}</Button>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Flexible weekly payments</DialogTitle></DialogHeader>
       <p className="text-sm text-muted-foreground">Choose how many weekly payments you need. Your plan must finish before the final week of every selected course. No automatic charges. If your cart has different course dates, the earliest final-week deadline applies to the combined plan.</p>
       <label className="text-sm">Number of weekly payments
