@@ -23,7 +23,7 @@ const cloud: CareerGuide = {
     {
       region: "United States",
       role: "Network and computer systems administrators",
-      salary: "$99,130 median annual pay in May 2025",
+      salary: "$99,130 median annual pay, latest official figure (published 2026)",
       sourceLabel: "U.S. Bureau of Labor Statistics",
       sourceUrl: "https://www.bls.gov/ooh/computer-and-information-technology/network-and-computer-systems-administrators.htm",
     },
@@ -46,7 +46,7 @@ const cybersecurity: CareerGuide = {
     {
       region: "United States",
       role: "Information security analysts",
-      salary: "$129,180 median annual pay in May 2025",
+      salary: "$129,180 median annual pay, latest official figure (published 2026)",
       sourceLabel: "U.S. Bureau of Labor Statistics",
       sourceUrl: "https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm",
     },
@@ -69,7 +69,7 @@ const ai: CareerGuide = {
     {
       region: "United States",
       role: "Operations research analysts, an adjacent analytical role",
-      salary: "$88,940 median annual pay in May 2025",
+      salary: "$88,940 median annual pay, latest official figure (published 2026)",
       sourceLabel: "U.S. Bureau of Labor Statistics",
       sourceUrl: "https://www.bls.gov/ooh/math/operations-research-analysts.htm",
     },
@@ -93,7 +93,7 @@ const data: CareerGuide = {
     {
       region: "United States",
       role: "Data scientists, a related data occupation",
-      salary: "$120,230 median annual pay in May 2025",
+      salary: "$120,230 median annual pay, latest official figure (published 2026)",
       sourceLabel: "U.S. Bureau of Labor Statistics",
       sourceUrl: "https://www.bls.gov/ooh/math/data-scientists.htm",
     },
@@ -116,7 +116,7 @@ const software: CareerGuide = {
     {
       region: "United States",
       role: "Software developers",
-      salary: "$135,980 median annual pay in May 2025",
+      salary: "$135,980 median annual pay, latest official figure (published 2026)",
       sourceLabel: "U.S. Bureau of Labor Statistics",
       sourceUrl: "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
     },

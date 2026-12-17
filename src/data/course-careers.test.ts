@@ -17,13 +17,13 @@ describe("course career guidance", () => {
     expect(guide.benchmarks.map((item) => item.region)).toEqual(["United States", "United Kingdom"]);
     for (const benchmark of guide.benchmarks) {
       expect(benchmark.sourceUrl).toMatch(/^https:\/\//);
-      expect(benchmark.salary).toMatch(/2025|starter to/);
+      expect(benchmark.salary).toMatch(/published 2026|starter to/);
     }
   });
 
   it("uses the exact official 2025 U.S. software developer median", () => {
     const guide = careerGuideForCourse({ slug: "software-engineering-backend-dev" });
-    expect(guide.benchmarks[0].salary).toBe("$135,980 median annual pay in May 2025");
+    expect(guide.benchmarks[0].salary).toBe("$135,980 median annual pay, latest official figure (published 2026)");
     expect(guide.benchmarks[0].sourceUrl).toBe("https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm");
   });
 
