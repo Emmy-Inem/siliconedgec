@@ -1,3 +1,4 @@
+import { courseTagline } from "@/lib/course-tagline";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, Clock, Users } from "lucide-react";
@@ -52,7 +53,7 @@ export function CourseDetailHero({
           <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3 max-w-3xl leading-[1.1] tracking-tight">
             {course.title}
           </h1>
-          <p className="text-muted-foreground text-base md:text-lg max-w-2xl mb-6">{course.description}</p>
+          <p className="text-muted-foreground text-base md:text-lg max-w-2xl mb-6">{courseTagline(course.description)}</p>
           <div className="flex flex-wrap items-center gap-4 md:gap-6 text-muted-foreground text-sm">
             <span className="flex items-center gap-1.5">
               <Clock className="h-4 w-4" />
