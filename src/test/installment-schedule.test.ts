@@ -5,9 +5,9 @@ import { installmentPaymentMatches } from "../../supabase/functions/_shared/inst
 describe("weekly course payment schedule", () => {
   const now = new Date("2026-11-02T10:00:00Z");
   it("uses twelve-week programme lengths for new voluntary weekly payment plans", () => {
-    const result = installmentSchedule("2026-11-28", 12, 10, 10000000, new Date("2026-12-02T08:42:00Z"));
+    const result = installmentSchedule("2026-11-28", 12, 4, 10000000, new Date("2026-12-02T08:42:00Z"));
     expect(result.deadline).toBe("2027-02-13T00:00:00.000Z");
-    expect(result.payments).toHaveLength(10);
+    expect(result.payments).toHaveLength(4);
     expect(result.payments.reduce((sum, payment) => sum + payment.amount_minor, 0)).toBe(10000000);
     expect(result.payments.every((payment) => payment.due_at < result.deadline)).toBe(true);
   });
@@ -16,6 +16,12 @@ describe("weekly course payment schedule", () => {
     expect(result.deadline).toBe("2026-11-23T00:00:00.000Z");
     expect(result.payments.map(p => p.amount_minor)).toEqual([3334,3334,3333]);
     expect(result.payments.every(p => p.due_at < result.deadline)).toBe(true);
+  });
+  it("never allows more than four weekly payments", () => {
+    const at = new Date("2026-12-02T08:42:00Z");
+    expect(() => installmentSchedule("2026-11-28", 12, 5, 10000000, at)).toThrow("between 2 and 4");
+    expect(() => installmentSchedule("2026-11-28", 12, 6, 10000000, at)).toThrow();
+    expect(installmentSchedule("2026-11-28", 12, 2, 10000000, at).payments).toHaveLength(2);
   });
   it("rejects a plan stretching into the final week", () => {
     expect(() => installmentSchedule("2026-11-02", 4, 4, 10000, now)).toThrow();

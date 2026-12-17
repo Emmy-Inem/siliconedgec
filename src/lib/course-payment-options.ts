@@ -3,6 +3,9 @@ export interface CoursePaymentScheduleInput {
   start_date?: string | null;
 }
 
+/** Owner rule: no flexible plan has more than four weekly payments. */
+export const MAX_WEEKLY_PAYMENTS = 4;
+
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
@@ -21,6 +24,7 @@ export function availableWeeklyPaymentCount(
 
   const deadline = new Date(start.getTime() + (weeks - 1) * WEEK_MS);
   const available = Math.min(
+    MAX_WEEKLY_PAYMENTS,
     weeks - 1,
     Math.ceil((deadline.getTime() - now.getTime()) / WEEK_MS),
   );
@@ -33,5 +37,5 @@ export function suggestedWeeklyPaymentCounts(
   now = new Date(),
 ): number[] {
   const available = availableWeeklyPaymentCount(course, now);
-  return [6, 3].filter((count) => count <= available);
+  return [4, 2].filter((count) => count <= available);
 }

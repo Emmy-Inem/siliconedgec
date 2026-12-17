@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { CheckoutTerms, PAYMENT_TERMS_VERSION } from "./CheckoutTerms";
 import { readFunctionError } from "@/lib/function-error";
 import { ensureAuthoritativeCoursePricing } from "@/hooks/useCourses";
+import { MAX_WEEKLY_PAYMENTS } from "@/lib/course-payment-options";
 
 export async function installmentRequest(body: Record<string, unknown>) {
   if (Array.isArray(body.course_ids) && body.course_ids.length > 0) {
@@ -33,9 +34,9 @@ export function FlexiblePaymentButton({ courseIds, currency, disabled, promoCode
       void ensureAuthoritativeCoursePricing(courseIds);
     }}>{label}</Button>
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Flexible weekly payments</DialogTitle></DialogHeader>
-      <p className="text-sm text-muted-foreground">Choose how many weekly payments you need. Your plan must finish before the final week of every selected course. No automatic charges. If your cart has different course dates, the earliest final-week deadline applies to the combined plan.</p>
+      <p className="text-sm text-muted-foreground">Choose between 2 and 4 weekly payments. Your plan must finish before the final week of every selected course. No automatic charges. If your cart has different course dates, the earliest final-week deadline applies to the combined plan.</p>
       <label className="text-sm">Number of weekly payments
-        <input aria-label="Number of weekly payments" className="block w-full rounded border border-border bg-background p-2 mt-1" type="number" min={2} max={103} value={count} onChange={e => { setCount(Number(e.target.value)); setAccepted(false); setScheduleAccepted(false); }} />
+        <input aria-label="Number of weekly payments" className="block w-full rounded border border-border bg-background p-2 mt-1" type="number" min={2} max={MAX_WEEKLY_PAYMENTS} value={count} onChange={e => { setCount(Math.min(MAX_WEEKLY_PAYMENTS, Number(e.target.value))); setAccepted(false); setScheduleAccepted(false); }} />
       </label>
       <Button variant="outline" disabled={busy} onClick={async () => {
         setBusy(true); setError(""); setQuote(null); setAccepted(false); setScheduleAccepted(false);
