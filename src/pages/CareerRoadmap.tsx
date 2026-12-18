@@ -13,6 +13,7 @@ import { normalizeTestimonials } from "@/lib/testimonials";
 import { useCareerRoadmaps } from "@/hooks/useCareerRoadmaps";
 import { HeroRoadmapIllustration, PROGRAM_ICON, ProgramCards, RoadmapTimeline } from "@/components/career-roadmap/RoadmapSections";
 import { RoadmapLeadForm } from "@/components/career-roadmap/RoadmapLeadForm";
+import { RoadmapInstructors } from "@/components/career-roadmap/RoadmapInstructors";
 import { GENERAL_HEADLINE, PROGRAMS, isProgramKey, journeyTitle, roadmapEventOnce, type ProgramKey } from "@/lib/career-roadmap";
 
 // Drawn from how every programme already runs (see course FAQs); no invented statistics.
@@ -181,6 +182,8 @@ export default function CareerRoadmap() {
           </section>
         </>
       )}
+
+      <RoadmapInstructors />
 
       {testimonials.length > 0 && (
         <section className="border-t border-border/40 py-14 md:py-20">
