@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { BrainCircuit, Check, Clock, Cloud, Flag, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ArrowRight, BrainCircuit, Check, Clock, Cloud, Flag, ShieldCheck, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { getCompareAtPrice } from "@/lib/course-pricing";
@@ -130,6 +130,13 @@ export function ProgramCards({ courses, selected, loading, onSelect }: {
               </h3>
               <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{c?.description || p.fallbackDescription}</p>
               <div className="mt-auto pt-1"><CourseFacts course={c} compact /></div>
+              <span className={cn(
+                "mt-2 flex min-h-11 items-center justify-between gap-3 rounded-lg border px-4 py-2 text-sm font-semibold transition-colors",
+                active ? "border-primary bg-primary text-primary-foreground" : "border-primary/30 text-primary group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:bg-primary group-focus-visible:text-primary-foreground",
+              )}>
+                {active ? "View selected roadmap" : "Explore this roadmap"}
+                <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
+              </span>
             </div>
           </button>
         );

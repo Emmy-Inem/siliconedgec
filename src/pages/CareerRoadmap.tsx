@@ -130,7 +130,15 @@ export default function CareerRoadmap() {
         <div className="container mx-auto px-4">
           <div className="mb-8 max-w-2xl">
             <h2 className="font-heading text-2xl font-bold text-foreground md:text-3xl">Choose your programme</h2>
-            <p className="mt-2 text-muted-foreground">Select a programme to preview its roadmap. You can switch at any time.</p>
+            <p className="mt-2 text-muted-foreground">Click or tap a course below to reveal your learning roadmap. You can switch at any time.</p>
+            <div className="mt-4 flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
+              <ArrowRight aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 rotate-90 text-foreground" />
+              <p className="text-sm text-foreground" role="status" aria-live="polite">
+                {selected
+                  ? `${PROGRAMS[selected].label} selected. Explore another course below or click your selected card to return to its roadmap.`
+                  : "Start here: choose a course and select Explore this roadmap to see what you will learn."}
+              </p>
+            </div>
           </div>
           <ProgramCards courses={courses} selected={selected} loading={isLoading} onSelect={choose} />
           {isError && (
