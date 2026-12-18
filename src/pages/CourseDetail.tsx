@@ -725,8 +725,6 @@ export default function CourseDetail() {
       {/* Hero Banner */}
       <CourseDetailHero
         course={course}
-        hours={hours}
-        minutes={minutes}
         avgRating={avgRating}
         reviewCount={reviewCount}
       />

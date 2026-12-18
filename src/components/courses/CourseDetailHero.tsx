@@ -1,7 +1,7 @@
 import { courseTagline } from "@/lib/course-tagline";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Clock, Users } from "lucide-react";
+import { ArrowLeft, Users } from "lucide-react";
 import { StarRating } from "@/components/StarRating";
 
 const difficultyIcon: Record<string, string> = {
@@ -19,16 +19,12 @@ interface CourseDetailHeroProps {
     students_enrolled?: number | null;
     rating?: number | null;
   };
-  hours: number;
-  minutes: number;
   avgRating: number;
   reviewCount: number;
 }
 
 export function CourseDetailHero({
   course,
-  hours,
-  minutes,
   avgRating,
   reviewCount,
 }: CourseDetailHeroProps) {
@@ -55,10 +51,6 @@ export function CourseDetailHero({
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-2xl mb-6">{courseTagline(course.description)}</p>
           <div className="flex flex-wrap items-center gap-4 md:gap-6 text-muted-foreground text-sm">
-            <span className="flex items-center gap-1.5">
-              <Clock className="h-4 w-4" />
-              {hours > 0 && `${hours} hours`} {minutes > 0 && `${minutes} minutes`}
-            </span>
             {(course.students_enrolled ?? 0) >= 5 && (
               <span className="flex items-center gap-1.5">
                 <Users className="h-4 w-4" />

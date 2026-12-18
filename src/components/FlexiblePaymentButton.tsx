@@ -33,10 +33,10 @@ export function FlexiblePaymentButton({ courseIds, currency, disabled, promoCode
       setCount(initialCount); setOpen(true); setQuote(null); setError(""); setAccepted(false); setScheduleAccepted(false);
       void ensureAuthoritativeCoursePricing(courseIds);
     }}>{label}</Button>
-    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Flexible weekly payments</DialogTitle></DialogHeader>
-      <p className="text-sm text-muted-foreground">Choose between 2 and 4 weekly payments. Your plan must finish before the final week of every selected course. No automatic charges. If your cart has different course dates, the earliest final-week deadline applies to the combined plan.</p>
-      <label className="text-sm">Number of weekly payments
-        <input aria-label="Number of weekly payments" className="block w-full rounded border border-border bg-background p-2 mt-1" type="number" min={2} max={MAX_WEEKLY_PAYMENTS} value={count} onChange={e => { setCount(Math.min(MAX_WEEKLY_PAYMENTS, Number(e.target.value))); setAccepted(false); setScheduleAccepted(false); }} />
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Flexible part payments</DialogTitle></DialogHeader>
+      <p className="text-sm text-muted-foreground">Choose how many part payments to make, up to 4 in total. Your plan must finish before the final week of every selected course. No automatic charges. If your cart has different course dates, the earliest final-week deadline applies to the combined plan.</p>
+      <label className="text-sm">Number of part payments
+        <input aria-label="Number of part payments" className="block w-full rounded border border-border bg-background p-2 mt-1" type="number" min={2} max={MAX_WEEKLY_PAYMENTS} value={count} onChange={e => { setCount(Math.min(MAX_WEEKLY_PAYMENTS, Number(e.target.value))); setAccepted(false); setScheduleAccepted(false); }} />
       </label>
       <Button variant="outline" disabled={busy} onClick={async () => {
         setBusy(true); setError(""); setQuote(null); setAccepted(false); setScheduleAccepted(false);

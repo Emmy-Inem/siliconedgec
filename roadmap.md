@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Remove study hours beside the course hero level and describe part payments by payment count; preserve prices, due dates, checkout and the four-payment limit. All six course pages verified at 1280px and 651px; 375 tests across 62 files pass. Signed-in checkout completion not exercised; no publication.
+
 - [x] Apply the TS Academy-inspired learning structure to every course page: clear curriculum presentation, course-specific career pathways with sourced salary context, and visible flexible-payment choices; preserve existing course IDs, content, prices, currency logic and checkout behavior. All six course pages verified at 1280px and 651px with no overflow or runtime errors; 370 tests pass. Signed-in installment payment completion not exercised.
 
 - [x] Repair audience analytics quality and compatible reporting without changing the live data connection: preserve signups/logins, label countries as visit locations rather than leads, expose estimated automation exclusions/latest visit, align server/fallback multipage rules, and reject truncated fallback totals. All 357 tests across 59 files pass; preview build OK. Browser intercepted exactly one visitor-ID-bearing, query-free visit for each of homepage, course list and Cloud course; no QA visits saved or ad conversions sent. Preview suppresses passive visits and redirects signed-out admin access to sign-in.
