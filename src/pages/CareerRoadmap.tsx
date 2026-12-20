@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Award, Hammer, ListChecks, Quote, Users } from "lucide-react";
@@ -162,6 +162,38 @@ export default function CareerRoadmap() {
                 </div>
               </div>
               <RoadmapTimeline program={selected} course={course} loading={isLoading} />
+              <div className="mt-10 rounded-2xl border border-border bg-card p-5 sm:p-7" aria-labelledby="next-steps-heading">
+                <h3 id="next-steps-heading" className="font-heading text-xl font-bold text-foreground">Your next steps</h3>
+                <p className="mt-2 text-sm text-muted-foreground">You chose {program.label}. Here is how to move forward.</p>
+                <ol className="mt-6 grid gap-5 md:grid-cols-3">
+                  {[
+                    { title: "Explore the course", detail: "Review the full curriculum, instructor and available payment options." },
+                    { title: "Register your interest", detail: "Share your details below so our team can help you decide. No payment is taken." },
+                    { title: "Enrol when you are ready", detail: "Continue to checkout from the course page. Course access is separate from registering your interest." },
+                  ].map((step, index) => (
+                    <li key={step.title} className="flex items-start gap-3">
+                      <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-muted text-sm font-semibold text-foreground">{index + 1}</span>
+                      <div>
+                        <p className="font-semibold text-foreground">{step.title}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <Button onClick={() => {
+                    document.getElementById("roadmap-form")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+                    document.getElementById("rm-name")?.focus({ preventScroll: true });
+                  }} className="min-h-12 gap-2">
+                    Register interest in {program.label} <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+                  </Button>
+                  {course && (
+                    <Button asChild variant="outline" className="min-h-12">
+                      <Link to={`/courses/${course.slug}`}>Explore {program.label} course</Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
             </div>
           </section>
 
@@ -170,10 +202,10 @@ export default function CareerRoadmap() {
             <div className="container mx-auto grid gap-10 px-4 lg:grid-cols-12 lg:gap-14">
               <div className="lg:col-span-5">
                 <h2 className="font-heading text-3xl font-bold leading-tight text-foreground md:text-4xl">
-                  Your Next Career Move <span className="text-gradient">Starts Here.</span>
+                  Register your interest in {program.label}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                  Enter your details to explore your complete {program.journey} learning roadmap and discover how Silicon Edge Consulting can support your professional development.
+                  Share your details so our team can help with your course choice. After submitting, you will continue to the course page to explore the full curriculum and payment options. This does not enrol you or unlock course content.
                 </p>
                 <div className="mt-6 rounded-2xl border border-border bg-card p-4">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Selected programme</p>

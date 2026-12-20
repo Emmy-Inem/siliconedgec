@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Investigate reported single-course display: fresh /courses preview shows nine cards and working featured arrows; awaiting whether the user means the featured area or filtered list. No catalogue changes made.
+- [x] Clarify Career Roadmap next steps with course links, interest-form focus and enrolment guidance; desktop and mobile checks passed.
+
 - [x] Remove study hours beside the course hero level and describe part payments by payment count; preserve prices, due dates, checkout and the four-payment limit. All six course pages verified at 1280px and 651px; 375 tests across 62 files pass. Signed-in checkout completion not exercised; no publication.
 
 - [x] Apply the TS Academy-inspired learning structure to every course page: clear curriculum presentation, course-specific career pathways with sourced salary context, and visible flexible-payment choices; preserve existing course IDs, content, prices, currency logic and checkout behavior. All six course pages verified at 1280px and 651px with no overflow or runtime errors; 370 tests pass. Signed-in installment payment completion not exercised.
