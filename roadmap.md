@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Investigate reported single-course display: fresh /courses preview shows nine cards and working featured arrows; awaiting whether the user means the featured area or filtered list. No catalogue changes made.
+- [ ] Investigate reported AI-only course display: loaded /courses preview shows nine cards at 651px; returning from an AI-filtered link resets the list to all nine. Awaiting a screenshot of the requester’s single-course view; no catalogue changes made.
 - [x] Clarify Career Roadmap next steps with course links, interest-form focus and enrolment guidance; desktop and mobile checks passed.
 
 - [x] Remove study hours beside the course hero level and describe part payments by payment count; preserve prices, due dates, checkout and the four-payment limit. All six course pages verified at 1280px and 651px; 375 tests across 62 files pass. Signed-in checkout completion not exercised; no publication.
