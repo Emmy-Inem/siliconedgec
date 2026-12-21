@@ -40,7 +40,7 @@ export default function FlexiblePayments() {
       const complete = Number(a.amount_paid_minor) >= Number(a.total_minor);
       const next = a.schedule.find((p: any) => !a.course_payment_installments.some((paid: any) => paid.number === p.number && paid.status === "paid"));
       return <section key={a.id} className="rounded-xl border border-border bg-card p-5 space-y-3">
-        <h2 className="font-semibold">{complete ? "Fully paid" : "Weekly payment plan"}</h2><p className="text-xs text-muted-foreground">Plan: {a.id}</p>
+        <h2 className="font-semibold">{complete ? "Fully paid" : `${a.schedule.length}-part payment plan`}</h2><p className="text-xs text-muted-foreground">Plan: {a.id}</p>
         <p>Total: {money(a.total_minor)} · Paid: {money(a.amount_paid_minor)} · Balance: {money(a.total_minor - a.amount_paid_minor)}</p>
         <p>Final deadline: {new Date(a.final_deadline).toLocaleString()}</p>
         {!complete && Date.now() >= new Date(a.final_deadline).getTime() && <p className="text-destructive">Balance overdue. Course access is suspended and your certificate is withheld.</p>}

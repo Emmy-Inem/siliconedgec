@@ -3,11 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { adminReportRefresh } from "@/lib/admin-report-refresh";
 import { Users, UserPlus, LogIn, Eye, RefreshCw } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { supabase } from "@/integrations/supabase/client";
+import { loadAudienceAnalytics } from "@/lib/audience-report";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { CustomDateRange } from "@/components/admin/CustomDateRange";
-import { analyticsRange, analyticsPreset, AudienceAnalytics } from "@/lib/audience-analytics";
+import { analyticsRange, analyticsPreset } from "@/lib/audience-analytics";
 import JourneyInsights from "./JourneyInsights";
 
 function Breakdown({ title, rows, label = "Page views" }: { title: string; rows: { name: string; views: number }[]; label?: string }) {
@@ -42,9 +42,7 @@ export default function AnalyticsOverview() {
     ...adminReportRefresh,
     queryFn: async () => {
       if (!range) throw new Error("Choose a valid date range.");
-      const { data, error } = await supabase.rpc("admin_audience_analytics", range);
-      if (error) throw error;
-      return data as unknown as AudienceAnalytics;
+      return loadAudienceAnalytics(range);
     },
   });
   if (adminRole !== "admin") return <p className="text-sm text-muted-foreground">Website audience reports are available to administrators.</p>;
@@ -69,6 +67,8 @@ export default function AnalyticsOverview() {
         ].map(item => <div key={item.label} className="rounded-lg border border-border bg-card p-4 sm:p-5"><item.icon className="h-4 w-4 text-muted-foreground mb-3" /><p className="font-heading text-3xl font-semibold tabular-nums">{item.value.toLocaleString()}</p><p className="text-sm text-muted-foreground mt-1">{item.label}</p></div>)}
       </div>
       {stats.unidentifiedViews > 0 && <p className="text-xs text-muted-foreground">{stats.unidentifiedViews.toLocaleString()} older anonymous page views have no visitor identifier and are not counted as separate people.</p>}
+      <p className="text-xs text-muted-foreground">{(stats.automatedViews ?? 0).toLocaleString()} likely automated page views excluded from visitor, page and country totals. This is an estimate, not proof that every remaining visitor is human. Signups and login counts are unchanged.</p>
+      {stats.lastRecordedAt && <p className="text-xs text-muted-foreground">Latest recorded visit in this period: {new Date(stats.lastRecordedAt).toLocaleString("en-GB")}</p>}
       <section className="space-y-4 border-b border-border pb-6">
         <h3 className="font-heading font-semibold">Visitors, signups & logins over time</h3>
         <div className="h-64 w-full min-w-0">
@@ -85,7 +85,7 @@ export default function AnalyticsOverview() {
       <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
         <Breakdown title="Most-visited pages" rows={stats.pages.map(p => ({ name: pageLabel(p.page), views: p.views }))} />
         <Breakdown title="Courses viewed" rows={(stats.courses ?? []).map(c => ({ name: `${c.name} (${c.visitors} visitor${c.visitors === 1 ? "" : "s"})`, views: c.views }))} />
-        <Breakdown title="Countries" rows={stats.countries.map(c => ({ name: c.name === "Unknown" ? "Location unavailable" : countryNames.of(c.name) || c.name, views: c.views }))} />
+        <Breakdown title="Visit locations (not leads)" rows={stats.countries.map(c => ({ name: c.name === "Unknown" ? "Location unavailable" : countryNames.of(c.name) || c.name, views: c.views }))} />
         <Breakdown title="Traffic sources" rows={stats.sources} />
         <Breakdown title="Devices" rows={stats.devices} />
       </div>

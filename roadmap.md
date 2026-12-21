@@ -1,6 +1,16 @@
 # Roadmap
 
-- [ ] Expand Cloud Engineering, Generative AI and Cybersecurity to 12-week programmes with three learning phases, practical weekly work, capstone assessments and consistent hours/duration; preserve prices and existing learner content/progress.
+- [ ] Investigate reported AI-only course display: loaded /courses preview shows nine cards at 651px; returning from an AI-filtered link resets the list to all nine. Awaiting a screenshot of the requester’s single-course view; no catalogue changes made.
+- [x] Clarify Career Roadmap next steps with course links, interest-form focus and enrolment guidance; desktop and mobile checks passed.
+
+- [x] Remove study hours beside the course hero level and describe part payments by payment count; preserve prices, due dates, checkout and the four-payment limit. All six course pages verified at 1280px and 651px; 375 tests across 62 files pass. Signed-in checkout completion not exercised; no publication.
+
+- [x] Apply the TS Academy-inspired learning structure to every course page: clear curriculum presentation, course-specific career pathways with sourced salary context, and visible flexible-payment choices; preserve existing course IDs, content, prices, currency logic and checkout behavior. All six course pages verified at 1280px and 651px with no overflow or runtime errors; 370 tests pass. Signed-in installment payment completion not exercised.
+
+- [x] Repair audience analytics quality and compatible reporting without changing the live data connection: preserve signups/logins, label countries as visit locations rather than leads, expose estimated automation exclusions/latest visit, align server/fallback multipage rules, and reject truncated fallback totals. All 357 tests across 59 files pass; preview build OK. Browser intercepted exactly one visitor-ID-bearing, query-free visit for each of homepage, course list and Cloud course; no QA visits saved or ad conversions sent. Preview suppresses passive visits and redirects signed-out admin access to sign-in.
+- [ ] Verify actual signed-in audience dashboard and persisted live collection (blocker: requester has no matching preview auth account; live data is in the separate database, outside the connected database tools). Publication remains user-controlled; no publication performed.
+
+- [x] Expand Cloud Engineering, Generative AI and Cybersecurity to 12-week programmes with three learning phases, practical weekly work, capstone assessments and consistent hours/duration; preserve prices and existing learner content/progress. Saved durations match the shared blueprints (Cloud, Cybersecurity, Data 12 weeks/120 h; AI 8 weeks/80 h as the current blueprint and its test state). Open for owner: Software Engineering is saved as 12 weeks but has 4 modules and 40 hours.
 
 - [x] Change shared administrator report refresh to one day, including overview, platform/marketing, audience and journey reports; preserve manual refresh and save invalidation. All 306 tests across 52 files pass; preview build OK. Live schedule inventory confirms reminders/automations disabled, only daily installment expiry and weekly backup active; retained both. Signed-in verification remains blocked by no requester auth account; actual credit savings await publication and billing ingestion.
 
