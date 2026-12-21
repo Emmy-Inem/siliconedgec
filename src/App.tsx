@@ -113,6 +113,9 @@ const AdminFinanceHub = lazyWithRetry(() => import("./pages/admin/hubs/AdminFina
 const AdminCohorts = lazyWithRetry(() => import("./pages/admin/AdminCohorts"));
 const Bootcamp = lazyWithRetry(() => import("./pages/Bootcamp"));
 const CareerRoadmap = lazyWithRetry(() => import("./pages/CareerRoadmap"));
+const GuestCheckout = lazyWithRetry(() => import("./pages/GuestCheckout"));
+const GuestCheckoutSuccess = lazyWithRetry(() => import("./pages/GuestCheckoutSuccess"));
+const SandboxPaymentPage = lazyWithRetry(() => import("./pages/SandboxPaymentPage"));
 
 const AdminFallback = () => (
   <div className="flex min-h-[60vh] items-center justify-center">
@@ -220,6 +223,9 @@ const App = () => (
               <Route path="/bootcamp" element={<Bootcamp />} />
               <Route path="/career-roadmap" element={<CareerRoadmap />} />
               <Route path="/career-roadmap/:program" element={<CareerRoadmap />} />
+              <Route path="/checkout" element={<GuestCheckout />} />
+              <Route path="/checkout/success" element={<GuestCheckoutSuccess />} />
+              {import.meta.env.DEV && <Route path="/checkout/sandbox-pay" element={<SandboxPaymentPage />} />}
               <Route path="/instructor" element={<InstructorLayout />}>
                 <Route index element={<InstructorOverview />} />
                 <Route path="students" element={<InstructorStudents />} />

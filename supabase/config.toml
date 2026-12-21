@@ -108,3 +108,6 @@ verify_jwt = true
 
 [functions.course-installments]
 verify_jwt = false
+
+[functions.guest-checkout]
+verify_jwt = false

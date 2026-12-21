@@ -1,6 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { PROGRAM_ORDER, PROGRAMS, type ProgramKey, type RoadmapCourse, type RoadmapModule } from "@/lib/career-roadmap";
+import {
+  PROGRAM_ORDER,
+  PROGRAMS,
+  type ProgramKey,
+  type RoadmapCourse,
+  type RoadmapInstructor,
+  type RoadmapModule,
+} from "@/lib/career-roadmap";
 
 function toModule(m: any): RoadmapModule {
   const month = Number(m?.month ?? String(m?.title ?? "").match(/^Month ([1-3])\b/)?.[1]);
@@ -12,8 +19,19 @@ function toModule(m: any): RoadmapModule {
   };
 }
 
-function toCourse(c: any): RoadmapCourse {
+function toInstructor(raw: any): RoadmapInstructor | null {
+  if (!raw || typeof raw !== "object" || !raw.id || !raw.name) return null;
+  return {
+    id: String(raw.id),
+    name: String(raw.name),
+    role: raw.role ? String(raw.role) : null,
+    avatar_url: raw.avatar_url ? String(raw.avatar_url) : null,
+  };
+}
+
+function toCourse(c: any, instructorOverride?: RoadmapInstructor | null): RoadmapCourse {
   const num = (v: unknown) => (v == null || v === "" ? null : Number(v));
+  const rawInst = c.instructor ?? c.instructors ?? null;
   return {
     id: String(c.id),
     slug: String(c.slug),
@@ -26,6 +44,7 @@ function toCourse(c: any): RoadmapCourse {
     duration_hours: num(c.duration_hours),
     thumbnail_url: c.thumbnail_url ?? null,
     start_date: c.start_date ?? null,
+    instructor: toInstructor(rawInst) ?? instructorOverride ?? null,
     modules: (Array.isArray(c.modules) ? c.modules : []).map(toModule),
   };
 }
@@ -45,7 +64,7 @@ export function useCareerRoadmaps() {
         // Fallback only if the roadmap query is unavailable: catalogue plus each public curriculum.
         const catalogue = await supabase
           .from("courses")
-          .select("id, slug, title, description, category, price, discount_price, duration_weeks, duration_hours, thumbnail_url, start_date")
+          .select("id, slug, title, description, category, price, discount_price, duration_weeks, duration_hours, thumbnail_url, start_date, instructors(id, name, role, avatar_url)")
           .eq("is_published", true)
           .in("slug", slugs);
         if (catalogue.error) throw catalogue.error;
@@ -65,10 +84,31 @@ export function useCareerRoadmaps() {
           return { ...course, modules: [...modules.values()] };
         }));
       }
+
+      // If the deployed RPC predates migration 0020 (which joins assigned instructors),
+      // enrich assigned instructor identities via a single read-only query.
+      // Unassigned courses stay null so no fallback can impersonate an instructor.
+      const instructorBySlug = new Map<string, RoadmapInstructor | null>();
+      const needsInstructors = rows.length > 0 && rows.some((r) => r.instructor === undefined && r.instructors === undefined);
+      if (needsInstructors) {
+        try {
+          const { data: instRows } = await supabase
+            .from("courses")
+            .select("slug, instructors(id, name, role, avatar_url)")
+            .eq("is_published", true)
+            .in("slug", slugs);
+          for (const row of instRows ?? []) {
+            instructorBySlug.set(String((row as any).slug), toInstructor((row as any).instructors));
+          }
+        } catch {
+          /* non-fatal; cards simply omit unassigned instructors */
+        }
+      }
+
       const out: Partial<Record<ProgramKey, RoadmapCourse>> = {};
       PROGRAM_ORDER.forEach((k) => {
         const row = rows.find((r) => r.slug === PROGRAMS[k].slug);
-        if (row) out[k] = toCourse(row);
+        if (row) out[k] = toCourse(row, instructorBySlug.get(PROGRAMS[k].slug));
       });
       return out;
     },

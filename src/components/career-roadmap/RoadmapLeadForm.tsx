@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,16 +36,32 @@ interface Props {
   program: ProgramConfig;
   course: RoadmapCourse | undefined;
   courseUnavailable: boolean;
+  submitLabel?: string;
+  redirectOnSuccess?: boolean;
 }
 
-export function RoadmapLeadForm({ program, course, courseUnavailable }: Props) {
+export function RoadmapLeadForm({
+  program,
+  course,
+  courseUnavailable,
+  submitLabel,
+  redirectOnSuccess = true,
+}: Props) {
   const navigate = useNavigate();
   const [f, setF] = useState<Fields>({ name: "", email: "", country: "", phone: "", emailConsent: false, whatsappConsent: false, website: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState("");
   const [sending, setSending] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const sendingRef = useRef(false);
   const keyRef = useRef(newSubmissionKey());
+
+  // Rotate submission key and clear previous confirmation if the visitor switches programme.
+  useEffect(() => {
+    setSubmitted(false);
+    setServerError("");
+    keyRef.current = newSubmissionKey();
+  }, [program.key, course?.id]);
 
   const set = <K extends keyof Fields>(k: K, v: Fields[K]) => setF((p) => ({ ...p, [k]: v }));
   const hasPhone = !!f.phone.trim();
@@ -88,9 +104,16 @@ export function RoadmapLeadForm({ program, course, courseUnavailable }: Props) {
         ...(hasPhone && f.country ? { country: f.country, phone: f.phone.trim() } : {}),
       });
       markRoadmapArrival(course.slug);
-      roadmapEventOnce(`redirect:${res.id}`, "course_page_redirect", { program: program.key, course_id: course.id });
-      // Client-side navigation keeps the tag queue alive, so no artificial wait is needed.
-      navigate(`/courses/${course.slug}`);
+      if (redirectOnSuccess) {
+        roadmapEventOnce(`redirect:${res.id}`, "course_page_redirect", { program: program.key, course_id: course.id });
+        // Client-side navigation keeps the tag queue alive, so no artificial wait is needed.
+        navigate(`/courses/${course.slug}`);
+      } else {
+        setSubmitted(true);
+        keyRef.current = newSubmissionKey();
+        sendingRef.current = false;
+        setSending(false);
+      }
     } catch (err) {
       setServerError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       sendingRef.current = false;
@@ -177,16 +200,32 @@ export function RoadmapLeadForm({ program, course, courseUnavailable }: Props) {
         </p>
       )}
 
+      {submitted && (
+        <div role="status" className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm text-foreground">
+          <p className="font-semibold">Thank you. Our admissions team has received your enquiry.</p>
+          <p className="mt-1 text-muted-foreground">
+            We will follow up about {course?.title ?? program.fallbackTitle}. Whenever you are ready, you can also enrol directly above.
+          </p>
+        </div>
+      )}
+
       <Button type="submit" size="lg" className="h-14 w-full text-base font-semibold shadow-lg" disabled={sending || courseUnavailable}>
         {sending ? (
-          <span className="flex items-center gap-2" role="status"><Loader2 className="h-5 w-5 animate-spin" />Preparing your {program.journey} career roadmap...</span>
+          <span className="flex items-center gap-2" role="status">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            {redirectOnSuccess
+              ? `Preparing your ${program.journey} career roadmap...`
+              : "Sending your admissions enquiry..."}
+          </span>
         ) : (
-          <span className="flex items-center gap-2">Reveal My Roadmap &amp; Continue <ArrowRight className="h-5 w-5" /></span>
+          <span className="flex items-center gap-2">{submitLabel ?? "Reveal My Roadmap & Continue"} <ArrowRight className="h-5 w-5" /></span>
         )}
       </Button>
       <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
         <Lock className="h-3.5 w-3.5 shrink-0" />
-        Explore your roadmap without payment. Professional training programmes are paid.
+        {redirectOnSuccess
+          ? "Explore your roadmap without payment. Professional training programmes are paid."
+          : "Optional admissions enquiry. You can also enrol directly in any programme above."}
       </p>
     </form>
   );

@@ -27,7 +27,9 @@ export function journeyPath(path: string) {
   if (/^\/(orders|support|cohorts)\/[^/]+$/.test(clean)) return `/${clean.split("/")[1]}/:id`;
   if (/^\/verify\/[^/]+$/.test(clean)) return "/verify/:code";
   if (/^\/quizzes\/[^/]+\/attempts$/.test(clean)) return "/quizzes/:id/attempts";
-  if (clean === "/" || /^\/(courses|cart|for-businesses|certificates|pricing|career|sign-in|sign-up|forgot-password|dashboard|verify|jobs|instructors|paths|help|trust|blog|contact|about|locations|faq|testimonials|bookmarks|account|support|refer|search|cohorts|bootcamp|terms|privacy|refund-policy|cookie-policy)$/.test(clean)) return clean;
+  if (clean === "/" || /^\/(courses|cart|checkout|career-roadmap|for-businesses|certificates|pricing|career|sign-in|sign-up|forgot-password|dashboard|verify|jobs|instructors|paths|help|trust|blog|contact|about|locations|faq|testimonials|bookmarks|account|support|refer|search|cohorts|bootcamp|terms|privacy|refund-policy|cookie-policy)$/.test(clean)) return clean;
+  if (/^\/checkout\/success$/.test(clean)) return clean;
+  if (/^\/career-roadmap\/[a-zA-Z0-9_-]+$/.test(clean)) return clean;
   if (/^\/(courses|instructors|jobs|paths|help|blog|locations|category|p)\/[a-zA-Z0-9_-]+(?:\/(learn|quizzes|assignments|related))?$/.test(clean)) return clean.slice(0, 300);
   return null;
 }

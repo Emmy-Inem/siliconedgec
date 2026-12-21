@@ -1,4 +1,5 @@
 import { settleVerifiedInstallment } from "../_shared/installment-settlement.ts";
+import { fulfillVerifiedGuestCheckout } from "../_shared/guest-checkout-fulfillment.ts";
 // Paystack webhook receiver - verifies signature and updates enrollment
 // reliably even if the user closes the browser before paystack-verify runs.
 // Signed via HMAC SHA-512 with PAYSTACK_SECRET_KEY in `x-paystack-signature`.
@@ -68,6 +69,27 @@ Deno.serve(async (req) => {
       await settleVerifiedInstallment(supabase, verified.data.metadata.installment_payment_id, { gateway: "paystack", amount: Number(verified.data.amount), currency: verified.data.currency, reference: verified.data.reference, userId: verified.data.metadata.user_id });
       return ok();
     } catch { return retry("Installment settlement failed"); }
+  }
+  if (evt.event === "charge.success" && evt.data?.metadata?.guest_checkout_id) {
+    try {
+      const result = await fetch("https://api.paystack.co/transaction/verify/" + encodeURIComponent(evt.data.reference), { headers: { Authorization: "Bearer " + PAYSTACK_SECRET_KEY } });
+      const verified = await result.json();
+      if (!result.ok || !verified.status || verified.data?.status !== "success") return retry("Guest payment not verified");
+      const { data: sessionRow } = await supabase
+        .from("guest_checkout_sessions")
+        .select("*")
+        .eq("id", verified.data.metadata.guest_checkout_id)
+        .maybeSingle();
+      if (!sessionRow) return retry("Guest checkout session not found yet");
+      await fulfillVerifiedGuestCheckout(supabase, sessionRow, {
+        gateway: "paystack",
+        amountMinor: Number(verified.data.amount),
+        currency: String(verified.data.currency).toUpperCase(),
+        reference: String(verified.data.reference),
+        providerId: String(verified.data.reference),
+      });
+      return ok();
+    } catch { return retry("Guest checkout fulfillment failed"); }
   }
   const reference: string | undefined = evt?.data?.reference;
   const eventId: string | null =

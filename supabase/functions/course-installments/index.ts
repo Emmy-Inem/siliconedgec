@@ -72,6 +72,7 @@ Deno.serve(async req => {
       const { data: agreementId, error: createError } = await admin.rpc("create_course_payment_agreement", {
         p_user_id: user.id, p_course_ids: ids, p_currency: currency, p_total_minor: totalMinor,
         p_schedule: quote.schedule, p_deadline: deadline, p_terms_version: PAYMENT_TERMS_VERSION,
+        p_metadata: { affiliate_code: body.affiliate_code ?? null, utm: body.utm ?? null },
       });
       if (createError) throw new Error("A payment plan already exists. Open My flexible payments to continue.");
       return new Response(JSON.stringify({ agreement_id: agreementId }), { headers });

@@ -33,6 +33,7 @@ declare global {
       callMethod?: (...args: any[]) => void;
     };
     _fbq?: any;
+    lintrk?: (action: string, data?: Record<string, unknown>) => void;
   }
 }
 
@@ -76,7 +77,7 @@ function makeEventId(event: string): string {
 
 export interface PixelEventLogEntry {
   ts: number;
-  vendor: "tiktok" | "meta" | "google";
+  vendor: "tiktok" | "meta" | "google" | "linkedin";
   event: string;
   event_id: string;
   params: Record<string, unknown>;
@@ -253,6 +254,20 @@ export function metaCustomEvent(event: string, params: Record<string, unknown> =
   const eventID = makeEventId(event);
   logPixelEvent({ ts: Date.now(), vendor: "meta", event: `${event} (custom)`, event_id: eventID, params });
   safeFbq("trackCustom", event, params, { eventID });
+}
+
+/** LinkedIn Insight Tag conversion helper. Safe no-op if lintrk is blocked or no conversion_id is configured. */
+export function linkedInEvent(event: string, params: { conversion_id?: number; [k: string]: unknown } = {}) {
+  if (typeof window === "undefined") return;
+  const event_id = makeEventId(`li_${event}`);
+  logPixelEvent({ ts: Date.now(), vendor: "linkedin", event, event_id, params });
+  if (typeof window.lintrk === "function" && typeof params.conversion_id === "number") {
+    try {
+      window.lintrk("track", { conversion_id: params.conversion_id });
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 function isFbqSdkLoaded(): boolean {

@@ -1,6 +1,14 @@
 import { gaEvent } from "@/lib/analytics";
+import { installmentSchedule } from "../../supabase/functions/_shared/installment-schedule";
 
 export type ProgramKey = "ai" | "cloud" | "cybersecurity";
+
+export interface RoadmapInstructor {
+  id: string;
+  name: string;
+  role: string | null;
+  avatar_url: string | null;
+}
 
 export interface ProgramConfig {
   key: ProgramKey;
@@ -10,7 +18,11 @@ export interface ProgramConfig {
   headline: string;
   /** Used only until (or if) the catalogue entry cannot be loaded. */
   fallbackTitle: string;
+  /** Outcome-focused summary for the landing page cards. */
+  outcomeSummary: string;
   fallbackDescription: string;
+  /** Key learning benefits (duration highlight is derived dynamically from DB duration_weeks when available). */
+  highlights: readonly string[];
   /** Short subject used in "Your 90-day {x} learning roadmap is ready". */
   subject: string;
   /** One headline per teaching month, summarising that month's weeks in src/data/flagship-programmes.json. */
@@ -21,29 +33,26 @@ export interface ProgramConfig {
   legacySlugs?: readonly string[];
 }
 
-export const PROGRAM_ORDER: ProgramKey[] = ["ai", "cloud", "cybersecurity"];
+export const PROGRAM_ORDER: ProgramKey[] = ["cloud", "cybersecurity", "ai"];
 
 export const PROGRAMS: Record<ProgramKey, ProgramConfig> = {
-  ai: {
-    key: "ai",
-    slug: "ai-beginners-llm-productivity",
-    label: "Artificial Intelligence",
-    headline: "Discover What You Could Achieve With AI in 8 Weeks.",
-    fallbackTitle: "AI as an Accelerator",
-    fallbackDescription:
-      "Use AI to improve research, writing, analysis, presentations and routine workflows while protecting sensitive information.",
-    subject: "AI",
-    monthTitles: ["AI Foundations, Prompting & Research", "Content, Data, Automation & Capstone"],
-    journey: "8-week",
-  },
   cloud: {
     key: "cloud",
     slug: "cloud-engineering-microsoft-azure",
     legacySlugs: ["cloud-engineering-accelerator-4-week-hands-on-bootcamp"],
     label: "Cloud Engineering",
-    headline: "Build Your Cloud Engineering Skills in 90 Days.",
+    headline: "Build Real Tech Skills. Learn Directly from Industry Professionals.",
     fallbackTitle: "Cloud Engineering - Microsoft Azure",
-    fallbackDescription: "Deploy, secure, monitor and troubleshoot Azure infrastructure at junior administrator level.",
+    outcomeSummary:
+      "Build, deploy, secure and manage Microsoft Azure infrastructure through practical labs and expert-led training.",
+    fallbackDescription:
+      "Build, deploy, secure and manage Microsoft Azure infrastructure through practical labs and expert-led training.",
+    highlights: [
+      "Hands-on Microsoft Azure labs",
+      "Practical infrastructure deployment",
+      "Assessed portfolio project",
+      "Instructor guidance and feedback",
+    ],
     subject: "Cloud Engineering",
     monthTitles: ["Cloud Foundations, Identity & Governance", "Compute, Storage & Networking", "Monitoring, Automation & Capstone"],
     journey: "90-day",
@@ -52,13 +61,41 @@ export const PROGRAMS: Record<ProgramKey, ProgramConfig> = {
     key: "cybersecurity",
     slug: "cybersecurity-fundamentals-network-security",
     label: "Cybersecurity",
-    headline: "Start Building Your Cybersecurity Skills in 90 Days.",
+    headline: "Build Real Tech Skills. Learn Directly from Industry Professionals.",
     fallbackTitle: "Cybersecurity",
+    outcomeSummary:
+      "Learn to investigate security alerts, analyse logs, identify vulnerabilities and respond to simulated security incidents.",
     fallbackDescription:
-      "Investigate alerts, analyze logs, identify vulnerabilities and respond to common security incidents.",
+      "Learn to investigate security alerts, analyse logs, identify vulnerabilities and respond to simulated security incidents.",
+    highlights: [
+      "Practical cybersecurity labs",
+      "Threat detection and investigation",
+      "Simulated incident response project",
+      "Instructor guidance and feedback",
+    ],
     subject: "Cybersecurity",
     monthTitles: ["Security Foundations, Networks & Identity", "Threats, Vulnerabilities & SOC Operations", "Incident Response, Threat Hunting & Capstone"],
     journey: "90-day",
+  },
+  ai: {
+    key: "ai",
+    slug: "ai-beginners-llm-productivity",
+    label: "Artificial Intelligence",
+    headline: "Build Real Tech Skills. Learn Directly from Industry Professionals.",
+    fallbackTitle: "AI as an Accelerator",
+    outcomeSummary:
+      "Learn to use artificial intelligence to improve productivity, automate routine tasks and build practical AI-assisted workflows.",
+    fallbackDescription:
+      "Learn to use artificial intelligence to improve productivity, automate routine tasks and build practical AI-assisted workflows.",
+    highlights: [
+      "No coding experience required",
+      "Practical AI tools and workflows",
+      "Professional productivity applications",
+      "Applied AI capstone project",
+    ],
+    subject: "AI",
+    monthTitles: ["AI Foundations, Prompting & Research", "Content, Data, Automation & Capstone"],
+    journey: "8-week",
   },
 };
 
@@ -67,7 +104,10 @@ export function journeyTitle(journey: ProgramConfig["journey"] | undefined): str
   return journey === "8-week" ? "8-Week" : "90-Day";
 }
 
-export const GENERAL_HEADLINE = "See What You Could Achieve in Just 90 Days.";
+export const GENERAL_HEADLINE = "Build Real Tech Skills. Learn Directly from Industry Professionals.";
+
+export const HERO_SUPPORTING_TEXT =
+  "Gain practical experience through live instructor-led classes, hands-on projects and professional guidance in Cloud Engineering, Cybersecurity and Artificial Intelligence.";
 
 export function isProgramKey(v: unknown): v is ProgramKey {
   return v === "ai" || v === "cloud" || v === "cybersecurity";
@@ -99,7 +139,95 @@ export interface RoadmapCourse {
   duration_hours: number | null;
   thumbnail_url: string | null;
   start_date: string | null;
+  instructor?: RoadmapInstructor | null;
   modules: RoadmapModule[];
+}
+
+export interface CardInstallmentEligibility {
+  eligible4: boolean;
+  eligible2: boolean;
+  hasInstallments: boolean;
+  /** Lowest eligible instalment in NGN (rounded to nearest whole unit), or null if full-only. */
+  startingInstallmentNgn: number | null;
+  twoInstallmentNgn: number | null;
+  fourInstallmentNgn: number | null;
+  recommendedPlan: "installment_4" | "installment_2" | "full";
+  finalDeadlineIso: string | null;
+}
+
+/**
+ * Checks instalment eligibility directly against the shared `installmentSchedule`
+ * rules so cards never display unsupported instalment options.
+ */
+export function getCardInstallmentEligibility(
+  course: Pick<RoadmapCourse, "price" | "start_date" | "duration_weeks"> | undefined,
+  now = new Date(),
+): CardInstallmentEligibility {
+  const priceNgn = Number(course?.price ?? 0);
+  if (!course || !Number.isFinite(priceNgn) || priceNgn <= 0 || !course.start_date || !course.duration_weeks) {
+    return {
+      eligible4: false,
+      eligible2: false,
+      hasInstallments: false,
+      startingInstallmentNgn: null,
+      twoInstallmentNgn: null,
+      fourInstallmentNgn: null,
+      recommendedPlan: "full",
+      finalDeadlineIso: null,
+    };
+  }
+
+  const totalKobo = Math.round(priceNgn * 100);
+  let eligible4 = false;
+  let eligible2 = false;
+  let fourInstallmentNgn: number | null = null;
+  let twoInstallmentNgn: number | null = null;
+  let finalDeadlineIso: string | null = null;
+
+  try {
+    const s4 = installmentSchedule(course.start_date, course.duration_weeks, 4, totalKobo, now);
+    eligible4 = true;
+    fourInstallmentNgn = Math.round(s4.payments[0].amount_minor / 100);
+    finalDeadlineIso = s4.deadline;
+  } catch {
+    eligible4 = false;
+  }
+
+  try {
+    const s2 = installmentSchedule(course.start_date, course.duration_weeks, 2, totalKobo, now);
+    eligible2 = true;
+    twoInstallmentNgn = Math.round(s2.payments[0].amount_minor / 100);
+    if (!finalDeadlineIso) finalDeadlineIso = s2.deadline;
+  } catch {
+    eligible2 = false;
+  }
+
+  const hasInstallments = eligible4 || eligible2;
+  const startingInstallmentNgn = eligible4 ? fourInstallmentNgn : eligible2 ? twoInstallmentNgn : null;
+  const recommendedPlan = eligible4 ? "installment_4" : eligible2 ? "installment_2" : "full";
+
+  return {
+    eligible4,
+    eligible2,
+    hasInstallments,
+    startingInstallmentNgn,
+    twoInstallmentNgn,
+    fourInstallmentNgn,
+    recommendedPlan,
+    finalDeadlineIso,
+  };
+}
+
+export function formatCohortStartDate(isoDate: string | null | undefined): string | null {
+  if (!isoDate) return null;
+  const parsed = new Date(isoDate.length === 10 ? `${isoDate}T00:00:00Z` : isoDate);
+  if (!Number.isFinite(parsed.getTime())) return null;
+  return parsed.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 export interface MonthPreview {

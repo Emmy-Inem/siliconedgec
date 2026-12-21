@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { CheckoutTerms, PAYMENT_TERMS_VERSION } from "./CheckoutTerms";
 import { readFunctionError } from "@/lib/function-error";
 import { ensureAuthoritativeCoursePricing } from "@/hooks/useCourses";
+import { getStoredAffiliateCode } from "@/components/AffiliateTracker";
+import { getStoredUtmParams } from "@/hooks/useUtmTracking";
 
 export async function installmentRequest(body: Record<string, unknown>) {
   if (Array.isArray(body.course_ids) && body.course_ids.length > 0) {
@@ -50,7 +52,7 @@ export function FlexiblePaymentButton({ courseIds, currency, disabled, promoCode
         <label className="flex gap-3 items-start text-sm"><input className="mt-1" type="checkbox" checked={scheduleAccepted} onChange={e => setScheduleAccepted(e.target.checked)} /><span>I accept this payment schedule, final deadline and access and certificate conditions.</span></label>
         <Button disabled={busy || !accepted || !scheduleAccepted} onClick={async () => {
           setBusy(true); setError("");
-          try { const data = await installmentRequest({ action: "start", course_ids: courseIds, currency, count, promo_code_id: promoCodeId, terms_accepted: accepted, terms_version: PAYMENT_TERMS_VERSION, installment_terms_accepted: scheduleAccepted, approved_quote: { total_minor: quote.total_minor, currency: quote.currency, schedule: quote.schedule, deadline: quote.deadline } }); setOpen(false); navigate(`/flexible-payments?agreement_id=${data.agreement_id}`); }
+          try { const data = await installmentRequest({ action: "start", course_ids: courseIds, currency, count, promo_code_id: promoCodeId, affiliate_code: getStoredAffiliateCode(), utm: getStoredUtmParams(), terms_accepted: accepted, terms_version: PAYMENT_TERMS_VERSION, installment_terms_accepted: scheduleAccepted, approved_quote: { total_minor: quote.total_minor, currency: quote.currency, schedule: quote.schedule, deadline: quote.deadline } }); setOpen(false); navigate(`/flexible-payments?agreement_id=${data.agreement_id}`); }
           catch (e) { setError((e as Error).message); } finally { setBusy(false); }
         }}>Continue with this plan</Button>
       </>}

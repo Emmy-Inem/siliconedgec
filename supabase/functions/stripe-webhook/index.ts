@@ -1,4 +1,5 @@
 import { settleVerifiedInstallment } from "../_shared/installment-settlement.ts";
+import { fulfillVerifiedGuestCheckout } from "../_shared/guest-checkout-fulfillment.ts";
 import { stripePaymentState } from "../_shared/payment-routing.ts";
 // Stripe webhook receiver - ensures enrollment is fulfilled even if user closes window before redirect
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
@@ -45,6 +46,28 @@ Deno.serve(async (req) => {
 
         if (isPaid && verifiedSession.metadata?.installment_payment_id) {
           await settleVerifiedInstallment(supabase, verifiedSession.metadata.installment_payment_id, { gateway: "stripe", amount: Number(verifiedSession.amount_total), currency: String(verifiedSession.currency), reference: verifiedSession.client_reference_id || "", userId: verifiedSession.metadata.user_id, providerId: verifiedSession.id });
+          return new Response(JSON.stringify({ received: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+        if (verifiedSession.metadata?.guest_checkout_id) {
+          const { data: sessionRow } = await supabase
+            .from("guest_checkout_sessions")
+            .select("*")
+            .eq("id", verifiedSession.metadata.guest_checkout_id)
+            .maybeSingle();
+          if (sessionRow) {
+            if (isPaid) {
+              await fulfillVerifiedGuestCheckout(supabase, sessionRow, {
+                gateway: "stripe",
+                amountMinor: Number(verifiedSession.amount_total),
+                currency: String(verifiedSession.currency).toUpperCase(),
+                reference: verifiedSession.client_reference_id || sessionRow.reference,
+                providerId: verifiedSession.id,
+              });
+            } else if (stripePaymentState(verifiedSession) === "failed") {
+              await supabase.from("guest_checkout_sessions").update({ status: "failed", updated_at: new Date().toISOString() })
+                .eq("id", sessionRow.id).eq("status", "pending");
+            }
+          }
           return new Response(JSON.stringify({ received: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
         }
         if (isPaid) {
