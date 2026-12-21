@@ -11,7 +11,13 @@ export async function getPaystackCurrencies(secretKey?: string): Promise<Set<str
     const response = await fetch("https://api.paystack.co/country", {
       headers: { Authorization: `Bearer ${secretKey}` }, signal: AbortSignal.timeout(3000),
     });
-    const body = await response.json();
+    const body = (await response.json()) as {
+      status?: boolean;
+      data?: Array<{
+        default_currency_code?: unknown;
+        relationships?: { currency?: { data?: unknown[] } };
+      }>;
+    };
     if (!response.ok || !body.status || !Array.isArray(body.data)) return PAYSTACK_CURRENCIES;
     const values = new Set<string>();
     for (const country of body.data) {

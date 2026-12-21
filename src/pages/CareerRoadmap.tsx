@@ -22,6 +22,7 @@ import {
   RoadmapTimeline,
 } from "@/components/career-roadmap/RoadmapSections";
 import { RoadmapLeadForm } from "@/components/career-roadmap/RoadmapLeadForm";
+import { RoadmapInstructors } from "@/components/career-roadmap/RoadmapInstructors";
 import {
   GENERAL_HEADLINE,
   HERO_SUPPORTING_TEXT,
@@ -338,6 +339,9 @@ export default function CareerRoadmap() {
           </div>
         </section>
       )}
+
+      {/* Instructors */}
+      <RoadmapInstructors />
 
       {/* Testimonials */}
       {testimonials.length > 0 && (

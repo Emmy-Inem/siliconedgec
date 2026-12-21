@@ -21,6 +21,16 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/components/Header", () => ({ Header: () => <header>Header</header> }));
 vi.mock("@/components/Footer", () => ({ Footer: () => <footer>Footer</footer> }));
+vi.mock("@/hooks/usePublicInstructors", () => ({
+  usePublicInstructors: () => ({
+    data: [
+      { id: "inst-1", name: "Fauziyah Zakariyah", role: "Cloud Instructor", bio: "Azure specialist.", avatar_url: null, students_count: null, courses: [{ id: "1c6b8aa4-a2b0-4990-8241-1f317217ea1f", title: "Cloud Engineering - Microsoft Azure", is_published: true }] },
+    ],
+    isLoading: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("@/hooks/useCareerRoadmaps", () => ({
   useCareerRoadmaps: () => ({ data: mocks.courses, isLoading: false, isError: false }),
 }));
@@ -177,6 +187,7 @@ describe("CareerRoadmap landing page conversion experience", () => {
     const aiCard = screen.getByTestId("program-card-ai");
     expect(within(aiCard).getByText("AI as an Accelerator")).toBeInTheDocument();
     expect(within(aiCard).getByText("Sophie Bennett")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Meet your instructors", level: 2 })).toBeInTheDocument();
 
     // Visiting the landing page must never fire a Purchase event.
     expect(mocks.googleAdsConversion).not.toHaveBeenCalled();

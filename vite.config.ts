@@ -25,7 +25,7 @@ function localGuestCheckoutSandboxPlugin(): Plugin {
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return null;
-    const rows = await res.json();
+    const rows = (await res.json()) as Array<Record<string, unknown>>;
     const row = Array.isArray(rows) ? rows[0] : null;
     if (!row) return null;
     return {
@@ -33,7 +33,7 @@ function localGuestCheckoutSandboxPlugin(): Plugin {
       slug: String(row.slug),
       title: String(row.title),
       price: Number(row.price),
-      start_date: row.start_date ?? null,
+      start_date: typeof row.start_date === "string" ? row.start_date : null,
       duration_weeks: row.duration_weeks != null ? Number(row.duration_weeks) : null,
       duration_hours: row.duration_hours != null ? Number(row.duration_hours) : null,
     };

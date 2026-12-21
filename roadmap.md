@@ -1,6 +1,6 @@
 # Roadmap
 
-- [x] Keep the instructor section off the Career Roadmap page (owner request).
+- [x] Restored the scrolling instructor profiles section (`RoadmapInstructors`) on the Career Roadmap page and resolved strict `tsconfig.node.json` build errors.
 - [ ] Repair Career Roadmap mobile clipping, verify programme/payment/admissions controls and check related public layouts. Preserve all pricing and payment behavior.
 
 - [ ] Investigate reported AI-only course display: loaded /courses preview shows nine cards at 651px; returning from an AI-filtered link resets the list to all nine. Awaiting a screenshot of the requester’s single-course view; no catalogue changes made.

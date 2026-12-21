@@ -98,7 +98,7 @@ export class LocalSandboxCheckoutEngine {
     try {
       const res = await fetch("https://open.er-api.com/v6/latest/NGN", { signal: AbortSignal.timeout(2500) });
       if (res.ok) {
-        const json: any = await res.json();
+        const json = (await res.json()) as { rates?: Record<string, unknown> };
         const r = json?.rates?.[code];
         if (typeof r === "number" && r > 0) {
           this.fxCache.set(code, { rate: r, at: Date.now() });
