@@ -207,9 +207,9 @@ export default function CareerRoadmap() {
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/40 pt-28 pb-14 md:pt-36 md:pb-20">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,hsl(var(--primary)/0.08),transparent_60%)]" />
-        <div className="container relative mx-auto grid items-center gap-10 px-4 lg:grid-cols-12 lg:gap-12">
+        <div className="container relative mx-auto grid grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 lg:grid-cols-12 lg:gap-12">
           <motion.div
-            className="lg:col-span-7"
+            className="min-w-0 lg:col-span-7"
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
@@ -224,12 +224,12 @@ export default function CareerRoadmap() {
               {HERO_SUPPORTING_TEXT}
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-8 flex min-w-0 flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
               <Button
                 type="button"
                 size="lg"
                 onClick={() => scrollToId("choose-programme")}
-                className="h-12 gap-2 px-7 text-base font-semibold shadow-lg sm:h-14"
+                className="h-auto min-h-12 whitespace-normal gap-2 px-4 py-3 text-base font-semibold shadow-lg sm:min-h-14 sm:px-7"
               >
                 Choose Your Programme <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Button>
@@ -238,7 +238,7 @@ export default function CareerRoadmap() {
                 size="lg"
                 variant="outline"
                 onClick={() => scrollToId("payment-plans")}
-                className="h-12 px-7 text-base font-semibold sm:h-14"
+                className="h-auto min-h-12 whitespace-normal px-4 py-3 text-base font-semibold sm:min-h-14 sm:px-7"
               >
                 Explore Payment Plans
               </Button>
@@ -256,7 +256,7 @@ export default function CareerRoadmap() {
             </ul>
           </motion.div>
 
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <HeroRoadmapIllustration program={activeKey} course={activeCourse} />
           </div>
         </div>
@@ -371,8 +371,8 @@ export default function CareerRoadmap() {
 
       {/* Optional Admissions Enquiry / Registration of Interest */}
       <section ref={admissionsRef} id="admissions-enquiry" className="scroll-mt-24 py-14 pb-28 md:py-20 md:pb-28">
-        <div className="container mx-auto grid max-w-5xl gap-10 px-4 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-5">
+        <div className="container mx-auto grid grid-cols-[minmax(0,1fr)] max-w-5xl gap-10 px-4 lg:grid-cols-12 lg:gap-12">
+          <div className="min-w-0 lg:col-span-5">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Optional Admissions Support</p>
             <h2 className="mt-2 font-heading text-3xl font-bold leading-tight text-foreground md:text-4xl">
               Not ready to enrol today? Speak to our admissions team.
@@ -384,7 +384,7 @@ export default function CareerRoadmap() {
             </p>
             <div className="mt-6 space-y-4">
               {whatsappAdmissionsUrl && (
-                <Button asChild variant="outline" size="lg" className="h-12 w-full gap-2 sm:w-auto">
+                <Button asChild variant="outline" size="lg" className="h-auto min-h-12 w-full whitespace-normal gap-2 px-4 py-3 sm:w-auto">
                   <a href={whatsappAdmissionsUrl} target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                     Chat with Admissions on WhatsApp
@@ -405,7 +405,7 @@ export default function CareerRoadmap() {
                     const next = e.target.value;
                     if (isProgramKey(next)) handleSelectProgram(next);
                   }}
-                  className="mt-2 flex h-11 w-full rounded-lg border border-input bg-background px-3 text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-2 flex h-11 min-w-0 w-full max-w-full rounded-lg border border-input bg-background px-3 text-base sm:text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {PROGRAM_ORDER.map((k) => (
                     <option key={k} value={k}>
@@ -424,8 +424,8 @@ export default function CareerRoadmap() {
             </div>
           </div>
 
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-border bg-card p-6 shadow-lg sm:p-8">
+          <div className="min-w-0 lg:col-span-7">
+            <div className="rounded-3xl border border-border bg-card p-4 shadow-lg sm:p-8">
               <RoadmapLeadForm
                 program={activeProgram}
                 course={activeCourse}

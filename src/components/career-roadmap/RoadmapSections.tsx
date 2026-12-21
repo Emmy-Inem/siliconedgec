@@ -28,7 +28,7 @@ import {
   type ProgramKey,
   type RoadmapCourse,
 } from "@/lib/career-roadmap";
-import type { CheckoutPlanId } from "../../supabase/functions/_shared/guest-checkout-core";
+import type { CheckoutPlanId } from "../../../supabase/functions/_shared/guest-checkout-core";
 
 export const PROGRAM_ICON: Record<ProgramKey, LucideIcon> = {
   ai: BrainCircuit,
@@ -145,7 +145,7 @@ export function ProgramCards({
   const { format } = useLocalizedPrice();
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2 lg:grid-cols-3">
       {PROGRAM_ORDER.map((k) => {
         const p = PROGRAMS[k];
         const c = courses[k];
@@ -164,7 +164,7 @@ export function ProgramCards({
             id={`program-${k}`}
             data-testid={`program-card-${k}`}
             className={cn(
-              "group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card text-left transition-all duration-200",
+              "group relative flex min-w-0 h-full flex-col overflow-hidden rounded-2xl border bg-card text-left transition-all duration-200",
               active
                 ? "border-primary shadow-xl ring-2 ring-primary/20"
                 : "border-border hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg",
@@ -409,7 +409,7 @@ export function PaymentPlansSection({
           </div>
 
           {/* Programme switcher so visitors can inspect plans for any of the 3 courses */}
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Select programme to view payment plans">
+          <div className="flex min-w-0 flex-wrap gap-2" role="tablist" aria-label="Select programme to view payment plans">
             {PROGRAM_ORDER.map((k) => {
               const c = courses[k];
               const isSelected = activeProgram === k;
@@ -421,7 +421,7 @@ export function PaymentPlansSection({
                   aria-selected={isSelected}
                   onClick={() => onSelectProgram(k)}
                   className={cn(
-                    "rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm",
+                    "max-w-full whitespace-normal break-words rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors sm:text-sm",
                     isSelected
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-foreground hover:border-primary/40",
@@ -434,7 +434,7 @@ export function PaymentPlansSection({
           </div>
         </div>
 
-        <div className={cn("mt-8 grid gap-5", options.length === 3 ? "md:grid-cols-3" : options.length === 2 ? "md:grid-cols-2" : "max-w-md")}>
+        <div className={cn("mt-8 grid grid-cols-[minmax(0,1fr)] gap-5", options.length === 3 ? "md:grid-cols-3" : options.length === 2 ? "md:grid-cols-2" : "max-w-md")}>
           {options.map((opt) => (
             <div
               key={opt.id}
@@ -458,7 +458,7 @@ export function PaymentPlansSection({
                 type="button"
                 size="lg"
                 variant={opt.highlighted ? "default" : "outline"}
-                className="mt-6 h-12 w-full gap-2 font-semibold"
+                className="mt-6 h-auto min-h-12 w-full whitespace-normal gap-2 px-3 py-3 font-semibold"
                 disabled={!course}
                 onClick={() => onSelectPlanAndEnrol(activeProgram, opt.id)}
               >
@@ -568,14 +568,14 @@ export function RoadmapTimeline({
                 : "Enrol directly without creating an account first, or speak to our admissions team."}
             </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex min-w-0 flex-col gap-3 xl:flex-row">
             {onEnrolClick && (
-              <Button type="button" size="lg" className="h-12 gap-2 px-6 font-semibold" disabled={!course} onClick={onEnrolClick}>
+              <Button type="button" size="lg" className="h-auto min-h-12 whitespace-normal gap-2 px-4 py-3 font-semibold" disabled={!course} onClick={onEnrolClick}>
                 Enrol in This Programme <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             )}
             {onSpeakToAdmissions && (
-              <Button type="button" size="lg" variant="outline" className="h-12 px-6 font-semibold" onClick={onSpeakToAdmissions}>
+              <Button type="button" size="lg" variant="outline" className="h-auto min-h-12 whitespace-normal px-4 py-3 font-semibold" onClick={onSpeakToAdmissions}>
                 Speak to Our Admissions Team
               </Button>
             )}

@@ -140,14 +140,14 @@ export function RoadmapLeadForm({
 
       <div>
         <Label htmlFor="rm-name">Full name</Label>
-        <Input id="rm-name" className="mt-1.5 h-12" autoComplete="name" maxLength={120} required
+        <Input id="rm-name" className="mt-1.5 h-12 text-base" autoComplete="name" maxLength={120} required
           value={f.name} onChange={(e) => set("name", e.target.value)} disabled={sending} {...aria("name")} />
         {fieldErr("name")}
       </div>
 
       <div>
         <Label htmlFor="rm-email">Email address</Label>
-        <Input id="rm-email" type="email" inputMode="email" className="mt-1.5 h-12" autoComplete="email" maxLength={255} required
+        <Input id="rm-email" type="email" inputMode="email" className="mt-1.5 h-12 text-base" autoComplete="email" maxLength={255} required
           value={f.email} onChange={(e) => set("email", e.target.value)} disabled={sending} {...aria("email")} />
         {fieldErr("email")}
       </div>
@@ -160,13 +160,13 @@ export function RoadmapLeadForm({
         <div className="mt-1.5 flex gap-2">
           <label htmlFor="rm-country" className="sr-only">Country code</label>
           <select id="rm-country" autoComplete="country-name" disabled={sending}
-            className="h-12 w-[7.5rem] shrink-0 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-12 w-[7.5rem] shrink-0 rounded-md border border-input bg-background px-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             value={f.country} onChange={(e) => set("country", e.target.value)}>
             <option value="">Code</option>
             {COUNTRIES.map(([n, d]) => <option key={n} value={n}>{d} {n}</option>)}
           </select>
           <Input id="rm-phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={dial ? "7700 900123" : "Choose a code first"}
-            className="h-12 min-w-0 flex-1" maxLength={24} value={f.phone} onChange={(e) => set("phone", e.target.value)} disabled={sending} {...aria("phone")} />
+            className="h-12 min-w-0 flex-1 text-base" maxLength={24} value={f.phone} onChange={(e) => set("phone", e.target.value)} disabled={sending} {...aria("phone")} />
         </div>
         {fieldErr("phone")}
       </div>
@@ -209,7 +209,7 @@ export function RoadmapLeadForm({
         </div>
       )}
 
-      <Button type="submit" size="lg" className="h-14 w-full text-base font-semibold shadow-lg" disabled={sending || courseUnavailable}>
+      <Button type="submit" size="lg" className="h-auto min-h-14 w-full whitespace-normal px-3 py-3 text-base font-semibold shadow-lg" disabled={sending || courseUnavailable}>
         {sending ? (
           <span className="flex items-center gap-2" role="status">
             <Loader2 className="h-5 w-5 animate-spin" />

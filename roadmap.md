@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Keep the instructor section off the Career Roadmap page (owner request).
+- [ ] Repair Career Roadmap mobile clipping, verify programme/payment/admissions controls and check related public layouts. Preserve all pricing and payment behavior.
+
 - [ ] Investigate reported AI-only course display: loaded /courses preview shows nine cards at 651px; returning from an AI-filtered link resets the list to all nine. Awaiting a screenshot of the requester’s single-course view; no catalogue changes made.
 - [x] Clarify Career Roadmap next steps with course links, interest-form focus and enrolment guidance; desktop and mobile checks passed.
 

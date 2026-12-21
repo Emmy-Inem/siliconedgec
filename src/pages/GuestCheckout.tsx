@@ -333,7 +333,7 @@ export default function GuestCheckout() {
           deadline: activePlanQuote.deadline,
         },
         affiliateCode,
-        utm,
+        utm: { ...utm } as Record<string, string>,
         authenticatedUserId: user?.id ?? null,
       });
 
