@@ -1,5 +1,6 @@
 # Roadmap
 
+- [ ] Sign-in review (22 Dec): pages, validation, redirects and Google start pass in preview; 32 tests pass. Open on the owned backend the live site uses (not reachable with Lovable tools): email auto-confirm is on although manual signups should verify, Apple sign-in is off, and delivery of password-reset/confirmation emails is unverified. Blocker: owner must change these in the owned backend's sign-in and email settings. Signed-in flows not exercised (no test account).
 - [x] Restored the scrolling instructor profiles section (`RoadmapInstructors`) on the Career Roadmap page and resolved strict `tsconfig.node.json` build errors.
 - [ ] Repair Career Roadmap mobile clipping, verify programme/payment/admissions controls and check related public layouts. Preserve all pricing and payment behavior.
 
