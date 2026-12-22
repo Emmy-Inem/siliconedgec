@@ -3,12 +3,13 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import ResetPassword from './ResetPassword';
 import ForgotPassword from './ForgotPassword';
-const mocks = vi.hoisted(() => ({ update: vi.fn(), reset: vi.fn(), toast: vi.fn() }));
+const mocks = vi.hoisted(() => ({ update: vi.fn(), reset: vi.fn(), toast: vi.fn(), passwordRecovery: false, clearPasswordRecovery: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth: { updateUser: mocks.update, resetPasswordForEmail: mocks.reset, onAuthStateChange: () => ({ data: { subscription: { unsubscribe: vi.fn() } } }) } } }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ passwordRecovery: mocks.passwordRecovery, clearPasswordRecovery: mocks.clearPasswordRecovery }) }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock('@/components/Header', () => ({ Header: () => null }));
 vi.mock('@/components/Footer', () => ({ Footer: () => null }));
-beforeEach(() => { vi.clearAllMocks(); window.location.hash = ''; });
+beforeEach(() => { vi.clearAllMocks(); mocks.passwordRecovery = false; window.location.hash = ''; });
 afterEach(cleanup);
 it('does not accept an ordinary sign-in token as a password recovery link', () => {
   window.location.hash = '#access_token=not-a-recovery-token';
@@ -32,4 +33,14 @@ it('allows password reset email retry after a connection failure', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Send reset link' }));
   await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' })));
   expect(screen.getByRole('button', { name: 'Send reset link' })).toBeEnabled();
+});
+it('unlocks recovery when AuthContext captured PASSWORD_RECOVERY before lazy mount cleared the hash', async () => {
+  mocks.passwordRecovery = true;
+  mocks.update.mockResolvedValue({ error: null });
+  render(<MemoryRouter><ResetPassword /></MemoryRouter>);
+  expect(screen.getByRole('button', { name: /Update password/ })).toBeEnabled();
+  fireEvent.change(screen.getByPlaceholderText('At least 8 characters'), { target: { value: 'Testing123' } });
+  fireEvent.change(screen.getByPlaceholderText('Re-enter password'), { target: { value: 'Testing123' } });
+  fireEvent.click(screen.getByRole('button', { name: /Update password/ }));
+  await waitFor(() => expect(mocks.clearPasswordRecovery).toHaveBeenCalledTimes(1));
 });

@@ -26,12 +26,24 @@ function setup(signup = true, destination = '/cart') {
   return form;
 }
 describe('Authentication reliability', () => {
-  it('normalizes signup fields and requires confirmation when no session is returned', async () => {
+  it('normalizes signup fields and shows a persistent confirmation screen when no session is returned', async () => {
     mocks.signup.mockResolvedValue({ data: { user: { id: 'test' }, session: null }, error: null });
+    mocks.resend.mockResolvedValue({ error: null });
     fireEvent.submit(setup());
     await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ description: 'Check your email to confirm your account.' })));
     expect(mocks.signup).toHaveBeenCalledWith({ email: 'learner@example.test', password: 'Testing123', options: { data: { full_name: 'Test Learner' }, emailRedirectTo: window.location.origin } });
     expect(mocks.invoke).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: /Check your email/ })).toBeInTheDocument();
+    expect(screen.getByText(/learner@example\.test/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Resend confirmation email/i }));
+    await waitFor(() => expect(mocks.resend).toHaveBeenCalledWith({ type: 'signup', email: 'learner@example.test', options: { emailRedirectTo: window.location.origin } }));
+  });
+  it('lets learners reveal their password on sign up to prevent typos', () => {
+    setup(true);
+    const pwd = screen.getByPlaceholderText('••••••••');
+    expect(pwd).toHaveAttribute('type', 'password');
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(pwd).toHaveAttribute('type', 'text');
   });
   it('recovers the signup button after a network failure', async () => {
     mocks.signup.mockRejectedValue(new Error('Offline'));
@@ -59,10 +71,26 @@ describe('Authentication reliability', () => {
     await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' })));
     expect(screen.getByRole('button', { name: /^Sign In/ })).toBeEnabled();
   });
-  it('resends manual email confirmation without granting access', async () => {
+  it('resends manual email confirmation without granting access and shows inline guidance', async () => {
     mocks.signin.mockResolvedValue({ error: { message: 'Email not confirmed' } }); mocks.resend.mockResolvedValue({ error: null });
     fireEvent.submit(setup(false));
     await waitFor(() => expect(mocks.resend).toHaveBeenCalledWith({ type: 'signup', email: 'learner@example.test', options: { emailRedirectTo: window.location.origin } }));
+    expect(screen.getByText(/Confirm your email to sign in/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Resend confirmation email/i })).toBeInTheDocument();
+  });
+  it('shows a persistent inline alert with a password reset link on invalid credentials', async () => {
+    mocks.signin.mockResolvedValue({ error: { message: 'Invalid login credentials' } });
+    fireEvent.submit(setup(false));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/Invalid email or password/i);
+    const resetLink = screen.getByRole('link', { name: /Reset your password/i });
+    expect(resetLink).toHaveAttribute('href', '/forgot-password?email=learner%40example.test');
+  });
+  it('honors the ?next= query parameter for post-auth redirects', async () => {
+    mocks.oauth.mockResolvedValue({ error: null });
+    render(<MemoryRouter initialEntries={['/sign-in?next=%2Fcourses%2Fdemo']}><SignIn /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /google/i }));
+    await waitFor(() => expect(sessionStorage.getItem('sec_post_auth_redirect')).toBe('/courses/demo'));
   });
   it.each(['https://evil.test', '//evil.test', '/\\evil.test', '/\n/evil.test'])('rejects unsafe redirect %s', value => {
     expect(safeAuthRedirect(value)).toBe('/');

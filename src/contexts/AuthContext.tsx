@@ -10,6 +10,8 @@ interface AuthContextType {
   loading: boolean;
   isAdmin: boolean;
   adminRole: AdminRole;
+  passwordRecovery: boolean;
+  clearPasswordRecovery: () => void;
   signOut: () => Promise<void>;
 }
 
@@ -19,6 +21,8 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   isAdmin: false,
   adminRole: null,
+  passwordRecovery: false,
+  clearPasswordRecovery: () => {},
   signOut: async () => {},
 });
 
@@ -27,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [adminRole, setAdminRole] = useState<AdminRole>(null);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const recordedLoginUser = useRef<string | null>(null);
 
   const checkAdminRole = async (userId: string) => {
@@ -60,6 +65,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
+        if (event === "PASSWORD_RECOVERY") {
+          setPasswordRecovery(true);
+        } else if (event === "SIGNED_OUT") {
+          setPasswordRecovery(false);
+        }
         if (session?.user) {
           if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && recordedLoginUser.current !== session.user.id) {
             recordedLoginUser.current = session.user.id;
@@ -103,12 +113,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   };
 
+  const clearPasswordRecovery = () => setPasswordRecovery(false);
+
   // isAdmin = "any staff role" - gates entry to /admin. The route-level
   // canAccessRoute guard in AdminLayout then narrows what each role sees.
   const isAdmin = adminRole !== null;
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, isAdmin, adminRole, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, isAdmin, adminRole, passwordRecovery, clearPasswordRecovery, signOut }}>
       {children}
     </AuthContext.Provider>
   );

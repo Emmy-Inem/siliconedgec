@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
-import { Lock, Eye, EyeOff, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Lock, Eye, EyeOff, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import logoDark from "@/assets/logo-dark.png";
 
@@ -15,7 +16,9 @@ export default function ResetPassword() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [hasRecoveryToken, setHasRecoveryToken] = useState(false);
+  const { passwordRecovery, clearPasswordRecovery } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -32,28 +35,36 @@ export default function ResetPassword() {
     return () => subscription.unsubscribe();
   }, []);
 
+  const recoveryReady = hasRecoveryToken || passwordRecovery;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || !hasRecoveryToken) return;
+    setFormError(null);
+    if (loading || !recoveryReady) return;
     if (password.length < 8) {
+      setFormError("Use at least 8 characters.");
       toast({ title: "Password too short", description: "Use at least 8 characters.", variant: "destructive" });
       return;
     }
     if (password !== confirm) {
+      setFormError("Passwords do not match.");
       toast({ title: "Passwords don't match", variant: "destructive" });
       return;
     }
     setLoading(true);
     try {
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) {
-      toast({ title: "Update failed", description: error.message, variant: "destructive" });
-    } else {
-      setDone(true);
-      toast({ title: "Password updated", description: "You can now sign in with your new password." });
-      setTimeout(() => navigate("/sign-in"), 1500);
-    }
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        setFormError(error.message);
+        toast({ title: "Update failed", description: error.message, variant: "destructive" });
+      } else {
+        clearPasswordRecovery();
+        setDone(true);
+        toast({ title: "Password updated", description: "You can now sign in with your new password." });
+        setTimeout(() => navigate("/sign-in"), 1500);
+      }
     } catch {
+      setFormError("Unable to connect. Please try again.");
       toast({ title: "Update failed", description: "Unable to connect. Please try again.", variant: "destructive" });
     } finally { setLoading(false); }
   };
@@ -77,7 +88,7 @@ export default function ResetPassword() {
               <p className="text-muted-foreground text-sm mt-1">
                 {done
                   ? "All set! Redirecting you to sign in…"
-                  : hasRecoveryToken
+                  : recoveryReady
                     ? "Choose a new password for your account."
                     : "Open the reset link from your email to land here with the right token."}
               </p>
@@ -90,6 +101,12 @@ export default function ResetPassword() {
               </div>
             ) : (
               <form className="space-y-4" onSubmit={handleSubmit}>
+                {formError && (
+                  <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{formError}</span>
+                  </div>
+                )}
                 <div>
                   <label className="text-sm font-medium mb-1.5 block">New password</label>
                   <div className="relative">
@@ -128,9 +145,18 @@ export default function ResetPassword() {
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full" size="lg" disabled={loading || !hasRecoveryToken}>
+                <Button type="submit" className="w-full" size="lg" disabled={loading || !recoveryReady}>
                   {loading ? "Updating…" : "Update password"} <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
+
+                {!recoveryReady && (
+                  <p className="text-center text-xs text-muted-foreground">
+                    Link expired or missing?{" "}
+                    <Link to="/forgot-password" className="font-medium text-primary hover:underline">
+                      Request a new reset link
+                    </Link>
+                  </p>
+                )}
               </form>
             )}
           </motion.div>
