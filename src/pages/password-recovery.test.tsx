@@ -9,6 +9,7 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ passwordRecovery: m
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock('@/components/Header', () => ({ Header: () => null }));
 vi.mock('@/components/Footer', () => ({ Footer: () => null }));
+vi.mock('@/components/SEO', () => ({ SEO: () => null }));
 beforeEach(() => { vi.clearAllMocks(); mocks.passwordRecovery = false; window.location.hash = ''; });
 afterEach(cleanup);
 it('does not accept an ordinary sign-in token as a password recovery link', () => {

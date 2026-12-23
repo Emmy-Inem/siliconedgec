@@ -6,6 +6,7 @@ import { WalletCheckoutButton } from "@/components/WalletCheckoutButton";
 import { getStoredUtmParams } from "@/hooks/useUtmTracking";
 import { readFunctionError } from "@/lib/function-error";
 import { useState, useEffect } from "react";
+import { SEO } from "@/components/SEO";
 import { Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -328,6 +329,7 @@ export default function Cart() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO title="Your Cart | Silicon Edge Consulting" description="Review the courses in your cart and choose how to pay." />
       <Header />
 
       <section className="bg-hero gradient-mesh pt-28 pb-12 relative overflow-hidden">

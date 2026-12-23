@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { installmentRequest } from "@/components/FlexiblePaymentButton";
+import { SEO } from "@/components/SEO";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export default function FlexiblePayments() {
     }).catch(e => { if (active) setMessage(e.message); }).finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
   }, [user?.id, params.get("payment_id")]);
-  return <><Header /><main className="container mx-auto px-4 pt-32 pb-16 min-h-screen space-y-6"><h1 className="font-heading text-3xl font-bold">My flexible payments</h1>
+  return <><SEO title="My Flexible Payments | Silicon Edge Consulting" description="View and pay your course part payments." /><Header /><main className="container mx-auto px-4 pt-32 pb-16 min-h-screen space-y-6"><h1 className="font-heading text-3xl font-bold">My flexible payments</h1>
     <p>No automatic charges. Pay each installment here. Complete your balance before the final week starts to keep access; certificates require full payment and course completion.</p>
     {!user && <Button asChild><Link to="/sign-in?redirect=%2Fflexible-payments">Sign in to view payments</Link></Button>}
     {isLoading && <p>Loading payment plans…</p>}{error && <p role="alert">Unable to load payment plans. Please try again shortly.</p>}

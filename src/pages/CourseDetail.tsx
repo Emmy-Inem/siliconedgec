@@ -50,12 +50,17 @@ import { formatProgrammeLength, hasRoadmapArrival } from "@/lib/career-roadmap";
 
 const CLOUD_COHORT_SLUG = "cloud-engineering-microsoft-azure";
 
+// Bundled fallback lessons carry non-database ids; querying with them makes the request fail.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const savedLessonIds = (lessons: { id: string }[]) => lessons.map((l) => l.id).filter((id) => UUID_RE.test(id));
+
 export default function CourseDetail() {
   const { id } = useParams();
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const qc = useQueryClient();
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [syllabusOpen, setSyllabusOpen] = useState(false);
@@ -247,7 +252,7 @@ export default function CourseDetail() {
         .from("lesson_progress")
         .select("lesson_id, is_completed")
         .eq("user_id", user.id)
-        .in("lesson_id", orderedLessons.map((l) => l.id));
+        .in("lesson_id", savedLessonIds(orderedLessons));
       return data ?? [];
     },
     enabled: !!user && orderedLessons.length > 0,
@@ -265,7 +270,7 @@ export default function CourseDetail() {
         .from("lesson_unlocks")
         .select("lesson_id")
         .eq("user_id", user.id)
-        .in("lesson_id", orderedLessons.map((l) => l.id));
+        .in("lesson_id", savedLessonIds(orderedLessons));
       return data ?? [];
     },
     enabled: !!user && orderedLessons.length > 0,
@@ -277,7 +282,8 @@ export default function CourseDetail() {
     queryKey: ["course-detail-assignment-dots", courseId, user?.id, orderedLessons.length],
     enabled: orderedLessons.length > 0,
     queryFn: async () => {
-      const lessonIds = orderedLessons.map((l) => l.id);
+      const lessonIds = savedLessonIds(orderedLessons);
+      if (!lessonIds.length) return { pending: new Set<string>(), done: new Set<string>(), has: new Set<string>() };
       const { data: assigns } = await supabase
         .from("assignments")
         .select("id, lesson_id, is_visible")
@@ -1142,8 +1148,8 @@ export default function CourseDetail() {
                   <div className="bg-card rounded-xl border border-border p-5 space-y-4">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center flex-shrink-0 overflow-hidden">
-                        {displayInstructor.avatar_url ? (
-                          <img src={displayInstructor.avatar_url} alt={displayInstructor.name} className="w-full h-full object-cover" />
+                        {displayInstructor.avatar_url && !avatarFailed ? (
+                          <img src={displayInstructor.avatar_url} alt={displayInstructor.name} referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} className="w-full h-full object-cover" />
                         ) : (
                           <span className="font-heading font-bold text-primary text-lg">
                             {displayInstructor.name.split(" ").map((n: string) => n[0]).join("")}

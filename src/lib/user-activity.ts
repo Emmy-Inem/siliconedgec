@@ -8,6 +8,9 @@ export async function logUserActivity(params: {
   metadata?: Record<string, unknown>;
 }) {
   try {
+    // Signed-out visitors cannot write activity rows, so skip the doomed request.
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return;
     await (supabase.from("user_activity_log") as any).insert({
       user_id: params.user_id ?? null,
       action: params.action,

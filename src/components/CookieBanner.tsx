@@ -75,12 +75,6 @@ export function CookieBanner() {
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Your choice. <Link to="/privacy" className="text-primary hover:underline">Privacy policy</Link>
                 </p>
-                <div className="flex flex-wrap gap-2 mt-3">
-                  <Button disabled={saving} size="sm" onClick={() => accept("all")}>Accept all</Button>
-                  <Button disabled={saving} size="sm" variant="outline" onClick={() => accept("analytics")}>Analytics only</Button>
-                  <Button disabled={saving} size="sm" variant="outline" onClick={() => accept("essential")}>Essential only</Button>
-                </div>
-                {error && <p role="alert" className="text-xs text-destructive mt-2">{error}</p>}
               </div>
               <Button variant="ghost" size="icon" disabled={saving}
                 onClick={() => accept("essential")}
@@ -90,6 +84,12 @@ export function CookieBanner() {
                 <X className="h-4 w-4" />
               </Button>
             </div>
+            <div className="grid grid-cols-3 gap-2 mt-3 sm:flex sm:flex-wrap sm:pl-9">
+              <Button disabled={saving} size="sm" className="px-2 text-xs sm:px-3 sm:text-sm" onClick={() => accept("all")}>Accept all</Button>
+              <Button disabled={saving} size="sm" variant="outline" className="px-2 text-xs sm:px-3 sm:text-sm" onClick={() => accept("analytics")}>Analytics only</Button>
+              <Button disabled={saving} size="sm" variant="outline" className="px-2 text-xs sm:px-3 sm:text-sm" onClick={() => accept("essential")}>Essential only</Button>
+            </div>
+            {error && <p role="alert" className="text-xs text-destructive mt-2 sm:pl-9">{error}</p>}
           </div>
         </motion.div>
       )}

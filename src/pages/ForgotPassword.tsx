@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { SEO } from "@/components/SEO";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO title="Forgot Password | Silicon Edge Consulting" description="Request a link to reset your Silicon Edge password." />
       <Header />
       <section className="pt-28 pb-20">
         <div className="container mx-auto px-4 max-w-md">

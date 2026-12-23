@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { SEO } from "@/components/SEO";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,7 @@ export default function ResetPassword() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO title="Reset Password | Silicon Edge Consulting" description="Choose a new password for your Silicon Edge account." />
       <Header />
       <section className="pt-28 pb-20">
         <div className="container mx-auto px-4 max-w-md">
