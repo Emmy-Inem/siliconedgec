@@ -15,6 +15,7 @@ interface SEOProps {
   locale?: string;
 }
 
+const DEFAULT_IMAGE = "https://siliconedgec.com/og-image.png";
 const DEFAULT_DESCRIPTION = "Master AI, Cloud, DevOps and more with live, instructor-led training programs. Job-ready skills from industry veterans.";
 export function SEO({ title, description = DEFAULT_DESCRIPTION, image, type = "website", canonical, jsonLd, noIndex, locale = "en_NG" }: SEOProps) {
   const location = useLocation();
@@ -43,7 +44,7 @@ export function SEO({ title, description = DEFAULT_DESCRIPTION, image, type = "w
 
   const finalTitle = override?.title || title;
   const finalDescription = override?.description || description;
-  const finalImage = override?.og_image_url || image;
+  const finalImage = override?.og_image_url || image || DEFAULT_IMAGE;
   const fullTitle = finalTitle.includes("Silicon Edge") ? finalTitle : `${finalTitle} | Silicon Edge Consulting`;
   const rawCanonical = override?.canonical_url || canonical;
   const url = canonicalPageUrl(location.pathname, rawCanonical);

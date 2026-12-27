@@ -20,6 +20,19 @@ describe("page-aware coach", () => {
     ];
     expect(rankCoachDocuments(docs, "what projects are in this course", "/courses/beginner")[0].title).toBe("Cloud beginner");
   });
+  it("ranks a course named in the question above long articles sharing common words", () => {
+    const docs = [
+      { title: "How to start a tech career", url: "https://siliconedgec.com/blog/start", text: "who teaches the course and when does it start and what does the course cover" },
+      { title: "Cybersecurity", url: "https://siliconedgec.com/courses/cybersecurity", text: "instructor: Tayo; start date: 2027-01-10" },
+    ];
+    expect(rankCoachDocuments(docs, "Who teaches the Cybersecurity course and when does it start?", "/")[0].title).toBe("Cybersecurity");
+  });
+  it("describes payment choices as up to four part payments", async () => {
+    const admin = { from: () => { const q: any = { select: () => q, eq: () => q, order: () => q, range: async () => ({ data: [] }) }; return q; } };
+    const payments = (await loadPublicCoachDocuments(admin)).find(doc => doc.url.endsWith("/flexible-payments"));
+    expect(payments?.text).toContain("4 is the maximum");
+    expect(payments?.text).not.toMatch(/weekly/i);
+  });
   it("reads only approved public sources, paginates and preserves other sources on an outage", async () => {
     const calls: any[] = [];
     const admin = { from: vi.fn((table: string) => {

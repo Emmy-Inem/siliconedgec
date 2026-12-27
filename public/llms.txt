@@ -12,6 +12,8 @@
 - [For Businesses](/for-businesses): Team training and B2B enablement.
 - [Certificates](/certificates): How verified certificates work and how to verify one.
 - [Jobs](/jobs): Open roles for graduates and partners.
+- [Career Roadmap](/career-roadmap): Week-by-week roadmaps for the Cloud Engineering, AI and Cybersecurity programmes, with instructors and next steps.
+- [Flexible Payments](/flexible-payments): Pay a course fee in up to four part payments before the programme ends, with no automatic charges.
 - [Learning Paths](/paths): Role-based sequences for Cloud, DevOps and Full-Stack careers.
 - [Blog](/blog): Career guides on cloud, DevOps, AI and certifications.
 - [Cloud Computing Courses in the UK: A Practical Guide](/blog/cloud-computing-courses-uk-practical-training-guide): How UK learners can choose cloud training, AWS vs Azure, projects and questions to ask.

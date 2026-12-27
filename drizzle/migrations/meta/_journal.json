@@ -134,6 +134,13 @@
       "when": 1796623311400,
       "tag": "0018_align_audience_quality_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798374020527,
+      "tag": "0019_guest_coach_questions",
+      "breakpoints": true
     }
   ]
 }

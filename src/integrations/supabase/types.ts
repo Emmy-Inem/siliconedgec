@@ -2650,6 +2650,25 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_coach_questions: {
+        Row: {
+          created_at: string
+          request_id: string
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          request_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          request_id?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       influencer_referrals: {
         Row: {
           commission_earned: number
@@ -5199,6 +5218,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      reserve_guest_coach_question: {
+        Args: { p_request_id: string; p_visitor_id: string }
+        Returns: boolean
       }
       resolve_affiliate_code: {
         Args: { p_code: string }
