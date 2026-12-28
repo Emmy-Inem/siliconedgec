@@ -68,7 +68,8 @@ export function useSupportAssistant() {
           requestSignup("coach");
           return false;
         }
-        toast({ title: "Assistant error", description: err.error ?? "Please try again", variant: "destructive" });
+        // Keep the visitor moving: say so in the thread and point to the team instead of only flashing an error.
+        setMessages([...next, { role: "assistant", content: "I can't answer right now. Please use the WhatsApp button to reach our team, or try again shortly." }]);
         setLoading(false);
         return;
       }
