@@ -68,3 +68,4 @@
 - [ ] Enquiry alert emails: sender domain notify.siliconedgec.com never finished verification, so the provider rejects all app emails (blocker: DNS records at the domain provider).
 - [x] Register button: easier to tap/more responsive; phone field without "international", country + dial-code dropdown; verify saves
 - [ ] AI Coach for signed-out visitors on the live site: the owner-run backend (jhrytvbpxftwpasqdybk) lacks the guest question table/function (drizzle 0019) and the updated ai-support function; cannot be applied from here (blocker: owner must run the SQL and redeploy ai-support there). Until then the Coach shows a WhatsApp fallback message.
+- [ ] AI Coach on the live site: visitor question limit is now in place, but the AI provider on the owner backend is still inactive (relay returns "Service not configured", Gemini switch off), so visitor questions fall back to WhatsApp.
