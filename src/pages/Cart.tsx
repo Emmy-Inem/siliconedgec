@@ -27,6 +27,7 @@ import { downloadReceiptPdf } from "@/lib/receipt-pdf";
 import { tikTokEvent, metaEvent, googleAdsConversion, setGoogleAdsUserData } from "@/lib/analytics";
 import { usePublicAccessMode } from "@/hooks/usePublicAccessMode";
 import { trackJourney } from "@/lib/journey-tracking";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 export default function Cart() {
   const { items, count, total, removeFromCart, clearCart, loading, refresh } = useCart();
@@ -399,7 +400,7 @@ export default function Cart() {
                   >
                     <div className="w-28 h-20 rounded-lg overflow-hidden bg-muted flex-shrink-0">
                       {item.course?.thumbnail_url ? (
-                        <img src={item.course.thumbnail_url} alt={item.course.title} className="w-full h-full object-cover" />
+                        <img src={resolveMediaUrl(item.course.thumbnail_url) ?? item.course.thumbnail_url} alt={item.course.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs">No image</div>
                       )}

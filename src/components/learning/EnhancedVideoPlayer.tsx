@@ -129,6 +129,7 @@ export const EnhancedVideoPlayer = forwardRef<EnhancedVideoPlayerHandle, Props>(
             src={src}
             controls
             playsInline
+            preload="metadata"
             onTimeUpdate={onTimeUpdate}
             onLoadedMetadata={onLoadedMetadata}
             onEnded={onEnded}

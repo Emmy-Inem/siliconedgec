@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { siteUrl } from "@/lib/site-url";
+import { resolveMediaUrl } from "@/lib/media-url";
 import { Loader2, ArrowRight } from "lucide-react";
 
 interface Post {
@@ -19,25 +20,26 @@ interface Post {
 }
 
 export default function Blog() {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategory = searchParams.get("category");
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
+  const { data: posts = [], isLoading: loading } = useQuery<Post[]>({
+    queryKey: ["public-blog-posts"],
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    queryFn: async () => {
       const { data } = await (supabase
         .from("blog_posts" as any)
         .select("id,title,slug,excerpt,featured_image_url,author_name,category,published_at")
         .eq("status", "published")
-        .order("published_at", { ascending: false }));
-      if (!active) return;
-      setPosts((data as unknown as Post[]) ?? []);
-      setLoading(false);
-    })();
-    return () => { active = false; };
-  }, []);
+        .order("published_at", { ascending: false })
+        .limit(50));
+      return ((data as unknown as Post[]) ?? []).map((p) => ({
+        ...p,
+        featured_image_url: resolveMediaUrl(p.featured_image_url),
+      }));
+    },
+  });
 
   const categories = Array.from(new Set(posts.map((p) => p.category).filter(Boolean))) as string[];
   const filteredPosts = activeCategory

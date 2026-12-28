@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BookOpen, Award, Clock, Download, TrendingUp, GraduationCap, Bookmark, Trash2, Briefcase, ExternalLink, Calendar, Video } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatNaira } from "@/lib/format-currency";
+import { resolveMediaUrl } from "@/lib/media-url";
 import { LiveClassCalendar } from "@/components/LiveClassCalendar";
 import { buildIcsFile, downloadIcs, googleCalendarUrl } from "@/lib/ics";
 import { GoogleCalendarConnect } from "@/components/GoogleCalendarConnect";
@@ -334,7 +335,7 @@ export default function Dashboard() {
                               <motion.div key={enroll.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.05 }}>
                                 <Card className="overflow-hidden border-primary/30 hover:shadow-lg transition-shadow">
                                   {enroll.course?.thumbnail_url && (
-                                    <img src={enroll.course.thumbnail_url} alt={enroll.course.title} className="w-full h-40 object-cover" />
+                                    <img src={resolveMediaUrl(enroll.course.thumbnail_url) ?? enroll.course.thumbnail_url} alt={enroll.course.title} loading="lazy" decoding="async" className="w-full h-40 object-cover" />
                                   )}
                                   <CardHeader className="pb-2">
                                     <Badge className="bg-primary/10 text-primary border-0 text-xs w-fit mb-1">
@@ -380,7 +381,7 @@ export default function Dashboard() {
                             <motion.div key={enroll.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.05 }}>
                               <Card className="overflow-hidden hover:shadow-lg transition-shadow">
                                 {enroll.course?.thumbnail_url && (
-                                  <img src={enroll.course.thumbnail_url} alt={enroll.course.title} className="w-full h-40 object-cover" />
+                                  <img src={resolveMediaUrl(enroll.course.thumbnail_url) ?? enroll.course.thumbnail_url} alt={enroll.course.title} loading="lazy" decoding="async" className="w-full h-40 object-cover" />
                                 )}
                                 <CardHeader className="pb-2">
                                   <div className="flex items-center gap-2 mb-1">
@@ -483,7 +484,7 @@ export default function Dashboard() {
                       <motion.div key={bm.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.05 }}>
                         <Card className="overflow-hidden hover:shadow-lg transition-shadow">
                           {bm.course?.thumbnail_url && (
-                            <img src={bm.course.thumbnail_url} alt={bm.course.title} className="w-full h-40 object-cover" />
+                            <img src={resolveMediaUrl(bm.course.thumbnail_url) ?? bm.course.thumbnail_url} alt={bm.course.title} loading="lazy" decoding="async" className="w-full h-40 object-cover" />
                           )}
                           <CardHeader className="pb-2">
                             <Badge variant="secondary" className="text-xs w-fit">{bm.course?.category}</Badge>

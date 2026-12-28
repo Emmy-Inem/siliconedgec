@@ -9,6 +9,7 @@ import { SEO } from "@/components/SEO";
 import { siteUrl } from "@/lib/site-url";
 import { CourseCard } from "@/components/CourseCard";
 import { usePublicInstructors } from "@/hooks/usePublicInstructors";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 export default function InstructorDetail() {
   const { id } = useParams();
@@ -18,16 +19,21 @@ export default function InstructorDetail() {
 
   const { data: courses = [] } = useQuery({
     queryKey: ["instructor-courses", id],
+    staleTime: 15 * 60 * 1000,
     queryFn: async () => {
       if (!id) return [];
       const { data, error } = await supabase
         .from("courses")
-        .select("*")
+        .select("id, slug, title, description, category, price, discount_price, difficulty, duration_hours, start_date, duration_weeks, thumbnail_url, rating, students_enrolled, learning_outcomes, whats_included, is_published")
         .eq("instructor_id", id)
         .eq("is_published", true)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(30);
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []).map((c) => ({
+        ...c,
+        thumbnail_url: resolveMediaUrl(c.thumbnail_url),
+      }));
     },
     enabled: !!id,
   });

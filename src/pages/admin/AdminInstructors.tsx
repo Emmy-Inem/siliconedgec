@@ -5,6 +5,8 @@ import { AdminCrudTable, Column } from "@/components/admin/AdminCrudTable";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { IMMUTABLE_CACHE_CONTROL, prepareImageForUpload, uniqueStoragePath } from "@/lib/image-upload";
+import { resolveMediaUrl } from "@/lib/media-url";
 import { Star, Upload, Loader2, X, User } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -18,7 +20,7 @@ const columns: Column<Instructor>[] = [
       <span className="flex items-center gap-2">
         <span className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
           {i.avatar_url ? (
-            <img src={i.avatar_url} alt={i.name} className="w-full h-full object-cover" />
+            <img src={resolveMediaUrl(i.avatar_url) ?? i.avatar_url} alt={i.name} loading="lazy" className="w-full h-full object-cover" />
           ) : (
             <User className="h-4 w-4 text-primary" />
           )}
@@ -51,9 +53,13 @@ export default function AdminInstructors() {
     if (!file) return;
     setUploading(true);
     try {
-      const ext = file.name.split(".").pop();
-      const fileName = `instructors/${crypto.randomUUID()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from("course-thumbnails").upload(fileName, file, { upsert: true });
+      const prepared = await prepareImageForUpload(file, "portrait");
+      const fileName = uniqueStoragePath("instructors", prepared.ext);
+      const { error: upErr } = await supabase.storage.from("course-thumbnails").upload(fileName, prepared.file, {
+        cacheControl: IMMUTABLE_CACHE_CONTROL,
+        upsert: false,
+        contentType: prepared.contentType,
+      });
       if (upErr) throw upErr;
       const { data } = supabase.storage.from("course-thumbnails").getPublicUrl(fileName);
       setForm((prev) => ({ ...prev, avatar_url: data.publicUrl }));
@@ -110,7 +116,7 @@ export default function AdminInstructors() {
               <div className="flex items-center gap-4">
                 <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0 border border-border">
                   {form.avatar_url ? (
-                    <img src={form.avatar_url} alt="Instructor avatar preview" className="w-full h-full object-cover" />
+                    <img src={resolveMediaUrl(form.avatar_url) ?? form.avatar_url} alt="Instructor avatar preview" loading="lazy" className="w-full h-full object-cover" />
                   ) : (
                     <User className="h-8 w-8 text-primary/60" />
                   )}

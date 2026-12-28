@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { Button } from "@/components/ui/button";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 const BOOTCAMP_4_WEEKS_ID = "1c6b8aa4-a2b0-4990-8241-1f317217ea1f";
 
@@ -48,16 +49,21 @@ export function CoursesHeroBanner() {
       }
       return null;
     },
-    staleTime: 60 * 1000,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
   });
+
+  // Localhost gating check (evaluated before querying courses)
+  const isVisible = shouldShowStagedFeature(config?.showOnLocalhostOnly ?? true);
 
   const targetCourseId = (config?.courseIds && config.courseIds.length > 0)
     ? config.courseIds[0]
     : BOOTCAMP_4_WEEKS_ID;
 
-  // Fetch course details
+  // Fetch course details only when banner is visible
   const { data: course } = useQuery<PromotedCourse | null>({
     queryKey: ["course-hero-banner-item", targetCourseId],
+    enabled: isVisible && Boolean(targetCourseId),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
@@ -66,13 +72,14 @@ export function CoursesHeroBanner() {
         .maybeSingle();
 
       if (error || !data) return null;
-      return data as PromotedCourse;
+      return {
+        ...(data as PromotedCourse),
+        thumbnail_url: resolveMediaUrl((data as PromotedCourse).thumbnail_url),
+      };
     },
-    staleTime: 60 * 1000,
+    staleTime: 15 * 60 * 1000,
   });
 
-  // Localhost gating check
-  const isVisible = shouldShowStagedFeature(config?.showOnLocalhostOnly ?? true);
   if (!isVisible) return null;
   if (!course) return null;
 
@@ -152,6 +159,8 @@ export function CoursesHeroBanner() {
                 <img 
                   src={course.thumbnail_url} 
                   alt={course.title} 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               ) : (

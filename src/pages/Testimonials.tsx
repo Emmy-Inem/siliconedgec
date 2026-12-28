@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -6,6 +7,7 @@ import { SEO } from "@/components/SEO";
 import { Loader2, Star, Quote, Play } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { normalizeTestimonials, syncAuthoritativeTestimonials } from "@/lib/testimonials";
+import { resolveMediaUrl } from "@/lib/media-url";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface Testimonial {
@@ -35,8 +37,6 @@ function isFileVideo(url: string) {
 
 export default function Testimonials() {
   const { isAdmin } = useAuth();
-  const [items, setItems] = useState<Testimonial[]>([]);
-  const [loading, setLoading] = useState(true);
   const [active, setActive] = useState<Testimonial | null>(null);
 
   useEffect(() => {
@@ -45,18 +45,22 @@ export default function Testimonials() {
     }
   }, [isAdmin]);
 
-  useEffect(() => {
-    (async () => {
+  const { data: items = [], isLoading: loading } = useQuery<Testimonial[]>({
+    queryKey: ["public-testimonials"],
+    staleTime: 30 * 60 * 1000,
+    queryFn: async () => {
       const { data } = await supabase
         .from("testimonials")
         .select("id,name,role,quote,rating,avatar_url,media_type,video_url,thumbnail_url")
         .or("is_published.is.null,is_published.eq.true")
-        .order("order_index", { ascending: true, nullsFirst: false });
-      const normalized = normalizeTestimonials((data as Testimonial[]) ?? [], true);
-      setItems(normalized);
-      setLoading(false);
-    })();
-  }, []);
+        .order("order_index", { ascending: true, nullsFirst: false })
+        .limit(50);
+      return normalizeTestimonials((data as Testimonial[]) ?? [], true).map((t) => ({
+        ...t,
+        thumbnail_url: resolveMediaUrl(t.thumbnail_url),
+      }));
+    },
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -127,7 +131,7 @@ export default function Testimonials() {
         <DialogContent className="max-w-3xl p-0 overflow-hidden">
           {active?.video_url && (
             isFileVideo(active.video_url) ? (
-              <video src={active.video_url} controls autoPlay className="w-full aspect-video bg-black" />
+              <video src={active.video_url} controls autoPlay preload="metadata" className="w-full aspect-video bg-black" />
             ) : (
               <iframe
                 src={embedUrl(active.video_url)}

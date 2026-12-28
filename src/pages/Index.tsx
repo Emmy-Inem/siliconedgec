@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getWhatsAppCommunityUrl } from "@/lib/whatsapp";
 import { AUTHORITATIVE_STUDENT_TESTIMONIALS, normalizeTestimonials, syncAuthoritativeTestimonials } from "@/lib/testimonials";
+import { resolveMediaUrl } from "@/lib/media-url";
 import instructor1 from "@/assets/stock/instructor-1.jpg";
 import instructor2 from "@/assets/stock/instructor-2.jpg";
 import instructor3 from "@/assets/stock/instructor-3.jpg";
@@ -150,8 +151,10 @@ function AvatarStackTile({ avatars }: { avatars: string[] }) {
       {avatars.slice(0, 5).map((a, i) => (
         <motion.img
           key={i}
-          src={a}
+          src={resolveMediaUrl(a) ?? a}
           alt="Student avatar"
+          loading="lazy"
+          decoding="async"
           initial={{ x: -10, opacity: 0 }}
           whileInView={{ x: 0, opacity: 1 }}
           viewport={{ once: true }}
@@ -185,6 +188,8 @@ export default function Index() {
 
   const { data: dbInstructors } = useQuery({
     queryKey: ["home-instructors"],
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
     queryFn: async () => {
       const { data } = await supabase
         .from("instructors")
@@ -196,6 +201,8 @@ export default function Index() {
   });
   const { data: dbTestimonials } = useQuery({
     queryKey: ["home-testimonials"],
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
     queryFn: async () => {
       const { data } = await supabase
         .from("testimonials")
@@ -207,6 +214,8 @@ export default function Index() {
   });
   const { data: stats } = useQuery({
     queryKey: ["home-stats"],
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
     queryFn: async () => {
       const [students, courses, instructors] = await Promise.all([
         supabase.rpc("get_profiles_count"),
@@ -243,15 +252,15 @@ export default function Index() {
     rating: i.rating != null ? Number(i.rating) : null,
     students: i.students_count ?? 0,
     courses: i.courses_count ?? 0,
-    image: i.avatar_url || fallbackInstructorImages[idx % fallbackInstructorImages.length],
+    image: resolveMediaUrl(i.avatar_url) || fallbackInstructorImages[idx % fallbackInstructorImages.length],
   }));
 
 
   /* admin can override the 4 hero collage images by URL */
   const heroOverrides = [home?.hero_image_1, home?.hero_image_2, home?.hero_image_3, home?.hero_image_4];
   const instructors = baseInstructors.map((inst, idx) => {
-    const override = heroOverrides[idx];
-    return override && override.trim().length > 0 ? { ...inst, image: override } : inst;
+    const override = resolveMediaUrl(heroOverrides[idx]);
+    return override ? { ...inst, image: override } : inst;
   });
 
   const stockAvatars = [testimonial1, testimonial2, testimonial3, testimonial4, testimonial5, testimonial6];
@@ -428,7 +437,8 @@ export default function Index() {
                     alt="Instructor avatar"
                     width={28}
                     height={28}
-                    loading="eager"
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       const img = e.currentTarget as HTMLImageElement;
                       const fb = fallbackInstructorImages[i % fallbackInstructorImages.length];
@@ -878,9 +888,10 @@ export default function Index() {
             >
               <div className="absolute inset-0 rounded-3xl overflow-hidden glow-purple">
                 <img
-                  src={(home?.mentor_image && home.mentor_image.trim().length > 0) ? home.mentor_image : (instructors[0]?.image ?? instructor1)}
+                  src={resolveMediaUrl(home?.mentor_image) || (instructors[0]?.image ?? instructor1)}
                   alt="Silicon Edge Consulting instructor mentoring a live cloud engineering cohort"
                   loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

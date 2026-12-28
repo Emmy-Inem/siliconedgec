@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { mediaAssetUrl, resolveMediaUrl } from "@/lib/media-url";
 import testimonial1 from "@/assets/stock/testimonial-1.jpg";
 import testimonial2 from "@/assets/stock/testimonial-2.jpg";
 import testimonial3 from "@/assets/stock/testimonial-3.jpg";
@@ -26,8 +27,7 @@ export const AUTHORITATIVE_STUDENT_TESTIMONIALS: PersonalizedTestimonialSeed[] =
     role: "Full-Stack Developer & Bootcamp Mentor, London",
     quote:
       "I had 47 unfinished Udemy tabs open for two years and still panicked whenever someone said 'deploy to production.' Two weeks into the live labs here, I broke a staging VPC, fixed it with the mentor watching, and finally stopped feeling like three kids in a trench coat pretending to be an engineer.",
-    avatar_url:
-      supabase.storage.from("site-media").getPublicUrl("testimonials/1777905754697-xqhuhr.jpg").data.publicUrl,
+    avatar_url: mediaAssetUrl("/media/testimonials/linda-shenoy.webp"),
     rating: 5,
     order_index: 1,
   },
@@ -37,8 +37,7 @@ export const AUTHORITATIVE_STUDENT_TESTIMONIALS: PersonalizedTestimonialSeed[] =
     role: "Cloud & Platform Architect, Lagos",
     quote:
       "Humble pie tastes terrible, by the way. I joined thinking I already knew cloud architecture, until our instructor reviewed my IAM policies on day three and gently asked if I wanted to donate my entire database to the internet. Best career wake-up call I’ve ever paid for.",
-    avatar_url:
-      supabase.storage.from("site-media").getPublicUrl("testimonials/1777905739307-o4rcip.jpg").data.publicUrl,
+    avatar_url: mediaAssetUrl("/media/testimonials/jean-adebayo.webp"),
     rating: 5,
     order_index: 2,
   },
@@ -48,8 +47,7 @@ export const AUTHORITATIVE_STUDENT_TESTIMONIALS: PersonalizedTestimonialSeed[] =
     role: "Backend & DevOps Engineer, Manchester",
     quote:
       "Before Silicon Edge, my deployment strategy was basically 'push on Friday and pray.' Learning Docker and CI/CD pipelines live with someone who actually answers your weirdest debugging questions in real time saved both my sleep schedule and my blood pressure.",
-    avatar_url:
-      supabase.storage.from("site-media").getPublicUrl("testimonials/1777905701455-khhk1c.jpg").data.publicUrl,
+    avatar_url: mediaAssetUrl("/media/testimonials/jekan-maurya.webp"),
     rating: 5,
     order_index: 3,
   },
@@ -59,8 +57,7 @@ export const AUTHORITATIVE_STUDENT_TESTIMONIALS: PersonalizedTestimonialSeed[] =
     role: "AI Workflow & Operations Lead, Birmingham",
     quote:
       "My boss thinks I suddenly became a productivity machine. Truth is, after the Generative AI cohort I automated the Monday reporting workflow that used to eat my entire Sunday evening. I haven’t told him yet because I’m too busy enjoying having my weekends back.",
-    avatar_url:
-      supabase.storage.from("site-media").getPublicUrl("testimonials/1777905772196-a738pp.jpg").data.publicUrl,
+    avatar_url: mediaAssetUrl("/media/testimonials/rubik-nanda.webp"),
     rating: 5,
     order_index: 4,
   },
@@ -70,8 +67,7 @@ export const AUTHORITATIVE_STUDENT_TESTIMONIALS: PersonalizedTestimonialSeed[] =
     role: "Cloud & Network Security Analyst, Leeds",
     quote:
       "Six months ago I thought 'subnetting' was a fishing technique. My mum still tells the family I 'fix Wi-Fi for big companies,' which I’ve stopped correcting, because the Azure and network defense projects from this cohort actually landed me my first proper tech offer.",
-    avatar_url:
-      supabase.storage.from("site-media").getPublicUrl("testimonials/1777905884635-zoihwo.jpg").data.publicUrl,
+    avatar_url: mediaAssetUrl("/media/testimonials/moses-kanjejo.webp"),
     rating: 5,
     order_index: 5,
   },
@@ -182,10 +178,9 @@ export function normalizeTestimonials<
     seenQuotes.add(finalQuote.trim().toLowerCase());
 
     const finalRole = (isBoilerplateRole(row.role) ? seed.role : (row.role ?? seed.role)).replace(/\s*-\s*/g, " - ");
+    const resolvedRowAvatar = resolveMediaUrl(row.avatar_url);
     const finalAvatar =
-      row.avatar_url && row.avatar_url.trim().length > 0
-        ? row.avatar_url
-        : seed.avatar_url || (STOCK_AVATARS[idx % STOCK_AVATARS.length] as string);
+      resolvedRowAvatar || seed.avatar_url || (STOCK_AVATARS[idx % STOCK_AVATARS.length] as string);
 
     return {
       ...row,

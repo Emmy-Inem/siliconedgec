@@ -14,6 +14,7 @@ import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { motion } from "framer-motion";
 import { Upload, Loader2, FileText } from "lucide-react";
 import { CareerCoachCard } from "@/components/ai/CareerCoachCard";
+import { IMMUTABLE_CACHE_CONTROL } from "@/lib/image-upload";
 
 export default function JobDetail() {
   const { id } = useParams<{ id: string }>();
@@ -42,7 +43,8 @@ export default function JobDetail() {
     const path = `${user.id}/${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("job-resumes").upload(path, file, {
       upsert: false,
-      cacheControl: "3600",
+      cacheControl: IMMUTABLE_CACHE_CONTROL,
+      contentType: file.type || "application/pdf",
     });
     if (error) {
       setUploading(false);

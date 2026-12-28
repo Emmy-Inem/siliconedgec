@@ -9,6 +9,7 @@ import {
   Check, SmilePlus, Megaphone, Download,
 } from "lucide-react";
 import { toast } from "sonner";
+import { IMMUTABLE_CACHE_CONTROL, prepareImageForUpload, validateFileUpload } from "@/lib/image-upload";
 
 const db = supabase as any;
 
@@ -188,10 +189,24 @@ export default function CohortDiscussion({
       let attachment_name: string | null = null;
       let attachment_type: string | null = null;
       if (file) {
-        const path = `${cohortId}/chat/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const { error: upErr } = await supabase.storage.from("cohort-materials").upload(path, file);
+        let uploadFile = file;
+        let uploadType = file.type || "application/octet-stream";
+        if (file.type.startsWith("image/")) {
+          const prepared = await prepareImageForUpload(file, "thumbnail");
+          uploadFile = prepared.file;
+          uploadType = prepared.contentType;
+        } else {
+          const sizeErr = validateFileUpload(file, { maxBytes: 10 * 1024 * 1024, label: "Attachment" });
+          if (sizeErr) { toast.error(sizeErr); return; }
+        }
+        const path = `${cohortId}/chat/${Date.now()}-${uploadFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const { error: upErr } = await supabase.storage.from("cohort-materials").upload(path, uploadFile, {
+          cacheControl: IMMUTABLE_CACHE_CONTROL,
+          upsert: false,
+          contentType: uploadType,
+        });
         if (upErr) { toast.error(upErr.message); return; }
-        attachment_url = path; attachment_name = file.name; attachment_type = file.type;
+        attachment_url = path; attachment_name = uploadFile.name; attachment_type = uploadType;
       }
       const { error } = await db.from("cohort_posts").insert({
         cohort_id: cohortId,

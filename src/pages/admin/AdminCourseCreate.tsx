@@ -13,6 +13,8 @@ import { logAdminActivity } from "@/lib/admin-logger";
 import { CurriculumBuilder } from "@/components/admin/CurriculumBuilder";
 import { courses as staticCourses } from "@/data/courses";
 import { resolveCourseDurationWeeks, resolveCourseStartDate } from "@/hooks/useCourses";
+import { IMMUTABLE_CACHE_CONTROL, prepareImageForUpload, uniqueStoragePath } from "@/lib/image-upload";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -250,14 +252,27 @@ export default function AdminCourseCreate() {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
-    const ext = file.name.split(".").pop();
-    const fileName = `${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from("course-thumbnails").upload(fileName, file, { upsert: true });
-    if (error) { toast({ title: "Upload failed", description: error.message, variant: "destructive" }); setUploading(false); return; }
-    const { data: urlData } = supabase.storage.from("course-thumbnails").getPublicUrl(fileName);
-    setForm(prev => ({ ...prev, thumbnail_url: urlData.publicUrl }));
-    setUploading(false);
-    toast({ title: "Thumbnail uploaded!" });
+    try {
+      const prepared = await prepareImageForUpload(file, "thumbnail");
+      const fileName = uniqueStoragePath("courses", prepared.ext);
+      const { error } = await supabase.storage.from("course-thumbnails").upload(fileName, prepared.file, {
+        cacheControl: IMMUTABLE_CACHE_CONTROL,
+        upsert: false,
+        contentType: prepared.contentType,
+      });
+      if (error) { toast({ title: "Upload failed", description: error.message, variant: "destructive" }); return; }
+      const { data: urlData } = supabase.storage.from("course-thumbnails").getPublicUrl(fileName);
+      setForm(prev => ({ ...prev, thumbnail_url: urlData.publicUrl }));
+      toast({ title: "Thumbnail uploaded!" });
+    } catch (err) {
+      toast({
+        title: "Upload failed",
+        description: err instanceof Error ? err.message : "Could not process image.",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
+    }
   };
 
   const buildPayload = (statusOverride?: string) => ({
@@ -683,7 +698,7 @@ export default function AdminCourseCreate() {
                 <div className="flex items-center gap-4">
                   {form.thumbnail_url ? (
                     <div className="relative w-32 h-20 rounded-lg overflow-hidden border border-border">
-                      <img src={form.thumbnail_url} alt="Course thumbnail preview" className="w-full h-full object-cover" />
+                      <img src={resolveMediaUrl(form.thumbnail_url) ?? form.thumbnail_url} alt="Course thumbnail preview" loading="lazy" className="w-full h-full object-cover" />
                       <button type="button" onClick={() => setForm(prev => ({ ...prev, thumbnail_url: null }))}
                         className="absolute top-1 right-1 bg-background/80 rounded-full w-5 h-5 flex items-center justify-center text-xs hover:text-destructive">×</button>
                     </div>

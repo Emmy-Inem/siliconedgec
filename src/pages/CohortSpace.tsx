@@ -19,6 +19,7 @@ import { Helmet } from "react-helmet-async";
 import CohortDiscussion from "@/components/cohort/CohortDiscussion";
 import CohortLeaderboard from "@/components/cohort/CohortLeaderboard";
 import UpcomingSessionBanner from "@/components/cohort/UpcomingSessionBanner";
+import { IMMUTABLE_CACHE_CONTROL, validateFileUpload } from "@/lib/image-upload";
 
 const db = supabase as any;
 
@@ -518,8 +519,14 @@ function Materials({ cohortId, userId, isStaff }: { cohortId: string; userId: st
       let mime_type: string | null = null;
       if (kind === "file") {
         if (!file) { toast.error("Choose a file"); setBusy(false); return; }
+        const sizeErr = validateFileUpload(file, { maxBytes: 15 * 1024 * 1024, label: "Material" });
+        if (sizeErr) { toast.error(sizeErr); setBusy(false); return; }
         const path = `${cohortId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const { error: upErr } = await supabase.storage.from("cohort-materials").upload(path, file, { upsert: false });
+        const { error: upErr } = await supabase.storage.from("cohort-materials").upload(path, file, {
+          cacheControl: IMMUTABLE_CACHE_CONTROL,
+          upsert: false,
+          contentType: file.type || "application/octet-stream",
+        });
         if (upErr) { toast.error(upErr.message); setBusy(false); return; }
         file_path = path; file_size = file.size; mime_type = file.type;
       }

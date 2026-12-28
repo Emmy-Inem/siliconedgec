@@ -987,7 +987,7 @@ export default function CourseDetail() {
                 {/* Thumbnail */}
                 {course.thumbnail_url && (
                   <div className="rounded-xl overflow-hidden border border-border shadow-md">
-                    <img src={course.thumbnail_url} alt={course.title} className="w-full aspect-video object-cover" />
+                    <img src={course.thumbnail_url} alt={course.title} decoding="async" className="w-full aspect-video object-cover" />
                   </div>
                 )}
 
@@ -1149,7 +1149,7 @@ export default function CourseDetail() {
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center flex-shrink-0 overflow-hidden">
                         {displayInstructor.avatar_url && !avatarFailed ? (
-                          <img src={displayInstructor.avatar_url} alt={displayInstructor.name} referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} className="w-full h-full object-cover" />
+                          <img src={displayInstructor.avatar_url} alt={displayInstructor.name} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} className="w-full h-full object-cover" />
                         ) : (
                           <span className="font-heading font-bold text-primary text-lg">
                             {displayInstructor.name.split(" ").map((n: string) => n[0]).join("")}

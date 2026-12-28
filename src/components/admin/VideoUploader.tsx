@@ -11,10 +11,10 @@ interface Props {
   folder?: string;
 }
 
-const MAX_BYTES = 200 * 1024 * 1024;
+const MAX_BYTES = 25 * 1024 * 1024;
 
-/** Grabs a frame from the selected video and returns it as a JPEG blob. */
-async function captureThumbnail(file: File): Promise<Blob | null> {
+/** Grabs a resized WebP/JPEG frame from the selected video as a poster blob. */
+async function captureThumbnail(file: File): Promise<{ blob: Blob; ext: string; contentType: string } | null> {
   return new Promise((resolve) => {
     const video = document.createElement("video");
     video.preload = "metadata";
@@ -28,11 +28,32 @@ async function captureThumbnail(file: File): Promise<Blob | null> {
     };
     video.onseeked = () => {
       try {
+        const srcW = video.videoWidth || 1280;
+        const srcH = video.videoHeight || 720;
+        const scale = Math.min(1, 960 / Math.max(srcW, srcH, 1));
         const canvas = document.createElement("canvas");
-        canvas.width = video.videoWidth || 1280;
-        canvas.height = video.videoHeight || 720;
+        canvas.width = Math.max(1, Math.round(srcW * scale));
+        canvas.height = Math.max(1, Math.round(srcH * scale));
         canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob((b) => { cleanup(); resolve(b); }, "image/jpeg", 0.82);
+        canvas.toBlob(
+          (b) => {
+            if (b && b.type === "image/webp") {
+              cleanup();
+              resolve({ blob: b, ext: "webp", contentType: "image/webp" });
+              return;
+            }
+            canvas.toBlob(
+              (jpg) => {
+                cleanup();
+                resolve(jpg ? { blob: jpg, ext: "jpg", contentType: "image/jpeg" } : null);
+              },
+              "image/jpeg",
+              0.8,
+            );
+          },
+          "image/webp",
+          0.8,
+        );
       } catch {
         cleanup();
         resolve(null);
@@ -55,7 +76,11 @@ export function VideoUploader({ value, thumbnail, onChange, folder = "testimonia
       return;
     }
     if (file.size > MAX_BYTES) {
-      toast({ title: "File too large", description: "Videos must be under 200MB.", variant: "destructive" });
+      toast({
+        title: "File too large",
+        description: "Direct uploads are capped at 25MB to protect bandwidth. Host larger videos on YouTube, Vimeo, or Cloudflare R2 and paste the link.",
+        variant: "destructive",
+      });
       return;
     }
     setUploading(true);
@@ -73,12 +98,16 @@ export function VideoUploader({ value, thumbnail, onChange, folder = "testimonia
 
       setProgress("Generating thumbnail…");
       let thumbUrl: string | undefined;
-      const thumbBlob = await captureThumbnail(file);
-      if (thumbBlob) {
-        const thumbPath = `${folder}/${stamp}-poster.jpg`;
+      const thumbResult = await captureThumbnail(file);
+      if (thumbResult) {
+        const thumbPath = `${folder}/${stamp}-poster.${thumbResult.ext}`;
         const { error: tErr } = await supabase.storage
           .from("site-media")
-          .upload(thumbPath, thumbBlob, { cacheControl: "31536000", upsert: false, contentType: "image/jpeg" });
+          .upload(thumbPath, thumbResult.blob, {
+            cacheControl: "31536000",
+            upsert: false,
+            contentType: thumbResult.contentType,
+          });
         if (!tErr) thumbUrl = supabase.storage.from("site-media").getPublicUrl(thumbPath).data.publicUrl;
       }
 
@@ -114,7 +143,7 @@ export function VideoUploader({ value, thumbnail, onChange, folder = "testimonia
           {uploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Upload className="h-4 w-4 mr-2" />}
           {uploading ? progress || "Uploading…" : value ? "Replace video" : "Upload video"}
         </Button>
-        <span className="text-xs text-muted-foreground">MP4, MOV or WebM · up to 200MB</span>
+        <span className="text-xs text-muted-foreground">MP4, MOV or WebM · up to 25MB (use YouTube/Vimeo/R2 for larger videos)</span>
       </div>
       <input
         ref={inputRef}

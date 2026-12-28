@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { courses as staticCourses, type Course as StaticCourse } from "@/data/courses";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 export interface DbLesson {
   id: string;
@@ -197,11 +198,22 @@ function sortWebinarsFirst(list: DbCourse[]): DbCourse[] {
   });
 }
 
-// Lightweight fetch for listing pages - no modules/lessons
+const COURSE_LIST_COLUMNS =
+  "id, slug, title, description, category, price, discount_price, difficulty, duration_hours, start_date, duration_weeks, flexible_scheduling, thumbnail_url, rating, students_enrolled, learning_outcomes, whats_included, is_published, created_at, instructor:instructors(id, name, bio, avatar_url)";
+
+const COURSE_DETAIL_COLUMNS =
+  "id, slug, title, description, category, price, discount_price, early_bird_price, currency, difficulty, duration_hours, start_date, duration_weeks, flexible_scheduling, thumbnail_url, intro_video_url, rating, students_enrolled, learning_outcomes, whats_included, is_published, created_at, instructor_id, product_type, course_type, max_enrollment, enrollment_start, enrollment_end, discount_start, discount_end, purchase_note, instructor:instructors(id, name, bio, avatar_url)";
+
+function normalizeInstructor<T extends { avatar_url?: string | null } | null>(inst: T): T {
+  if (!inst) return inst;
+  return { ...inst, avatar_url: resolveMediaUrl(inst.avatar_url) };
+}
+
+// Lightweight fetch for listing pages - explicit columns, no modules/lessons
 async function fetchCourses(): Promise<DbCourse[]> {
   const { data: courses, error } = await supabase
     .from("courses")
-    .select("*, instructor:instructors(id, name, bio, avatar_url)")
+    .select(COURSE_LIST_COLUMNS)
     .eq("is_published", true)
     .order("created_at", { ascending: false });
 
@@ -213,11 +225,13 @@ async function fetchCourses(): Promise<DbCourse[]> {
   const mapped = (courses ?? []).map((c: any) => {
     if (c.slug) existingKeys.add(c.slug.toLowerCase());
     if (c.id) existingKeys.add(c.id.toLowerCase());
+    const rawInstructor = Array.isArray(c.instructor) ? c.instructor[0] ?? null : c.instructor;
     return {
       ...c,
+      thumbnail_url: resolveMediaUrl(c.thumbnail_url),
       start_date: resolveCourseStartDate(c),
       duration_weeks: resolveCourseDurationWeeks(c),
-      instructor: Array.isArray(c.instructor) ? c.instructor[0] ?? null : c.instructor,
+      instructor: normalizeInstructor(rawInstructor),
       modules: [],
     };
   });
@@ -241,7 +255,7 @@ async function fetchCourseByIdOrSlug(idOrSlug: string): Promise<DbCourse | null>
   const column = isUuid ? "id" : "slug";
   const { data: course, error } = await supabase
     .from("courses")
-    .select("*, instructor:instructors(id, name, bio, avatar_url)")
+    .select(COURSE_DETAIL_COLUMNS)
     .eq(column, idOrSlug)
     .maybeSingle();
 
@@ -268,7 +282,7 @@ async function fetchCourseByIdOrSlug(idOrSlug: string): Promise<DbCourse | null>
 
   const { data: dbModules } = await supabase
     .from("modules")
-    .select("*, lessons:lessons(id, title, duration, order_index)")
+    .select("id, title, order_index, lessons:lessons(id, title, duration, order_index)")
     .eq("course_id", (course as any).id)
     .order("order_index");
 
@@ -319,8 +333,13 @@ async function fetchCourseByIdOrSlug(idOrSlug: string): Promise<DbCourse | null>
       ? course.description
       : staticMatch?.longDescription || staticMatch?.description || "";
 
+  const resolvedInstructor = Array.isArray(course.instructor)
+    ? course.instructor[0] ?? null
+    : course.instructor ?? null;
+
   return {
     ...course,
+    thumbnail_url: resolveMediaUrl(course.thumbnail_url),
     start_date: resolveCourseStartDate(course as any),
     duration_weeks: resolveCourseDurationWeeks(course as any),
     description,
@@ -330,9 +349,7 @@ async function fetchCourseByIdOrSlug(idOrSlug: string): Promise<DbCourse | null>
     prerequisites: (course as any).prerequisites ?? staticMatch?.prerequisites ?? null,
     requirements: (course as any).requirements ?? staticMatch?.requirements ?? [],
     // Only the saved assignment can identify a person; content fallbacks must not invent one.
-    instructor: Array.isArray(course.instructor)
-      ? course.instructor[0] ?? null
-      : course.instructor ?? null,
+    instructor: normalizeInstructor(resolvedInstructor),
     modules: resolvedModules,
   };
 }
@@ -341,7 +358,7 @@ export function useCourses() {
   return useQuery({
     queryKey: ["courses"],
     queryFn: fetchCourses,
-    staleTime: 1000 * 60 * 5, // 5 min cache
+    staleTime: 1000 * 60 * 15, // 15 min in-memory cache (prices stay unpersisted)
   });
 }
 
@@ -350,6 +367,6 @@ export function useCourse(id: string | undefined) {
     queryKey: ["course", id],
     queryFn: () => id ? fetchCourseByIdOrSlug(id) : Promise.resolve(null),
     enabled: !!id,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 15,
   });
 }

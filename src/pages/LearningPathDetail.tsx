@@ -9,6 +9,7 @@ import { CheckCircle2, Circle, ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { CURATED_LEARNING_PATHS } from "@/data/learningPaths";
 import { Button } from "@/components/ui/button";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 export default function LearningPathDetail() {
   const { id } = useParams<{ id: string }>();
@@ -20,8 +21,14 @@ export default function LearningPathDetail() {
 
   const { data: path, isLoading: pathLoading } = useQuery({
     queryKey: ["learning-path", id],
+    staleTime: 15 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase.from("learning_paths").select("*, learning_path_courses(course_id, order_index)").eq("id", id).eq("is_published", true).maybeSingle();
+      const { data } = await supabase
+        .from("learning_paths")
+        .select("id, title, description, is_published, order_index, learning_path_courses(course_id, order_index)")
+        .eq("id", id)
+        .eq("is_published", true)
+        .maybeSingle();
       return data;
     },
     enabled: !!id,
@@ -30,10 +37,14 @@ export default function LearningPathDetail() {
   const courseIds = (path?.learning_path_courses ?? []).sort((a: any, b: any) => a.order_index - b.order_index).map((c: any) => c.course_id);
   const { data: dbCourses } = useQuery({
     queryKey: ["learning-path-courses", courseIds],
+    staleTime: 15 * 60 * 1000,
     queryFn: async () => {
       if (!courseIds.length) return [];
       const { data } = await supabase.from("courses").select("id, title, slug, thumbnail_url, duration_hours, difficulty").in("id", courseIds);
-      return courseIds.map((cid: string) => (data ?? []).find((c: any) => c.id === cid)).filter(Boolean);
+      return courseIds
+        .map((cid: string) => (data ?? []).find((c: any) => c.id === cid))
+        .filter(Boolean)
+        .map((c: any) => ({ ...c, thumbnail_url: resolveMediaUrl(c.thumbnail_url) }));
     },
     enabled: courseIds.length > 0,
   });
@@ -120,7 +131,7 @@ export default function LearningPathDetail() {
           {effectiveCourses.map((c: any, i: number) => (
             <li key={c.id} className="flex items-center gap-4 rounded-2xl border border-border/60 bg-card p-4">
               <div className="text-2xl font-heading font-bold text-muted-foreground w-8">{i + 1}</div>
-              {c.thumbnail_url && <img src={c.thumbnail_url} alt={c.title} className="h-16 w-24 rounded-lg object-cover" />}
+              {c.thumbnail_url && <img src={c.thumbnail_url} alt={c.title} loading="lazy" decoding="async" className="h-16 w-24 rounded-lg object-cover" />}
               <div className="flex-1 min-w-0">
                 <Link to={`/courses/${c.slug ?? c.id}`} className="font-semibold hover:text-primary">{c.title}</Link>
                 <p className="text-xs text-muted-foreground capitalize">{c.difficulty} · {c.duration ?? (c.duration_hours ? `${c.duration_hours}h` : "")}</p>

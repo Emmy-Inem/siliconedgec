@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { IMMUTABLE_CACHE_CONTROL, validateFileUpload } from "@/lib/image-upload";
 import { Upload, Trash2, FileText, Loader2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -39,8 +40,15 @@ export function LessonResourcesManager({ open, onOpenChange, lessonId, lessonTit
     setUploading(true);
     try {
       for (const file of Array.from(files)) {
-        const path = `${courseId}/${lessonId}/${Date.now()}-${file.name}`;
-        const { error: upErr } = await supabase.storage.from("course-resources").upload(path, file);
+        const sizeErr = validateFileUpload(file, { maxBytes: 15 * 1024 * 1024, label: file.name });
+        if (sizeErr) throw new Error(sizeErr);
+        const safeName = file.name.replace(/[^\w.-]+/g, "_");
+        const path = `${courseId}/${lessonId}/${Date.now()}-${safeName}`;
+        const { error: upErr } = await supabase.storage.from("course-resources").upload(path, file, {
+          cacheControl: IMMUTABLE_CACHE_CONTROL,
+          upsert: false,
+          contentType: file.type || "application/octet-stream",
+        });
         if (upErr) throw upErr;
         const { data: { publicUrl } } = supabase.storage.from("course-resources").getPublicUrl(path);
         const { error: insErr } = await supabase.from("lesson_resources").insert({

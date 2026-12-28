@@ -90,8 +90,15 @@ export function PromotedCoursesBanner() {
       }
       return DEFAULT_PROMOTED_BANNER_CONFIG;
     },
-    staleTime: 60 * 1000,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
+
+  // Localhost only gate as requested by user
+  const isVisibleInCurrentEnv = shouldShowStagedFeature(config.showOnLocalhostOnly);
+  const shouldFetchCourses =
+    !isDismissed && config.enabled && Boolean(config.stripeEnabled) && isVisibleInCurrentEnv;
 
   // Fetch courses that match the selected courseIds (fallback to the Azure bootcamp if empty)
   const courseIds = (config.courseIds && config.courseIds.length > 0)
@@ -100,7 +107,7 @@ export function PromotedCoursesBanner() {
 
   const { data: courses = [] } = useQuery<PromotedCourseItem[]>({
     queryKey: ["promoted-courses-list", courseIds],
-    enabled: courseIds.length > 0,
+    enabled: shouldFetchCourses && courseIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
@@ -111,7 +118,8 @@ export function PromotedCoursesBanner() {
       if (error) throw error;
       return (data as PromotedCourseItem[]) ?? [];
     },
-    staleTime: 60 * 1000,
+    staleTime: 15 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
   });
 
   // Automatically cycle through courses if more than one is selected
@@ -139,12 +147,7 @@ export function PromotedCoursesBanner() {
     } catch {}
   };
 
-  // Localhost only gate as requested by user
-  const isVisibleInCurrentEnv = shouldShowStagedFeature(config.showOnLocalhostOnly);
-
-  if (isDismissed) return null;
-  if (!config.enabled || !config.stripeEnabled) return null;
-  if (!isVisibleInCurrentEnv) return null;
+  if (!shouldFetchCourses) return null;
   if (courses.length === 0) return null;
 
   const currentCourse = courses[currentIndex] || courses[0];

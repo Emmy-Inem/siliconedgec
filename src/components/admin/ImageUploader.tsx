@@ -4,6 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Upload, Loader2, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  IMMUTABLE_CACHE_CONTROL,
+  prepareImageForUpload,
+  uniqueStoragePath,
+  type ImageUploadPreset,
+} from "@/lib/image-upload";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 interface Props {
   value: string;
@@ -27,26 +34,32 @@ export function ImageUploader({ value, onChange, folder = "general", rounded = f
 
   const handleFile = async (file: File) => {
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast({ title: "File too large", description: "Max 5MB.", variant: "destructive" });
-      return;
-    }
     setUploading(true);
-    const ext = file.name.split(".").pop() || "jpg";
-    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const { error } = await supabase.storage.from("site-media").upload(path, file, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: file.type,
-    });
-    setUploading(false);
-    if (error) {
-      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
-      return;
+    try {
+      const preset: ImageUploadPreset = rounded ? "avatar" : folder === "pages" ? "banner" : "thumbnail";
+      const prepared = await prepareImageForUpload(file, preset);
+      const path = uniqueStoragePath(folder, prepared.ext);
+      const { error } = await supabase.storage.from("site-media").upload(path, prepared.file, {
+        cacheControl: IMMUTABLE_CACHE_CONTROL,
+        upsert: false,
+        contentType: prepared.contentType,
+      });
+      if (error) {
+        toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+        return;
+      }
+      const { data } = supabase.storage.from("site-media").getPublicUrl(path);
+      onChange(data.publicUrl);
+      toast({ title: "Image uploaded" });
+    } catch (err) {
+      toast({
+        title: "Upload failed",
+        description: err instanceof Error ? err.message : "Could not process image.",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
     }
-    const { data } = supabase.storage.from("site-media").getPublicUrl(path);
-    onChange(data.publicUrl);
-    toast({ title: "Image uploaded" });
   };
 
   return (
@@ -55,8 +68,10 @@ export function ImageUploader({ value, onChange, folder = "general", rounded = f
         {value ? (
           <div className="relative shrink-0">
             <img
-              src={value}
+              src={resolveMediaUrl(value) ?? value}
               alt="preview"
+              loading="lazy"
+              decoding="async"
               className={
                 rounded
                   ? "h-16 w-16 rounded-full object-cover border border-border"

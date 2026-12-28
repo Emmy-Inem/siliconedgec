@@ -23,11 +23,20 @@ export interface Job {
   created_at: string;
 }
 
+const JOB_COLUMNS =
+  "id, title, company, location, job_type, salary_min, salary_max, currency, description, requirements, benefits, application_url, contact_email, is_remote, is_published, expires_at, applications_count, views_count, created_at";
+
 export function useJobs(filters?: { type?: string; remote?: boolean; search?: string }) {
   return useQuery({
     queryKey: ["jobs", filters],
+    staleTime: 15 * 60 * 1000,
     queryFn: async () => {
-      let q = supabase.from("jobs").select("*").eq("is_published", true).order("created_at", { ascending: false });
+      let q = supabase
+        .from("jobs")
+        .select(JOB_COLUMNS)
+        .eq("is_published", true)
+        .order("created_at", { ascending: false })
+        .limit(100);
       if (filters?.type && filters.type !== "all") q = q.eq("job_type", filters.type);
       if (filters?.remote) q = q.eq("is_remote", true);
       const { data, error } = await q;
@@ -45,9 +54,10 @@ export function useJobs(filters?: { type?: string; remote?: boolean; search?: st
 export function useJob(id?: string) {
   return useQuery({
     queryKey: ["job", id],
+    staleTime: 15 * 60 * 1000,
     queryFn: async () => {
       if (!id) return null;
-      const { data, error } = await supabase.from("jobs").select("*").eq("id", id).maybeSingle();
+      const { data, error } = await supabase.from("jobs").select(JOB_COLUMNS).eq("id", id).maybeSingle();
       if (error) throw error;
       return data as Job | null;
     },

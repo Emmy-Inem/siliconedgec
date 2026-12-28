@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Upload, Copy, Trash2, Image as ImageIcon, FileText } from "lucide-react";
 import { logAdminActivity } from "@/lib/admin-logger";
 import { useAuth } from "@/contexts/AuthContext";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 interface MediaItem {
   id: string;
@@ -87,7 +88,7 @@ export default function AdminMedia() {
             <div key={m.id} className="group relative bg-card border border-border rounded-xl overflow-hidden">
               <div className="aspect-square bg-muted flex items-center justify-center">
                 {isImage(m.file_type) ? (
-                  <img src={m.file_url} alt={m.alt_text ?? m.file_name} className="w-full h-full object-cover" />
+                  <img src={resolveMediaUrl(m.file_url) ?? m.file_url} alt={m.alt_text ?? m.file_name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 ) : (
                   <FileText className="h-10 w-10 text-muted-foreground/50" />
                 )}

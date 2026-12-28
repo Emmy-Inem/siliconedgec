@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, FileCheck2, Upload, CalendarClock, CheckCircle2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { IMMUTABLE_CACHE_CONTROL } from "@/lib/image-upload";
 
 interface Assignment { id: string; title: string; instructions: string; max_points: number; due_at: string | null }
 interface Submission { id: string; content: string; file_url: string | null; submitted_at: string; grade: number | null; feedback: string | null }
@@ -80,7 +81,11 @@ export function AssignmentPanel({ lessonId, onSubmitted }: { lessonId: string; o
     const path = `${user.id}/${a.id}-${Date.now()}-${safeName}`;
     const { error } = await supabase.storage
       .from("assignment-submissions")
-      .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+      .upload(path, file, {
+        cacheControl: IMMUTABLE_CACHE_CONTROL,
+        contentType: file.type || "application/octet-stream",
+        upsert: false,
+      });
     if (error) return toast({ title: "Upload failed", description: error.message, variant: "destructive" });
     const file_url = path;
     const existing = subs[a.id];

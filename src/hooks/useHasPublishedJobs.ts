@@ -12,6 +12,8 @@ export function useHasPublishedJobs() {
       if (error) return false;
       return (count ?? 0) > 0;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 }

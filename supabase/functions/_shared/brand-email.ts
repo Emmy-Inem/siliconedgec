@@ -6,8 +6,7 @@ export const BRAND = {
   name: "Silicon Edge Consulting",
   tagline: "Job-Ready Tech Training - AI · Cloud · DevOps",
   site: "https://siliconedgec.com",
-  logo:
-    "https://sdddxnjlgjjaoayyraxn.supabase.co/storage/v1/object/public/site-media/email%2Flogo-light.png",
+  logo: "https://siliconedgec.com/media/email-logo-light.png",
   purple: "#a855f7",
   purpleDark: "#7e22ce",
   navy: "#0f172a",

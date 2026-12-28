@@ -87,6 +87,8 @@ export default function CareerRoadmap() {
   // Same query and cache as the homepage: only genuine testimonials from the database are shown.
   const { data: dbTestimonials } = useQuery({
     queryKey: ["home-testimonials"],
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
     queryFn: async () => {
       const { data } = await supabase
         .from("testimonials")

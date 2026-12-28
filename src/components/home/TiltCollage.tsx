@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
+import { resolveMediaUrl } from "@/lib/media-url";
 
 export function TiltCollage({ instructors }: { instructors: { name: string; role: string; image: string }[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,7 +42,7 @@ export function TiltCollage({ instructors }: { instructors: { name: string; role
               className="absolute rounded-2xl overflow-hidden border border-border/40 shadow-2xl glass-card"
               style={{ top: p.top, left: p.left, width: p.w, zIndex: p.z, transform: `translateZ(${p.z}px)` }}
             >
-              <img src={inst.image} alt={inst.name} className="w-full aspect-[4/5] object-cover" />
+              <img src={resolveMediaUrl(inst.image) ?? inst.image} alt={inst.name} loading="lazy" decoding="async" className="w-full aspect-[4/5] object-cover" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3">
                 <p className="text-white text-xs font-semibold leading-tight">{inst.name}</p>
                 <p className="text-white/70 text-[10px]">{inst.role}</p>

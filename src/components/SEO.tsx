@@ -3,6 +3,19 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { canonicalPageUrl, isPrivateSearchPage } from "@/lib/search-policy";
+import { resolveMediaUrl } from "@/lib/media-url";
+
+interface PageSeoOverride {
+  title?: string | null;
+  description?: string | null;
+  keywords?: string | null;
+  canonical_url?: string | null;
+  og_image_url?: string | null;
+  no_index?: boolean | null;
+}
+
+const PAGE_SEO_TTL_MS = 30 * 60 * 1000;
+const pageSeoCache = new Map<string, { data: PageSeoOverride | null; at: number }>();
 
 interface SEOProps {
   title: string;
@@ -19,16 +32,23 @@ const DEFAULT_IMAGE = "https://siliconedgec.com/og-image.png";
 const DEFAULT_DESCRIPTION = "Master AI, Cloud, DevOps and more with live, instructor-led training programs. Job-ready skills from industry veterans.";
 export function SEO({ title, description = DEFAULT_DESCRIPTION, image, type = "website", canonical, jsonLd, noIndex, locale = "en_NG" }: SEOProps) {
   const location = useLocation();
-  const [override, setOverride] = useState<{
-    title?: string | null;
-    description?: string | null;
-    keywords?: string | null;
-    canonical_url?: string | null;
-    og_image_url?: string | null;
-    no_index?: boolean | null;
-  } | null>(null);
+  const isPrivateRoute = isPrivateSearchPage(location.pathname);
+  const [override, setOverride] = useState<PageSeoOverride | null>(() => {
+    if (isPrivateRoute) return null;
+    const cached = pageSeoCache.get(location.pathname);
+    return cached && Date.now() - cached.at < PAGE_SEO_TTL_MS ? cached.data : null;
+  });
 
   useEffect(() => {
+    if (isPrivateRoute) {
+      setOverride(null);
+      return;
+    }
+    const cached = pageSeoCache.get(location.pathname);
+    if (cached && Date.now() - cached.at < PAGE_SEO_TTL_MS) {
+      setOverride(cached.data);
+      return;
+    }
     let active = true;
     setOverride(null);
     (async () => {
@@ -37,18 +57,20 @@ export function SEO({ title, description = DEFAULT_DESCRIPTION, image, type = "w
         .select("title, description, keywords, canonical_url, og_image_url, no_index")
         .eq("path", location.pathname)
         .maybeSingle();
-      if (active) setOverride(data ?? null);
+      const next = (data ?? null) as PageSeoOverride | null;
+      pageSeoCache.set(location.pathname, { data: next, at: Date.now() });
+      if (active) setOverride(next);
     })();
     return () => { active = false; };
-  }, [location.pathname]);
+  }, [location.pathname, isPrivateRoute]);
 
   const finalTitle = override?.title || title;
   const finalDescription = override?.description || description;
-  const finalImage = override?.og_image_url || image || DEFAULT_IMAGE;
+  const finalImage = resolveMediaUrl(override?.og_image_url) || resolveMediaUrl(image) || DEFAULT_IMAGE;
   const fullTitle = finalTitle.includes("Silicon Edge") ? finalTitle : `${finalTitle} | Silicon Edge Consulting`;
   const rawCanonical = override?.canonical_url || canonical;
   const url = canonicalPageUrl(location.pathname, rawCanonical);
-  const hiddenFromSearch = isPrivateSearchPage(location.pathname) || override?.no_index || noIndex;
+  const hiddenFromSearch = isPrivateRoute || override?.no_index || noIndex;
 
   return (
     <Helmet>

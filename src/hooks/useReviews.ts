@@ -25,9 +25,10 @@ export function useReviews(courseId: string | undefined) {
       // fetched separately (RLS on `reviews` now scopes reads to own rows).
       const { data, error } = await supabase
         .from("reviews_public" as any)
-        .select("*")
+        .select("id, user_id, course_id, rating, comment, created_at")
         .eq("course_id", courseId!)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(100);
       if (error) throw error;
 
       // Fetch profiles for reviewers
@@ -54,7 +55,7 @@ export function useReviews(courseId: string | undefined) {
     queryFn: async () => {
       const { data } = await supabase
         .from("reviews")
-        .select("*")
+        .select("id, user_id, course_id, rating, comment, created_at")
         .eq("course_id", courseId!)
         .eq("user_id", user!.id)
         .maybeSingle();

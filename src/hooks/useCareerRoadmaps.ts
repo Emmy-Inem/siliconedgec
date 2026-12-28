@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveMediaUrl } from "@/lib/media-url";
 import {
   PROGRAM_ORDER,
   PROGRAMS,
@@ -25,7 +26,7 @@ function toInstructor(raw: any): RoadmapInstructor | null {
     id: String(raw.id),
     name: String(raw.name),
     role: raw.role ? String(raw.role) : null,
-    avatar_url: raw.avatar_url ? String(raw.avatar_url) : null,
+    avatar_url: resolveMediaUrl(raw.avatar_url ? String(raw.avatar_url) : null),
   };
 }
 
@@ -42,7 +43,7 @@ function toCourse(c: any, instructorOverride?: RoadmapInstructor | null): Roadma
     discount_price: num(c.discount_price),
     duration_weeks: num(c.duration_weeks),
     duration_hours: num(c.duration_hours),
-    thumbnail_url: c.thumbnail_url ?? null,
+    thumbnail_url: resolveMediaUrl(c.thumbnail_url ?? null),
     start_date: c.start_date ?? null,
     instructor: toInstructor(rawInst) ?? instructorOverride ?? null,
     modules: (Array.isArray(c.modules) ? c.modules : []).map(toModule),

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -7,6 +7,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { siteUrl } from "@/lib/site-url";
+import { resolveMediaUrl } from "@/lib/media-url";
 import { Loader2, ArrowLeft, Calendar, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -29,49 +30,62 @@ interface Post {
   tags?: string[] | null;
 }
 
+const BLOG_POST_COLUMNS =
+  "id,title,slug,excerpt,content,featured_image_url,author_name,category,published_at,updated_at,meta_title,meta_description,seo_keywords,related_post_ids,reading_time_minutes,tags";
+
 export default function BlogPost() {
   const { slug } = useParams();
-  const [post, setPost] = useState<Post | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [related, setRelated] = useState<Post[]>([]);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      setLoading(true);
-      setNotFound(false);
-      setPost(null);
-      setRelated([]);
+  const { data: post = null, isLoading: loading } = useQuery<Post | null>({
+    queryKey: ["public-blog-post", slug],
+    enabled: Boolean(slug),
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    queryFn: async () => {
       const { data } = await (supabase
         .from("blog_posts" as any)
-        .select("*")
+        .select(BLOG_POST_COLUMNS)
         .eq("slug", slug)
         .eq("status", "published")
         .maybeSingle());
-      if (!active) return;
-      if (!data) setNotFound(true);
-      else setPost(data as unknown as Post);
-      setLoading(false);
-    })();
-    return () => { active = false; };
-  }, [slug]);
+      if (!data) return null;
+      const row = data as unknown as Post;
+      return { ...row, featured_image_url: resolveMediaUrl(row.featured_image_url) };
+    },
+  });
 
-  useEffect(() => {
-    if (!post) return;
-    let active = true;
-    (async () => {
-      let q = supabase.from("blog_posts" as any).select("id,title,slug,excerpt,featured_image_url,category,published_at").eq("status", "published").neq("id", post.id).limit(3);
+  const notFound = !loading && !post;
+
+  const { data: related = [] } = useQuery<Post[]>({
+    queryKey: ["public-blog-related", post?.id, post?.category, post?.related_post_ids],
+    enabled: Boolean(post?.id),
+    staleTime: 30 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    queryFn: async () => {
+      if (!post) return [];
+      let q = supabase
+        .from("blog_posts" as any)
+        .select("id,title,slug,excerpt,featured_image_url,category,published_at")
+        .eq("status", "published")
+        .neq("id", post.id)
+        .limit(3);
       if (post.related_post_ids?.length) {
-        q = supabase.from("blog_posts" as any).select("id,title,slug,excerpt,featured_image_url,category,published_at").eq("status", "published").in("id", post.related_post_ids).limit(3);
+        q = supabase
+          .from("blog_posts" as any)
+          .select("id,title,slug,excerpt,featured_image_url,category,published_at")
+          .eq("status", "published")
+          .in("id", post.related_post_ids)
+          .limit(3);
       } else if (post.category) {
         q = q.eq("category", post.category);
       }
       const { data } = await q;
-      if (active) setRelated((data as unknown as Post[]) ?? []);
-    })();
-    return () => { active = false; };
-  }, [post]);
+      return ((data as unknown as Post[]) ?? []).map((p) => ({
+        ...p,
+        featured_image_url: resolveMediaUrl(p.featured_image_url),
+      }));
+    },
+  });
 
   const jsonLd = post && {
     "@context": "https://schema.org",

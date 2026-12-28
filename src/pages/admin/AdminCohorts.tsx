@@ -18,6 +18,7 @@ import { CohortAccessPanel } from "./cohort/CohortAccessPanel";
 import { CohortLessonsPanel } from "./cohort/CohortLessonsPanel";
 import { CohortAssessmentsPanel } from "./cohort/CohortAssessmentsPanel";
 import { CohortModerationPanel } from "./cohort/CohortModerationPanel";
+import { IMMUTABLE_CACHE_CONTROL, validateFileUpload } from "@/lib/image-upload";
 
 type Cohort = { id: string; name: string; slug: string | null; description: string | null; course_id: string | null; start_date: string | null; end_date: string | null; status: string; cohort_number: number | null };
 type Member = { id: string; user_id: string; role: string; joined_at: string; profile?: { full_name: string | null; avatar_url: string | null } };
@@ -538,8 +539,14 @@ function MaterialsPanel({ cohortId, createdBy }: { cohortId: string; createdBy?:
       let mime_type: string | null = null;
       if (kind === "file") {
         if (!file) { toast.error("Choose a file"); return; }
+        const sizeErr = validateFileUpload(file, { maxBytes: 15 * 1024 * 1024, label: "Material" });
+        if (sizeErr) { toast.error(sizeErr); return; }
         const path = `${cohortId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const { error: upErr } = await supabase.storage.from("cohort-materials").upload(path, file, { upsert: false });
+        const { error: upErr } = await supabase.storage.from("cohort-materials").upload(path, file, {
+          cacheControl: IMMUTABLE_CACHE_CONTROL,
+          upsert: false,
+          contentType: file.type || "application/octet-stream",
+        });
         if (upErr) return toast.error(upErr.message);
         file_path = path; file_size = file.size; mime_type = file.type;
       }

@@ -57,9 +57,10 @@ export default function Certificates() {
     queryFn: async () => {
       const { data: certs } = await supabase
         .from("certificates")
-        .select("*")
+        .select("id, user_id, course_id, verification_code, issued_at, metadata")
         .eq("user_id", user!.id)
-        .order("issued_at", { ascending: false });
+        .order("issued_at", { ascending: false })
+        .limit(50);
       if (!certs?.length) return [];
       const courseIds = certs.map((c) => c.course_id);
       const [{ data: courses }, { data: enrollments }] = await Promise.all([

@@ -19,6 +19,7 @@ import { shouldShowStagedFeature } from "@/lib/localhost-preview";
 import { useLocalizedPrice } from "@/hooks/useLocalizedPrice";
 import { cn } from "@/lib/utils";
 import { formatProgrammeLength } from "@/lib/career-roadmap";
+import { mediaAssetUrl, resolveMediaUrl } from "@/lib/media-url";
 import instructor1 from "@/assets/stock/instructor-1.jpg";
 import instructor2 from "@/assets/stock/instructor-2.jpg";
 import instructor3 from "@/assets/stock/instructor-3.jpg";
@@ -112,7 +113,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
         discount_price: null,
         duration_hours: 120,
         duration_weeks: 12,
-        thumbnail_url: supabase.storage.from("course-thumbnails").getPublicUrl("cloud-engineering-accelerator.png").data.publicUrl,
+        thumbnail_url: mediaAssetUrl("/media/courses/cloud-engineering-accelerator.webp"),
       },
       {
         id: AI_COURSE_ID,
@@ -161,7 +162,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
         price: c.price ?? 500000,
         hours: c.duration_hours ?? 32,
         weeks: (c as { duration_weeks?: number | null }).duration_weeks ?? null,
-        thumbnail: c.thumbnail_url || supabase.storage.from("course-thumbnails").getPublicUrl("cloud-engineering-accelerator.png").data.publicUrl,
+        thumbnail: resolveMediaUrl(c.thumbnail_url) || mediaAssetUrl("/media/courses/cloud-engineering-accelerator.webp"),
       };
     });
   }, [fetchedCourses]);
@@ -297,7 +298,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
                     className="absolute inset-0 translate-y-6 scale-[0.91] rounded-2xl md:rounded-3xl border border-hero/10 bg-hero shadow-md opacity-35 z-0 pointer-events-none transition-all duration-500 overflow-hidden hidden sm:block"
                   >
                     {thirdCourse?.thumbnail && (
-                      <img src={thirdCourse.thumbnail} alt={thirdCourse.title || "Course thumbnail"} className="w-full h-full object-cover opacity-20 blur-[1px]" />
+                      <img src={thirdCourse.thumbnail} alt={thirdCourse.title || "Course thumbnail"} loading="lazy" decoding="async" className="w-full h-full object-cover opacity-20 blur-[1px]" />
                     )}
                     <div className="absolute inset-0 bg-hero/80" />
                   </div>
@@ -310,7 +311,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
                     className="absolute inset-0 translate-y-3 scale-[0.95] rounded-2xl md:rounded-3xl border border-hero/15 bg-hero shadow-xl opacity-60 z-10 pointer-events-none transition-all duration-500 overflow-hidden hidden sm:block"
                   >
                     {nextCourse?.thumbnail && (
-                      <img src={nextCourse.thumbnail} alt={nextCourse.title || "Course thumbnail"} className="w-full h-full object-cover opacity-25 blur-[0.5px]" />
+                      <img src={nextCourse.thumbnail} alt={nextCourse.title || "Course thumbnail"} loading="lazy" decoding="async" className="w-full h-full object-cover opacity-25 blur-[0.5px]" />
                     )}
                     <div className="absolute inset-0 bg-hero/75" />
                   </div>
@@ -348,6 +349,7 @@ const CoursesHero = forwardRef<HTMLElement, { coursesCount: number }>(function C
                       <img
                         src={activeCourse.thumbnail}
                         alt={activeCourse.title}
+                        decoding="async"
                         className="absolute inset-0 w-full h-full object-cover object-center motion-safe:group-hover:scale-105 motion-safe:transition-transform duration-700 ease-out pointer-events-none"
                       />
 

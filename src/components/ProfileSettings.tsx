@@ -12,6 +12,8 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
+import { IMMUTABLE_CACHE_CONTROL, prepareImageForUpload, uniqueStoragePath } from "@/lib/image-upload";
+import { resolveMediaUrl } from "@/lib/media-url";
 import { useNavigate } from "react-router-dom";
 
 export function ProfileSettings() {
@@ -59,20 +61,32 @@ export function ProfileSettings() {
   const handleAvatarUpload = async (file: File) => {
     if (!user) return;
     setUploading(true);
-    const ext = file.name.split(".").pop();
-    const path = `${user.id}/avatar-${Date.now()}.${ext}`;
-    const { error: upErr } = await supabase.storage
-      .from("course-thumbnails")
-      .upload(path, file, { upsert: true });
-    if (upErr) {
+    try {
+      const prepared = await prepareImageForUpload(file, "avatar");
+      const path = uniqueStoragePath(`${user.id}/avatar`, prepared.ext);
+      const { error: upErr } = await supabase.storage
+        .from("course-thumbnails")
+        .upload(path, prepared.file, {
+          cacheControl: IMMUTABLE_CACHE_CONTROL,
+          upsert: false,
+          contentType: prepared.contentType,
+        });
+      if (upErr) {
+        toast({ title: "Upload failed", description: upErr.message, variant: "destructive" });
+        return;
+      }
+      const { data } = supabase.storage.from("course-thumbnails").getPublicUrl(path);
+      setAvatarUrl(data.publicUrl);
+      toast({ title: "Avatar uploaded - don't forget to save." });
+    } catch (err) {
+      toast({
+        title: "Upload failed",
+        description: err instanceof Error ? err.message : "Could not process image.",
+        variant: "destructive",
+      });
+    } finally {
       setUploading(false);
-      toast({ title: "Upload failed", description: upErr.message, variant: "destructive" });
-      return;
     }
-    const { data } = supabase.storage.from("course-thumbnails").getPublicUrl(path);
-    setAvatarUrl(data.publicUrl);
-    setUploading(false);
-    toast({ title: "Avatar uploaded - don't forget to save." });
   };
 
   const handleDelete = async () => {
@@ -118,7 +132,7 @@ export function ProfileSettings() {
         <div className="flex items-center gap-4">
           <div className="w-20 h-20 rounded-full overflow-hidden bg-muted flex items-center justify-center border border-border">
             {avatarUrl ? (
-              <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+              <img src={resolveMediaUrl(avatarUrl) ?? avatarUrl} alt="Avatar" loading="lazy" className="w-full h-full object-cover" />
             ) : (
               <User className="h-8 w-8 text-muted-foreground/40" />
             )}
