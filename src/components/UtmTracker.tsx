@@ -18,6 +18,10 @@ const AUTH_ROUTE_FORM_TYPES: Record<string, string> = {
   "/reset-password": "auth_reset_password_view",
 };
 
+/** Admin screens and the short partner-link hop (/r/…) are not page views:
+ * the hop redirects at once and its destination is counted instead. */
+const UNTRACKED_PATH = /^\/(admin|r)(\/|$)/;
+
 /** Capture attribution and one internal/Google view per public navigation.
  * Repeated consecutive renders do not count as visits; actual revisits do. */
 export function UtmTracker() {
@@ -43,7 +47,7 @@ export function UtmTracker() {
 
   // Track each navigation, including revisits; suppress only consecutive duplicates.
   useEffect(() => {
-    if (/^\/admin(\/|$)/.test(location.pathname)) {
+    if (UNTRACKED_PATH.test(location.pathname)) {
       lastGaPath.current = null;
       return;
     }
@@ -58,7 +62,7 @@ export function UtmTracker() {
 
   useEffect(() => {
     if (shouldSkipPassiveEvent("pageview", window.location.hostname, navigator.userAgent)) return;
-    if (/^\/admin(\/|$)/.test(location.pathname)) {
+    if (UNTRACKED_PATH.test(location.pathname)) {
       lastInternalPath.current = null;
       return;
     }

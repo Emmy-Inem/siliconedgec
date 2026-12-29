@@ -61,6 +61,30 @@ export function getStoredUtmParams(): UtmParams {
   }
 }
 
+/** Ad platforms add their own click marker even when a link has no campaign
+ * tags. Use it to name the platform, so those visits are not filed as Direct. */
+const CLICK_ID_SOURCES: Array<[string[], UtmParams]> = [
+  [["gclid", "gbraid", "wbraid"], { utm_source: "google", utm_medium: "cpc" }],
+  [["fbclid"], { utm_source: "facebook", utm_medium: "social" }],
+  [["ttclid"], { utm_source: "tiktok", utm_medium: "paid_social" }],
+  [["msclkid"], { utm_source: "bing", utm_medium: "cpc" }],
+  [["li_fat_id"], { utm_source: "linkedin", utm_medium: "social" }],
+];
+
+/** The campaign a URL names: its own tags first, else the ad platform's click marker. */
+export function campaignFromParams(params: URLSearchParams): UtmParams | null {
+  const tagged: UtmParams = {};
+  UTM_KEYS.forEach((key) => {
+    const val = params.get(key)?.trim();
+    if (val) tagged[key] = val;
+  });
+  if (Object.keys(tagged).length > 0) return tagged;
+  for (const [keys, source] of CLICK_ID_SOURCES) {
+    if (keys.some((k) => params.get(k))) return { ...source };
+  }
+  return null;
+}
+
 export function useUtmTracking() {
   const location = useLocation();
 
@@ -78,22 +102,10 @@ export function useUtmTracking() {
     hashParams.forEach((v, k) => params.set(k, v));
     queryParams.forEach((v, k) => params.set(k, v));
 
-    const utmFromUrl: UtmParams = {};
-    let hasUtm = false;
-
-    UTM_KEYS.forEach((key) => {
-      const val = params.get(key);
-      if (val) {
-        utmFromUrl[key] = val;
-        hasUtm = true;
-      }
-    });
-
-    if (hasUtm) {
-      // Merge with existing, new params override
-      const existing = getStoredUtmParams();
-      setWithExpiry(STORAGE_KEY, { ...existing, ...utmFromUrl });
-    }
+    const campaign = campaignFromParams(params);
+    // A new campaign click replaces the stored one as a whole, so a visitor
+    // is never reported under a mix of two different campaigns.
+    if (campaign) setWithExpiry(STORAGE_KEY, campaign);
   }, [location.search, location.hash]);
 
   return getStoredUtmParams();

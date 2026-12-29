@@ -13,10 +13,9 @@
     <link rel="preconnect" href="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Great+Vibes&family=Noto+Serif:wght@400&display=swap" />
 
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://snap.licdn.com https://analytics.tiktok.com https://connect.facebook.net https://js.paystack.co https://js.stripe.com https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://px.ads.linkedin.com https://px4.ads.linkedin.com https://www.linkedin.com wss://*.supabase.co https://api.paystack.co https://api.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://analytics.tiktok.com https://*.tiktok.com https://*.facebook.com https://*.connect.facebook.net https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev https://ipapi.co https://ipwho.is https://www.cloudflare.com https://open.er-api.com; frame-src 'self' https://js.paystack.co https://standard.paystack.co https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://accounts.google.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://standard.paystack.co https://checkout.stripe.com;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://snap.licdn.com https://analytics.tiktok.com https://connect.facebook.net https://js.paystack.co https://js.stripe.com https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co https://px.ads.linkedin.com https://px4.ads.linkedin.com https://www.linkedin.com wss://*.supabase.co https://api.paystack.co https://api.stripe.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://*.doubleclick.net https://pagead2.googlesyndication.com https://www.googleadservices.com https://analytics.tiktok.com https://*.tiktok.com https://*.tiktokw.us https://*.facebook.com https://*.connect.facebook.net https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev https://ipapi.co https://ipwho.is https://www.cloudflare.com https://open.er-api.com; frame-src 'self' https://www.facebook.com https://td.doubleclick.net https://www.googletagmanager.com https://js.paystack.co https://standard.paystack.co https://js.stripe.com https://checkout.stripe.com https://hooks.stripe.com https://accounts.google.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://www.facebook.com https://accounts.google.com https://standard.paystack.co https://checkout.stripe.com;" />
 
     <!-- Google tag (gtag.js) - GA4 & Google Ads -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=AW-18126380202"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-XNK29YHXLT"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -121,12 +120,6 @@
         w.addEventListener('pageshow', function (ev) {
           if (ev.persisted) { try { ttq.page(); } catch (e) {} }
         });
-        // In-app browser tab returns to foreground.
-        d.addEventListener('visibilitychange', function () {
-          if (d.visibilityState === 'visible' && pixelLoaded()) {
-            try { ttq.page(); } catch (e) {}
-          }
-        });
         // QA log - visible in DevTools console. Helps confirm whether the
         // Pixel Helper "not detected" warning is caused by an ad-blocker.
         setTimeout(function () {
@@ -156,17 +149,11 @@
 
       // ───── In-app browser hardening (mirrors TikTok pixel logic) ─────
       // iOS Safari + in-app WebViews (FB/IG/TikTok) can drop the initial
-      // fbevents.js request or freeze it when the tab backgrounds. We:
-      //   1. Re-fire PageView on bfcache restore (`pageshow.persisted`).
-      //   2. Re-fire PageView when the tab returns to foreground.
+      // fbevents.js request, so we re-fire PageView on bfcache restore
+      // (`pageshow.persisted`). Returning to the tab is not a new page view.
       // fbq() queues calls before the SDK loads, so this is always safe.
       window.addEventListener('pageshow', function (ev) {
         if (ev.persisted) { try { fbq('track', 'PageView'); } catch (e) {} }
-      });
-      document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible') {
-          try { fbq('track', 'PageView'); } catch (e) {}
-        }
       });
       // QA log - tells you whether the SDK actually downloaded (Pixel
       // Helper extension reports "no pixel" when fbevents.js is blocked,
