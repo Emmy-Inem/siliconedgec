@@ -1,11 +1,20 @@
 import { supabase } from "@/integrations/supabase/client";
-import { gaEvent, googleAdsConversion } from "@/lib/analytics";
+import { googleAdsConversion } from "@/lib/analytics";
 
 /** Automatic new-lead alert emails are paused; leads still save and appear in the admin Leads Hub. */
 export const LEAD_ALERT_EMAILS_ENABLED = false;
 
-export type EnquiryType ="contact" | "business" | "course" | "roadmap";
-const ATTR_KEYS = ["gclid", "gbraid", "wbraid", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+export type EnquiryType = "contact" | "business" | "course" | "roadmap";
+const ATTR_KEYS = [
+  "gclid",
+  "gbraid",
+  "wbraid",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+] as const;
 
 /** Referring page without its query string or fragment, which can carry tokens or personal data. */
 export function safeReferrer(referrer: string | null | undefined): string | undefined {
@@ -25,17 +34,29 @@ export function collectAttribution(): Record<string, string> {
   try {
     const stored = JSON.parse(localStorage.getItem("sec_utm_params") || "{}");
     const s = stored?.value ?? stored ?? {};
-    ATTR_KEYS.forEach((k) => { if (typeof s[k] === "string" && s[k]) out[k] = s[k].slice(0, 200); });
-  } catch { /* ignore */ }
+    ATTR_KEYS.forEach((k) => {
+      if (typeof s[k] === "string" && s[k]) out[k] = s[k].slice(0, 200);
+    });
+  } catch {
+    /* ignore */
+  }
   try {
     const url = new URLSearchParams(window.location.search);
-    ATTR_KEYS.forEach((k) => { const v = url.get(k); if (v) out[k] = v.slice(0, 200); });
+    ATTR_KEYS.forEach((k) => {
+      const v = url.get(k);
+      if (v) out[k] = v.slice(0, 200);
+    });
     if (out.gclid) sessionStorage.setItem("sec_gclid", out.gclid);
-    else { const g = sessionStorage.getItem("sec_gclid"); if (g) out.gclid = g; }
+    else {
+      const g = sessionStorage.getItem("sec_gclid");
+      if (g) out.gclid = g;
+    }
     out.landing_path = window.location.pathname.slice(0, 200);
     const ref = safeReferrer(document.referrer);
     if (ref) out.referrer = ref;
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return out;
 }
 
@@ -95,13 +116,27 @@ export function trackLeadOnce(res: { id: string; duplicate: boolean; isTest: boo
   if (res.duplicate || res.isTest !== false) return;
   try {
     googleAdsConversion("Lead", { value: 0, currency: "GBP", form_type: formType, transaction_id: `lead-${res.id}` });
-  } catch { /* Tracking must never affect a saved enquiry. */ }
+  } catch {
+    /* Tracking must never affect a saved enquiry. */
+  }
 }
 
 const sentRegistrations = new Set<string>();
 /** GA4 course_registration_completed: only for a new, real, server-confirmed row, once per submission id. */
-export function trackCourseRegistrationOnce(res: { id: string; duplicate: boolean; isTest: boolean }, courseId: string) {
+export function trackCourseRegistrationOnce(
+  res: { id: string; duplicate: boolean; isTest: boolean },
+  courseId: string,
+) {
   if (!res?.id || res.duplicate || res.isTest !== false || sentRegistrations.has(res.id)) return;
   sentRegistrations.add(res.id);
-  try { gaEvent("course_registration_completed", { course_id: courseId, transaction_id: `reg-${res.id}` }); } catch { /* never affect the saved row */ }
+  try {
+    googleAdsConversion("CourseRegistrationCompleted", {
+      value: 0,
+      currency: "GBP",
+      course_id: courseId,
+      transaction_id: `reg-${res.id}`,
+    });
+  } catch {
+    /* never affect the saved row */
+  }
 }
