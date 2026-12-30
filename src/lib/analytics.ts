@@ -41,7 +41,11 @@ function safeGtag(...args: any[]) {
   if (typeof window === "undefined") return;
   // gtag itself queues into dataLayer: use one path, never both.
   if (window.gtag) {
-    try { window.gtag(...args); } catch { /* ignore */ }
+    try {
+      window.gtag(...args);
+    } catch {
+      /* ignore */
+    }
   } else {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push(args);
@@ -56,7 +60,9 @@ function safeTtq(method: "page" | "track" | "identify", ...args: any[]) {
     const ttq = window.ttq;
     if (!ttq) return;
     (ttq[method] as any)?.(...args);
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Stable per-visitor event_id for TikTok dedup with future server-side
@@ -94,17 +100,24 @@ function logPixelEvent(entry: PixelEventLogEntry) {
   // through the TikTok / Meta network beacons.
   try {
     // eslint-disable-next-line no-console
-    console.info(
-      `[Pixel] ${entry.vendor}.${entry.event} event_id=${entry.event_id}`,
-      entry.params
-    );
-  } catch { /* ignore */ }
+    console.info(`[Pixel] ${entry.vendor}.${entry.event} event_id=${entry.event_id}`, entry.params);
+  } catch {
+    /* ignore */
+  }
   // Also expose on `window` so admins can run `window.__pixelLog` in
   // DevTools to inspect history without opening the admin panel.
   try {
     (window as any).__pixelLog = EVENT_LOG;
-  } catch { /* ignore */ }
-  EVENT_LOG_LISTENERS.forEach((cb) => { try { cb(EVENT_LOG); } catch { /* ignore */ } });
+  } catch {
+    /* ignore */
+  }
+  EVENT_LOG_LISTENERS.forEach((cb) => {
+    try {
+      cb(EVENT_LOG);
+    } catch {
+      /* ignore */
+    }
+  });
 }
 
 /** Read the current pixel event log (newest first). */
@@ -115,7 +128,9 @@ export function getPixelEventLog(): readonly PixelEventLogEntry[] {
 /** Subscribe to live updates. Returns an unsubscribe function. */
 export function subscribePixelEventLog(cb: (log: readonly PixelEventLogEntry[]) => void): () => void {
   EVENT_LOG_LISTENERS.add(cb);
-  return () => { EVENT_LOG_LISTENERS.delete(cb); };
+  return () => {
+    EVENT_LOG_LISTENERS.delete(cb);
+  };
 }
 
 /** In-app browsers (Instagram, Facebook, TikTok, LinkedIn) sometimes load
@@ -126,7 +141,10 @@ function whenTtqReady(cb: () => void, timeoutMs = 4000) {
   if (typeof window === "undefined") return;
   const start = Date.now();
   const tick = () => {
-    if (window.ttq && typeof window.ttq.track === "function") { cb(); return; }
+    if (window.ttq && typeof window.ttq.track === "function") {
+      cb();
+      return;
+    }
     if (Date.now() - start > timeoutMs) return; // give up silently
     setTimeout(tick, 150);
   };
@@ -169,7 +187,9 @@ function isTtqSdkLoaded(): boolean {
       if (inst && typeof inst === "object" && (inst.identify || inst._sodar)) return true;
     }
     return false;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
 /** Send a SPA pageview to GA4. GA's IP-based geolocation runs server-side
@@ -214,8 +234,15 @@ export function tikTokEvent(event: string, params: Record<string, unknown> = {})
   const event_id = makeEventId(event);
   logPixelEvent({ ts: Date.now(), vendor: "tiktok", event, event_id, params });
   whenTtqReady(() => {
-    try { window.ttq?.track(event, params, { event_id }); }
-    catch { try { window.ttq?.track(event, params); } catch { /* ignore */ } }
+    try {
+      window.ttq?.track(event, params, { event_id });
+    } catch {
+      try {
+        window.ttq?.track(event, params);
+      } catch {
+        /* ignore */
+      }
+    }
   });
 }
 
@@ -228,7 +255,11 @@ const META_PIXEL_ID = "802223455823137";
 
 function safeFbq(...args: any[]) {
   if (typeof window === "undefined") return;
-  try { window.fbq?.(...args); } catch { /* ignore */ }
+  try {
+    window.fbq?.(...args);
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Send a Meta Pixel `PageView` for SPA route changes. The base snippet
@@ -272,7 +303,11 @@ export function linkedInEvent(event: string, params: { conversion_id?: number; [
 
 function isFbqSdkLoaded(): boolean {
   if (typeof window === "undefined") return false;
-  try { return !!window.fbq?.loaded; } catch { return false; }
+  try {
+    return !!window.fbq?.loaded;
+  } catch {
+    return false;
+  }
 }
 
 export interface MetaPixelStatus {
@@ -297,8 +332,8 @@ export function getMetaPixelStatus(): MetaPixelStatus {
  *  page so admins can confirm the SDK actually loaded (not just queued) on
  *  whatever browser/device they're on. */
 export interface TikTokPixelStatus {
-  stub_present: boolean;   // base snippet ran (window.ttq exists)
-  sdk_loaded: boolean;     // events.js downloaded successfully (not blocked)
+  stub_present: boolean; // base snippet ran (window.ttq exists)
+  sdk_loaded: boolean; // events.js downloaded successfully (not blocked)
   pixel_id: string;
   user_agent: string;
   in_app_browser: "instagram" | "facebook" | "tiktok" | "linkedin" | "line" | null;
@@ -358,19 +393,24 @@ export const COURSE_REGISTER_CONVERSION_SEND_TO = "AW-18126380202/kMw5CN-1zLsdEK
  */
 export const GOOGLE_ADS_EVENTS = {
   // Existing "SEC - Course Register button clicked" action: exact label configured.
-  CourseRegisterClick:    { label: "kMw5CN-1zLsdEKq5qsND" as string | null, gaName: "course_register_click" },
+  CourseRegisterClick: { label: "kMw5CN-1zLsdEKq5qsND" as string | null, gaName: "course_register_click" },
   // Webinar / contact / business lead form submissions
-  Lead:                  { label: "uD3NCJDwybcdEKq5qsND" as string | null, gaName: "generate_lead" },
+  Lead: { label: "uD3NCJDwybcdEKq5qsND" as string | null, gaName: "generate_lead" },
+  // Persisted course registration (distinct from account sign-up and click intent).
+  CourseRegistrationCompleted: {
+    label: "x0HBCN7Zp9gdEKq5qsND" as string | null,
+    gaName: "course_registration_completed",
+  },
   // "Enroll Now" / "Add to cart" intent click on a course
-  AddToCart:             { label: null as string | null, gaName: "add_to_cart" },
+  AddToCart: { label: null as string | null, gaName: "add_to_cart" },
   // Cart → Paystack handoff
-  InitiateCheckout:      { label: null as string | null, gaName: "begin_checkout" },
+  InitiateCheckout: { label: null as string | null, gaName: "begin_checkout" },
   // Free enrollment (₦0 course) - counts as a registration conversion
-  CompleteRegistration:  { label: null as string | null, gaName: "sign_up" },
+  CompleteRegistration: { label: null as string | null, gaName: "sign_up" },
   // Paid enrollment confirmed by Paystack
-  Purchase:              { label: null as string | null, gaName: "purchase" },
+  Purchase: { label: "rySvCNajptgdEKq5qsND" as string | null, gaName: "purchase" },
   // Webinar registration (form modal completed)
-  WebinarRegistration:   { label: null as string | null, gaName: "generate_lead" },
+  WebinarRegistration: { label: null as string | null, gaName: "generate_lead" },
 } as const;
 
 export type GoogleAdsEventKey = keyof typeof GOOGLE_ADS_EVENTS;
@@ -382,9 +422,12 @@ export type GoogleAdsEventKey = keyof typeof GOOGLE_ADS_EVENTS;
 export function googleAdsCourseRegisterClick(courseId: string) {
   if (typeof window === "undefined" || !courseId) return;
   if ((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) return;
-  if (localStorage.getItem("se_cookie_consent") !== "all" ||
-      getConsentState()?.ad_storage !== "granted" ||
-      getConsentState()?.ad_user_data !== "granted") return;
+  if (
+    localStorage.getItem("se_cookie_consent") !== "all" ||
+    getConsentState()?.ad_storage !== "granted" ||
+    getConsentState()?.ad_user_data !== "granted"
+  )
+    return;
   const override = window.__gadsLabelOverrides?.CourseRegisterClick;
   const label = (override !== undefined ? override : GOOGLE_ADS_EVENTS.CourseRegisterClick.label)?.trim();
   if (!label || !/^[A-Za-z0-9_-]+$/.test(label)) return;
@@ -408,7 +451,9 @@ async function sha256Hex(input: string): Promise<string | null> {
     return Array.from(new Uint8Array(hash))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -462,7 +507,9 @@ export function googleAdsConversion(
     const stored = JSON.parse(localStorage.getItem("sec_utm_params") || "{}");
     if (stored?.value) utm = stored.value;
     else utm = stored || {};
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   const payload: Record<string, unknown> = {
     send_to,
     value: params.value ?? 0,
@@ -519,10 +566,7 @@ export function getConsentState() {
  * verify Enhanced Conversions in Google Ads → Conversions → Diagnostics.
  * Returns the `event_id` so it can be matched against Tag Assistant.
  */
-export async function fireEnhancedConversionsTest(input: {
-  email?: string;
-  phone?: string;
-}): Promise<string> {
+export async function fireEnhancedConversionsTest(input: { email?: string; phone?: string }): Promise<string> {
   await setGoogleAdsUserData({
     email: input.email || "qa+test@siliconedgec.com",
     phone: input.phone || "+2348000000000",
