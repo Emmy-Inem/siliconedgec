@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Finish tracking/UTM verification and remove the approved technical and repeated admin screens. Removed Tracking QA, Auth Replay, LMS Sync Health, Platform, User Activity and Wishlist Insights while preserving saved data and remaining reports. Fixed duplicate initial Meta/TikTok page views; stubbed browser checks passed for page views, campaign replacement and ad-click attribution. 407 tests pass and the preview build is OK. Signed-in admin visual verification was not run; no publication performed.
+
 - [ ] Sign-in review (22 Dec): pages, validation, redirects and Google start pass in preview; 32 tests pass. Open on the owned backend the live site uses (not reachable with Lovable tools): email auto-confirm is on although manual signups should verify, Apple sign-in is off, and delivery of password-reset/confirmation emails is unverified. Blocker: owner must change these in the owned backend's sign-in and email settings. Signed-in flows not exercised (no test account).
 - [x] Restored the scrolling instructor profiles section (`RoadmapInstructors`) on the Career Roadmap page and resolved strict `tsconfig.node.json` build errors.
 - [ ] Repair Career Roadmap mobile clipping, verify programme/payment/admissions controls and check related public layouts. Preserve all pricing and payment behavior.

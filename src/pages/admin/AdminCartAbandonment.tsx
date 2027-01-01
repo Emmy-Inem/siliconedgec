@@ -3,14 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/fetch-all";
 import { motion } from "framer-motion";
-import { ShoppingCart, Search, Loader2, Mail, Clock, Download, ExternalLink, Eye, Copy } from "lucide-react";
+import { ShoppingCart, Search, Loader2, Mail, Clock, Download, Eye, Copy } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Link } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { formatNaira } from "@/lib/format-currency";
 
@@ -171,14 +170,9 @@ export default function AdminCartAbandonment() {
                   );
                 })}
               </div>
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <Button size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(openUserId!); toast({ title: "Copied user ID" }); }}>
                   <Copy className="h-3.5 w-3.5 mr-1.5" /> Copy ID
-                </Button>
-                <Button size="sm" asChild>
-                  <Link to={`/admin/analytics?tab=user-activity&user=${openUserId}`}>
-                    <ExternalLink className="h-3.5 w-3.5 mr-1.5" /> View activity
-                  </Link>
                 </Button>
               </div>
             </div>

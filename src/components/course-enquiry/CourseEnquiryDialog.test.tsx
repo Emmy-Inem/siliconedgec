@@ -106,14 +106,16 @@ describe("Cloud cohort enquiry", () => {
     expect(mocks.conversion).not.toHaveBeenCalled();
   });
 
-  describe("course registration GA4 measurement", () => {
+  describe("course registration conversion measurement", () => {
     const reg = () => render(<CourseEnquiryDialog open onOpenChange={() => {}} courseId="course-9" courseTitle="AI" mode="registration" />);
     const go = (ph?: string) => { fill(ph); fireEvent.change(screen.getByLabelText("When would you like to start? *"), { target: { value: "later_cohort" } }); fireEvent.click(screen.getByRole("button", { name: "Register interest" })); };
     it("fires course_registration_completed once with course id only for a new real row", async () => {
       mocks.rpc.mockResolvedValue({ data: { id: "reg-real-1", duplicate: false, is_test: false }, error: null });
       reg(); go();
-      await waitFor(() => expect(mocks.ga).toHaveBeenCalledTimes(1));
-      expect(mocks.ga).toHaveBeenCalledWith("course_registration_completed", { course_id: "course-9", transaction_id: "reg-reg-real-1" });
+      await waitFor(() => expect(mocks.conversion).toHaveBeenCalledWith("CourseRegistrationCompleted", {
+        value: 0, currency: "GBP", course_id: "course-9", transaction_id: "reg-reg-real-1",
+      }));
+      expect(mocks.conversion.mock.calls.filter(([name]) => name === "CourseRegistrationCompleted")).toHaveLength(1);
     });
     it.each([
       ["duplicate", { data: { id: "reg-dup", duplicate: true, is_test: false }, error: null }],
@@ -126,6 +128,7 @@ describe("Cloud cohort enquiry", () => {
       await waitFor(() => expect(mocks.rpc).toHaveBeenCalled());
       await new Promise((x) => setTimeout(x, 20));
       expect(mocks.ga).not.toHaveBeenCalled();
+      expect(mocks.conversion).not.toHaveBeenCalled();
     });
     it("combines the chosen country code with a local number", async () => {
       mocks.rpc.mockResolvedValue({ data: { id: "reg-p", duplicate: false, is_test: true }, error: null });

@@ -122,7 +122,7 @@ export function trackLeadOnce(res: { id: string; duplicate: boolean; isTest: boo
 }
 
 const sentRegistrations = new Set<string>();
-/** GA4 course_registration_completed: only for a new, real, server-confirmed row, once per submission id. */
+/** GA4 and Ads course_registration_completed: only for a new, real, server-confirmed row, once per submission id. */
 export function trackCourseRegistrationOnce(
   res: { id: string; duplicate: boolean; isTest: boolean },
   courseId: string,

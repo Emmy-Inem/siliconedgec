@@ -29,6 +29,7 @@ export function UtmTracker() {
   const location = useLocation();
   const lastInternalPath = useRef<string | null>(null);
   const lastGaPath = useRef<string | null>(null);
+  const initialGaPage = useRef(true);
 
   // Warm geo lookup + push GA4 user_id once per session (so reports can join
   // signed-in users across devices). Fire-and-forget; never blocks routing.
@@ -49,13 +50,18 @@ export function UtmTracker() {
   useEffect(() => {
     if (UNTRACKED_PATH.test(location.pathname)) {
       lastGaPath.current = null;
+      initialGaPage.current = false;
       return;
     }
     const key = analyticsPagePath(location.pathname, location.search);
     if (lastGaPath.current === key) return;
+    const includePixels = !initialGaPage.current;
+    // Mark the document's initial page as handled before the delayed send,
+    // so a rapid first navigation still receives its own pixel page view.
+    initialGaPage.current = false;
     const timer = setTimeout(() => {
       lastGaPath.current = key;
-      gaPageview(key);
+      gaPageview(key, undefined, { includePixels });
     }, 300);
     return () => clearTimeout(timer);
   }, [location.pathname, location.search]);

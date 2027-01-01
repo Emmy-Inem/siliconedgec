@@ -86,7 +86,7 @@ export function HubShell({ title, description, tabs, defaultTab }: Props) {
                   //  - explicit focus-visible ring so keyboard users see focus
                   //    even when the trigger is the active tab.
                   //  - aria-label falls back to the visible label so screen
-                  //    readers don't read raw values like "tracking-qa".
+                  //    readers don't read raw values like "course-health".
                   aria-label={t.label}
                   className="text-xs sm:text-sm whitespace-nowrap shrink-0 min-h-11 sm:min-h-9 min-w-11 px-3 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=active]:font-semibold"
                 >

@@ -72,9 +72,11 @@ it("sets GA identity without invalid Meta setters or duplicate pixel initializat
 });
 
 describe("Google Ads enquiry conversion", () => {
-  it("uses the verified Lead label and leaves all other default labels unchanged", () => {
+  it("uses the configured labels and leaves unconfigured actions empty", () => {
     expect(GOOGLE_ADS_EVENTS.Lead.label).toBe("uD3NCJDwybcdEKq5qsND");
-    for (const key of ["AddToCart", "InitiateCheckout", "CompleteRegistration", "Purchase", "WebinarRegistration"] as const) {
+    expect(GOOGLE_ADS_EVENTS.CourseRegistrationCompleted.label).toBe("x0HBCN7Zp9gdEKq5qsND");
+    expect(GOOGLE_ADS_EVENTS.Purchase.label).toBe("rySvCNajptgdEKq5qsND");
+    for (const key of ["AddToCart", "InitiateCheckout", "CompleteRegistration", "WebinarRegistration"] as const) {
       expect(GOOGLE_ADS_EVENTS[key].label).toBeNull();
     }
     googleAdsConversion("Lead", { value: 0, currency: "GBP", form_type: "contact" });

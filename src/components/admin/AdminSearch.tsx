@@ -24,7 +24,6 @@ const ALL_FEATURES: AdminFeature[] = [
   { label: "Overview", href: "/admin", section: "Workspace" },
   { label: "Analytics", href: "/admin/analytics", section: "Workspace", keywords: "stats charts" },
   { label: "Marketing Analytics", href: "/admin/marketing", section: "Workspace", keywords: "utm funnel" },
-  { label: "User Activity", href: "/admin/user-activity", section: "Workspace", keywords: "students drilldown" },
   { label: "Learning Paths", href: "/admin/paths", section: "LMS" },
   { label: "Products (Courses)", href: "/admin/courses", section: "LMS", keywords: "course product catalog" },
   { label: "Categories", href: "/admin/categories", section: "LMS" },

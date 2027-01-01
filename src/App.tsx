@@ -332,8 +332,8 @@ const App = () => (
                 <Route path="help" element={<AdminHelp />} />
 
                 <Route path="course-health" element={<Navigate to="/admin/analytics?tab=course-health" replace />} />
-                <Route path="user-activity" element={<Navigate to="/admin/analytics?tab=user-activity" replace />} />
-                <Route path="wishlist" element={<Navigate to="/admin/analytics?tab=wishlist" replace />} />
+                <Route path="user-activity" element={<Navigate to="/admin/analytics" replace />} />
+                <Route path="wishlist" element={<Navigate to="/admin/analytics" replace />} />
               </Route>
 
               <Route path="/error" element={<ErrorPage />} />

@@ -195,7 +195,7 @@ function isTtqSdkLoaded(): boolean {
 /** Send a SPA pageview to GA4. GA's IP-based geolocation runs server-side
  *  on every event, so this is what unlocks real country/region/device data
  *  in the GA4 Reports → Demographics / Tech sections. */
-export function gaPageview(path: string, title?: string) {
+export function gaPageview(path: string, title?: string, options: { includePixels?: boolean } = {}) {
   safeGtag("event", "page_view", {
     page_path: path,
     page_location: typeof window !== "undefined" ? `${window.location.origin}${path}` : path,
@@ -206,10 +206,14 @@ export function gaPageview(path: string, title?: string) {
   // We wrap in `whenTtqReady` so in-app WebViews that load the SDK slowly
   // don't drop the very first SPA navigation (common when users land on
   // `/` and immediately tap a CTA before the 3rd-party script finishes).
-  whenTtqReady(() => safeTtq("page"));
   // Meta (Facebook) Pixel SPA pageview. fbq() queues calls before the SDK
-  // is ready, so no readiness check is needed.
-  metaPageview();
+  // is ready, so no readiness check is needed. The base snippets already
+  // counted the document's initial page, so UtmTracker disables pixels for
+  // that first call and enables them for client-side navigations.
+  if (options.includePixels !== false) {
+    whenTtqReady(() => safeTtq("page"));
+    metaPageview();
+  }
 }
 
 /** Generic GA4 event. Use sparingly - most analytics live in `lead_sources`. */
@@ -491,8 +495,8 @@ export function googleAdsConversion(
 ) {
   const cfg = GOOGLE_ADS_EVENTS[eventKey];
   const transaction_id = params.transaction_id ?? makeEventId(eventKey);
-  // Allow an admin-pasted label override (set via AdminTrackingQA → saved
-  // to site_content + replayed into window.__gadsLabelOverrides on app
+  // Allow a saved label override (stored in site_content and replayed
+  // into window.__gadsLabelOverrides on app
   // start). This lets the user activate proper conversion bidding without
   // a code change.
   const rawOverride = typeof window !== "undefined" ? window.__gadsLabelOverrides?.[eventKey] : undefined;
@@ -614,7 +618,7 @@ export function getGoogleAdsStatus(): GoogleAdsStatus {
 // ───── Admin-editable conversion labels ─────────────────────────────────
 // Stored in site_content under key `gads_conversion_labels` as JSON
 // `{ Lead: "abc", Purchase: "def", ... }`. Loaded once on app start by
-// AdminTrackingQA / App and mirrored to `window.__gadsLabelOverrides` so
+// GadsLabelsLoader and mirrored to `window.__gadsLabelOverrides` so
 // `googleAdsConversion()` can read them synchronously without a network
 // hop on every fire.
 export const GADS_LABELS_KEY = "gads_conversion_labels";
